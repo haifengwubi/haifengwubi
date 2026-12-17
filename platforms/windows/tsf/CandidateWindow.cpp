@@ -110,6 +110,19 @@ void CCandidateWindow::_SetAnchorRect(_In_ const RECT *prcTextExtent)
         return;
     }
     _anchor = *prcTextExtent;
+    if (IsRectEmpty(&_anchor) && _anchor.left == 0 && _anchor.top == 0)
+    {
+        // 有的程序报不出编码的位置，退而用本线程的插入符位置
+        GUITHREADINFO info = { sizeof(info) };
+        if (GetGUIThreadInfo(GetCurrentThreadId(), &info) && info.hwndCaret)
+        {
+            POINT topLeft = { info.rcCaret.left, info.rcCaret.top };
+            POINT bottomRight = { info.rcCaret.right, info.rcCaret.bottom };
+            ClientToScreen(info.hwndCaret, &topLeft);
+            ClientToScreen(info.hwndCaret, &bottomRight);
+            SetRect(&_anchor, topLeft.x, topLeft.y, bottomRight.x, bottomRight.y);
+        }
+    }
     _hasAnchor = TRUE;
     _Relayout();
 }

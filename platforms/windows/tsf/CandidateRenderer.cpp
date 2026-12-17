@@ -421,7 +421,7 @@ void CCandidateRenderer::Paint(HDC dc, const RECT &client, const CandidateView &
             ID2D1StrokeStyle *round = nullptr;
             _d2d->CreateStrokeStyle(D2D1::StrokeStyleProperties(D2D1_CAP_STYLE_ROUND, D2D1_CAP_STYLE_ROUND,
                                                                 D2D1_CAP_STYLE_ROUND, D2D1_LINE_JOIN_ROUND), nullptr, 0, &round);
-            const float c = roundf(_fontSize * 0.2f);
+            const float c = roundf(_fontSize * 0.25f);
             const float stroke = _fontSize / 12.0f;
             for (int k = 0; k < 2; k++)
             {

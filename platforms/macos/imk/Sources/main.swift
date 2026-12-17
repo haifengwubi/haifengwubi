@@ -99,6 +99,21 @@ func selftest() -> Int32 {
         if !ok { failed = true }
         print("\(version) \(code) → \(found.prefix(5).joined(separator: " "))\(ok ? "" : "（缺 \(word)）")")
     }
+    // 附加数据：字集、联想词表、自定义短语解析
+    let tghz = CharsetFilter.shared.tghzCount, gbk = CharsetFilter.shared.gbkCount, words = Associations.shared.wordCount
+    print("通用规范汉字 \(tghz) 字，GBK 汉字 \(gbk) 字，联想词 \(words) 个")
+    if tghz != 8105 || gbk < 20000 || words < 60000 { failed = true }
+    let filterOK = CharsetFilter.shared.allows("中国", .tghz) && !CharsetFilter.shared.allows("\u{20000}", .tghz)
+        && CharsetFilter.shared.allows("\u{20000}", .all) && CharsetFilter.shared.allows("，", .gbk)
+    print("字符集过滤：\(filterOK ? "正常" : "出错")")
+    if !filterOK { failed = true }
+    let assoc = Associations.shared.lookup("中", limit: 5, charset: .all)
+    print("联想 中 → \(assoc.joined(separator: " "))")
+    if assoc.isEmpty || !assoc.allSatisfy({ $0.hasPrefix("中") && $0.count > 1 }) { failed = true }
+    let parsed = CustomPhrases.parse("# 说明\nhfwb 海峰五笔\nqm\t孙\\n海峰\nbad\nTOOLONG x\n")
+    let parseOK = parsed.count == 2 && parsed["hfwb"] == ["海峰五笔"] && parsed["qm"] == ["孙\n海峰"]
+    print("自定义短语解析：\(parseOK ? "正常" : "出错 \(parsed)")")
+    if !parseOK { failed = true }
     return failed ? 1 : 0
 }
 

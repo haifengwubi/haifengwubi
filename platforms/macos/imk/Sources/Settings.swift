@@ -1,10 +1,28 @@
-// 设置：存在本输入法自己的偏好设置里，改动立即生效。
+// 设置：存在本输入法自己的偏好设置里，改动立即生效。各项含义与 Windows 版相同。
 
 import Foundation
 
 enum CandidateOrientation: String {
     case horizontal
     case vertical
+}
+
+enum SwitchKey: String {
+    case shift
+    case control
+    case none
+}
+
+enum CandidateTheme: String {
+    case system
+    case light
+    case dark
+}
+
+enum Charset: String {
+    case all       // 全部汉字（十万多字）
+    case gbk       // GBK 汉字
+    case tghz      // 通用规范汉字（8105 字）
 }
 
 final class Settings {
@@ -16,12 +34,24 @@ final class Settings {
     private enum Key {
         static let orientation = "candidateOrientation"
         static let fontSize = "candidateFontSize"
+        static let fontName = "candidateFontName"
         static let pageSize = "candidatePageSize"
-        static let adjustFrequency = "adjustFrequency"
+        static let theme = "candidateTheme"
+        static let switchKey = "switchKey"
+        static let shiftToggle = "shiftToggle"            // 旧版的“单按 Shift 切换”，只用来迁移
+        static let switchCommitsCode = "switchCommitsCode"
+        static let enterClears = "enterClears"
         static let halfWidthPunctuation = "halfWidthPunctuation"
+        static let semicolonQuoteSelect = "semicolonQuoteSelect"
         static let autoCommitUniqueFourth = "autoCommitUniqueFourth"
         static let topCommitFifth = "topCommitFifth"
-        static let shiftToggle = "shiftToggle"
+        static let emptyAutoClear = "emptyAutoClear"
+        static let emptyBeep = "emptyBeep"
+        static let codeHints = "codeHints"
+        static let charset = "charset"
+        static let adjustFrequency = "adjustFrequency"
+        static let associations = "associations"
+        static let customPhrases = "customPhrases"
     }
 
     private let defaults = UserDefaults.standard
@@ -30,12 +60,22 @@ final class Settings {
         defaults.register(defaults: [
             Key.orientation: CandidateOrientation.horizontal.rawValue,
             Key.fontSize: 16,
+            Key.fontName: "",
             Key.pageSize: 5,
-            Key.adjustFrequency: true,       // 默认调频：常用的候选往前排，从不改选的词序不受影响
+            Key.theme: CandidateTheme.system.rawValue,
+            Key.switchCommitsCode: true,
+            Key.enterClears: false,
             Key.halfWidthPunctuation: false,
+            Key.semicolonQuoteSelect: false,
             Key.autoCommitUniqueFourth: true,
             Key.topCommitFifth: true,
-            Key.shiftToggle: true,
+            Key.emptyAutoClear: false,
+            Key.emptyBeep: false,
+            Key.codeHints: false,
+            Key.charset: Charset.all.rawValue,
+            Key.adjustFrequency: true,       // 默认调频：常用的候选往前排，从不改选的词序不受影响
+            Key.associations: false,
+            Key.customPhrases: true,
         ])
     }
 
@@ -49,19 +89,53 @@ final class Settings {
         set { defaults.set(newValue, forKey: Key.fontSize) }
     }
 
+    /// 候选字体的字族名，空串表示系统字体。
+    var fontName: String {
+        get { defaults.string(forKey: Key.fontName) ?? "" }
+        set { defaults.set(newValue, forKey: Key.fontName) }
+    }
+
     var pageSize: Int {
         get { Settings.pageSizes.contains(defaults.integer(forKey: Key.pageSize)) ? defaults.integer(forKey: Key.pageSize) : 5 }
         set { defaults.set(newValue, forKey: Key.pageSize) }
     }
 
-    var adjustFrequency: Bool {
-        get { defaults.bool(forKey: Key.adjustFrequency) }
-        set { defaults.set(newValue, forKey: Key.adjustFrequency) }
+    var theme: CandidateTheme {
+        get { CandidateTheme(rawValue: defaults.string(forKey: Key.theme) ?? "") ?? .system }
+        set { defaults.set(newValue.rawValue, forKey: Key.theme) }
+    }
+
+    /// 中英切换键。旧版只有“单按 Shift 切换”开关，关掉过的用户迁移为“不用”。
+    var switchKey: SwitchKey {
+        get {
+            if let raw = defaults.string(forKey: Key.switchKey), let key = SwitchKey(rawValue: raw) { return key }
+            if defaults.object(forKey: Key.shiftToggle) != nil, !defaults.bool(forKey: Key.shiftToggle) { return .none }
+            return .shift
+        }
+        set { defaults.set(newValue.rawValue, forKey: Key.switchKey) }
+    }
+
+    /// 切换中英文时，已打的编码作为英文字母上屏（否则清除）。
+    var switchCommitsCode: Bool {
+        get { defaults.bool(forKey: Key.switchCommitsCode) }
+        set { defaults.set(newValue, forKey: Key.switchCommitsCode) }
+    }
+
+    /// 回车清除编码（否则上屏所打的编码字母）。
+    var enterClears: Bool {
+        get { defaults.bool(forKey: Key.enterClears) }
+        set { defaults.set(newValue, forKey: Key.enterClears) }
     }
 
     var halfWidthPunctuation: Bool {
         get { defaults.bool(forKey: Key.halfWidthPunctuation) }
         set { defaults.set(newValue, forKey: Key.halfWidthPunctuation) }
+    }
+
+    /// 分号选第二个候选、引号选第三个。
+    var semicolonQuoteSelect: Bool {
+        get { defaults.bool(forKey: Key.semicolonQuoteSelect) }
+        set { defaults.set(newValue, forKey: Key.semicolonQuoteSelect) }
     }
 
     var autoCommitUniqueFourth: Bool {
@@ -74,8 +148,40 @@ final class Settings {
         set { defaults.set(newValue, forKey: Key.topCommitFifth) }
     }
 
-    var shiftToggle: Bool {
-        get { defaults.bool(forKey: Key.shiftToggle) }
-        set { defaults.set(newValue, forKey: Key.shiftToggle) }
+    var emptyAutoClear: Bool {
+        get { defaults.bool(forKey: Key.emptyAutoClear) }
+        set { defaults.set(newValue, forKey: Key.emptyAutoClear) }
+    }
+
+    var emptyBeep: Bool {
+        get { defaults.bool(forKey: Key.emptyBeep) }
+        set { defaults.set(newValue, forKey: Key.emptyBeep) }
+    }
+
+    /// 逐码提示：打一至三码时接着列出再打一码能出的字词，并标出还差的那一码。
+    var codeHints: Bool {
+        get { defaults.bool(forKey: Key.codeHints) }
+        set { defaults.set(newValue, forKey: Key.codeHints) }
+    }
+
+    var charset: Charset {
+        get { Charset(rawValue: defaults.string(forKey: Key.charset) ?? "") ?? .all }
+        set { defaults.set(newValue.rawValue, forKey: Key.charset) }
+    }
+
+    var adjustFrequency: Bool {
+        get { defaults.bool(forKey: Key.adjustFrequency) }
+        set { defaults.set(newValue, forKey: Key.adjustFrequency) }
+    }
+
+    /// 联想词语：上屏后列出以它开头的常用词。
+    var associations: Bool {
+        get { defaults.bool(forKey: Key.associations) }
+        set { defaults.set(newValue, forKey: Key.associations) }
+    }
+
+    var customPhrases: Bool {
+        get { defaults.bool(forKey: Key.customPhrases) }
+        set { defaults.set(newValue, forKey: Key.customPhrases) }
     }
 }

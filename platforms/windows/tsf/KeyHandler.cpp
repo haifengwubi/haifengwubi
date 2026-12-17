@@ -501,32 +501,28 @@ Exit:
 
 HRESULT CSampleIME::_HandleCompositionPunctuation(TfEditCookie ec, _In_ ITfContext *pContext, WCHAR wch)
 {
-    HRESULT hr = S_OK;
-
-    if (_candidateMode != CANDIDATE_NONE && _pCandidateListUIPresenter)
+    // 海峰五笔：正在打编码时，先上屏首选（空码则清除编码），结束输入状态，再出标点。
+    if (_IsComposing())
     {
-        DWORD_PTR candidateLen = 0;
-        const WCHAR* pCandidateString = nullptr;
-
-        candidateLen = _pCandidateListUIPresenter->_GetSelectedCandidateString(&pCandidateString);
-
-        CStringRange candidateString;
-        candidateString.Set(pCandidateString, candidateLen);
-
-        if (candidateLen)
+        const WCHAR *pwchSelected = nullptr;
+        DWORD_PTR selectedLen = 0;
+        if (_pCandidateListUIPresenter && _candidateMode != CANDIDATE_NONE)
         {
-            _AddComposingAndChar(ec, pContext, &candidateString);
+            selectedLen = _pCandidateListUIPresenter->_GetSelectedCandidateString(&pwchSelected);
+        }
+        if (selectedLen)
+        {
+            _HandleCandidateFinalize(ec, pContext);
+        }
+        else
+        {
+            _HandleCancel(ec, pContext);
         }
     }
-    //
-    // Get punctuation char from composition processor engine
-    //
-    CCompositionProcessorEngine* pCompositionProcessorEngine = nullptr;
-    pCompositionProcessorEngine = _pCompositionProcessorEngine;
 
-    WCHAR punctuation[2] = { pCompositionProcessorEngine->GetPunctuation(wch), L'\0' };
+    WCHAR punctuation[2] = { _pCompositionProcessorEngine->GetPunctuation(wch), L'\0' };
 
-    // 海峰五笔：省略号、破折号各上屏两个（……、——）。
+    // 省略号、破折号各上屏两个（……、——）。
     DWORD_PTR punctuationLen = 1;
     if (punctuation[0] == 0x2026 || punctuation[0] == 0x2014)
     {
@@ -537,15 +533,13 @@ HRESULT CSampleIME::_HandleCompositionPunctuation(TfEditCookie ec, _In_ ITfConte
     CStringRange punctuationString;
     punctuationString.Set(punctuation, punctuationLen);
 
-    // Finalize character
-    hr = _AddCharAndFinalize(ec, pContext, &punctuationString);
+    HRESULT hr = _AddCharAndFinalize(ec, pContext, &punctuationString);
     if (FAILED(hr))
     {
         return hr;
     }
 
     _HandleCancel(ec, pContext);
-
     return S_OK;
 }
 

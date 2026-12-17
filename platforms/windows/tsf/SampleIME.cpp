@@ -335,18 +335,20 @@ STDAPI CSampleIME::Deactivate()
 
     _UninitThreadMgrEventSink();
 
-    CCompartment CompartmentKeyboardOpen(_pThreadMgr, _tfClientId, GUID_COMPARTMENT_KEYBOARD_OPENCLOSE);
-    CompartmentKeyboardOpen._ClearCompartment();
-
-    CCompartment CompartmentDoubleSingleByte(_pThreadMgr, _tfClientId, Global::SampleIMEGuidCompartmentDoubleSingleByte);
-    CompartmentDoubleSingleByte._ClearCompartment();
-
-    CCompartment CompartmentPunctuation(_pThreadMgr, _tfClientId, Global::SampleIMEGuidCompartmentPunctuation);
-    CompartmentDoubleSingleByte._ClearCompartment();
-
+    // 海峰五笔：可重复调用（激活失败时 ActivateEx 已自行调用过一次），线程管理器放掉后置空
     if (_pThreadMgr != nullptr)
     {
+        CCompartment CompartmentKeyboardOpen(_pThreadMgr, _tfClientId, GUID_COMPARTMENT_KEYBOARD_OPENCLOSE);
+        CompartmentKeyboardOpen._ClearCompartment();
+
+        CCompartment CompartmentDoubleSingleByte(_pThreadMgr, _tfClientId, Global::SampleIMEGuidCompartmentDoubleSingleByte);
+        CompartmentDoubleSingleByte._ClearCompartment();
+
+        CCompartment CompartmentPunctuation(_pThreadMgr, _tfClientId, Global::SampleIMEGuidCompartmentPunctuation);
+        CompartmentPunctuation._ClearCompartment();
+
         _pThreadMgr->Release();
+        _pThreadMgr = nullptr;
     }
 
     _tfClientId = TF_CLIENTID_NULL;

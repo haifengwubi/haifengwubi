@@ -1,7 +1,7 @@
 // 海峰五笔 Windows 输入法的资源
 #pragma code_page(65001)
 
-#include <winver.h>
+#include <winres.h>
 #include "resource.h"
 #include "hfwb_version.h"
 

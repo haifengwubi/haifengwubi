@@ -1,0 +1,69 @@
+name: diag-keyboards
+
+# 一次性诊断：在 x64 与 Arm 版 Windows 上依次装旧版（86、98 分开）和新版（合并）安装程序，
+# 每步记下用户的语言和键盘列表、输入法注册信息，看是否有键盘被移除，以及 Arm 上能否载入 DLL。
+on:
+  push:
+    branches: [diag-keyboards]
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  diag:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, windows-11-arm]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: HaifengWubi-Windows
+          run-id: 49998973828
+          repository: haifengwubi/haifengwubi
+          github-token: ${{ github.token }}
+          path: old
+      - uses: actions/download-artifact@v4
+        with:
+          name: HaifengWubi-Windows
+          run-id: 50006228198
+          repository: haifengwubi/haifengwubi
+          github-token: ${{ github.token }}
+          path: new
+      - name: 诊断
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Continue'
+          $clsid = '{88A93C8C-0960-48A2-A4FF-025ED07758B0}'
+          function Dump($label) {
+            Write-Host "===== $label ====="
+            Get-WinUserLanguageList | ForEach-Object { Write-Host ("{0}: {1}" -f $_.LanguageTag, ($_.InputMethodTips -join ', ')) }
+            Write-Host '-- Preload'; reg query 'HKCU\Keyboard Layout\Preload'
+            Write-Host '-- Substitutes'; reg query 'HKCU\Keyboard Layout\Substitutes'
+            Write-Host '-- User Profile'; reg query 'HKCU\Control Panel\International\User Profile' /s
+            Write-Host '-- HKCU CTF SortOrder'; reg query 'HKCU\Software\Microsoft\CTF\SortOrder' /s
+            Write-Host '-- TIP'; reg query "HKLM\SOFTWARE\Microsoft\CTF\TIP\$clsid\LanguageProfile" /s
+            Write-Host '-- HKCU TIP'; reg query "HKCU\Software\Microsoft\CTF\TIP\$clsid" /s
+            Write-Host '-- InprocServer32 (64)'; reg query "HKLM\SOFTWARE\Classes\CLSID\$clsid\InprocServer32"
+            Write-Host '-- InprocServer32 (32)'; reg query "HKLM\SOFTWARE\WOW6432Node\Classes\CLSID\$clsid\InprocServer32"
+          }
+          Write-Host "PROCESSOR_ARCHITECTURE=$env:PROCESSOR_ARCHITECTURE"
+          Write-Host ("OS " + [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture + ", process " + [System.Runtime.InteropServices.RuntimeInformation]::ProcessArchitecture)
+          Dump 'initial'
+          $l = Get-WinUserLanguageList
+          if (-not ($l | Where-Object LanguageTag -like 'zh-*')) { $l.Add('zh-CN') }
+          Set-WinUserLanguageList $l -Force
+          Dump 'after adding zh-CN'
+          Start-Process old\HaifengWubi-Setup.exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-','/LOG=old.log' -Wait
+          Dump 'after OLD installer (86/98 split)'
+          Start-Process new\HaifengWubi-Setup.exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-','/LOG=new.log' -Wait
+          Dump 'after NEW installer (merged)'
+          Write-Host '===== installer logs ====='
+          Select-String -Path old.log, new.log -Pattern 'regsvr|egist|rror|hfwb-setup|estart|64-bit|rm64|rchitecture|mode' | ForEach-Object { Write-Host ($_.Filename + ': ' + $_.Line) }
+          Add-Type -Namespace W -Name K -MemberDefinition '[DllImport("kernel32.dll", SetLastError=true, CharSet=CharSet.Unicode)] public static extern IntPtr LoadLibraryExW(string p, IntPtr h, uint f);'
+          foreach ($p in "$env:ProgramFiles\HaifengWubi\x64\HaifengWubi.dll", "${env:ProgramFiles(x86)}\HaifengWubi\x64\HaifengWubi.dll", "${env:ProgramFiles(x86)}\HaifengWubi\x86\HaifengWubi.dll") {
+            if (Test-Path $p) { $h = [W.K]::LoadLibraryExW($p, [IntPtr]::Zero, 8); Write-Host "LoadLibrary $p -> $h, error $([Runtime.InteropServices.Marshal]::GetLastWin32Error())" }
+          }
+          try { $o = [Activator]::CreateInstance([Type]::GetTypeFromCLSID([Guid]$clsid)); Write-Host "CoCreateInstance OK" } catch { Write-Host "CoCreateInstance failed: $($_.Exception.Message)" }

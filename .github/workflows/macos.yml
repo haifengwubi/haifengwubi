@@ -1,0 +1,25 @@
+name: macOS
+
+on:
+  push:
+    branches: ['**']
+    paths:
+      - 'platforms/macos/**'
+      - 'tables/**'
+      - 'VERSION'
+      - '.github/workflows/macos.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 编译、自检、签名、打包
+        run: platforms/macos/build.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HaifengWubi-macOS
+          path: build/macos/HaifengWubi-macOS.zip

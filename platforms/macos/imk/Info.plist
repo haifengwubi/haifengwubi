@@ -22,7 +22,7 @@
 	<string>@BUILD@</string>
 	<key>LSMinimumSystemVersion</key>
 	<string>11.0</string>
-	<key>LSBackgroundOnly</key>
+	<key>LSUIElement</key>
 	<true/>
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
@@ -32,6 +32,10 @@
 	<string>HaifengWubi_1_Connection</string>
 	<key>InputMethodServerControllerClass</key>
 	<string>HFInputController</string>
+	<key>InputMethodServerDelegateClass</key>
+	<string>HFInputController</string>
+	<key>TICapsLockLanguageSwitchCapable</key>
+	<true/>
 	<key>TISInputSourceID</key>
 	<string>com.haifengwubi.inputmethod.HaifengWubi</string>
 	<key>TISIntendedLanguage</key>
@@ -71,7 +75,7 @@
 				<key>tsInputModePrimaryInScriptKey</key>
 				<true/>
 				<key>tsInputModeScriptKey</key>
-				<string>smSimpChinese</string>
+				<string>smUnicodeScript</string>
 			</dict>
 			<key>com.haifengwubi.inputmethod.HaifengWubi.98</key>
 			<dict>
@@ -96,9 +100,9 @@
 				<key>tsInputModePaletteIconFileKey</key>
 				<string>hf98.pdf</string>
 				<key>tsInputModePrimaryInScriptKey</key>
-				<false/>
+				<true/>
 				<key>tsInputModeScriptKey</key>
-				<string>smSimpChinese</string>
+				<string>smUnicodeScript</string>
 			</dict>
 		</dict>
 		<key>tsVisibleInputModeOrderedArrayKey</key>

@@ -1,6 +1,7 @@
 name: 发布
 
 # 推送形如 v10.0.0 的标签时运行。标签里带“-”的（如 v10.0.0-beta.1）作为预发布。
+# Linux、macOS、Windows 三个平台分别在各自的机器上构建，最后汇总成一个 GitHub Release。
 on:
   push:
     tags: ['v*']
@@ -9,37 +10,60 @@ permissions:
   contents: write
 
 jobs:
+  check-tag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 核对标签与 VERSION 一致
+        run: |
+          want="v$(head -n1 VERSION)"
+          case "$GITHUB_REF_NAME" in
+            "$want"|"$want"-*) ;;
+            *) echo "标签 $GITHUB_REF_NAME 与 VERSION 文件里的 $want 不一致" >&2; exit 1 ;;
+          esac
+
+  linux:
+    needs: check-tag
+    uses: ./.github/workflows/ci.yml
+
+  macos:
+    needs: check-tag
+    uses: ./.github/workflows/macos.yml
+
+  windows:
+    needs: check-tag
+    uses: ./.github/workflows/windows.yml
+
   release:
+    needs: [linux, macos, windows]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
-      - name: 核对标签与 VERSION 一致
-        run: |
-          want="v$(head -n1 VERSION)"
-          if [ "$want" != "$GITHUB_REF_NAME" ]; then
-            echo "标签 $GITHUB_REF_NAME 与 VERSION 文件里的 $want 不一致" >&2
-            exit 1
-          fi
+      - name: 取回三个平台的安装包
+        uses: actions/download-artifact@v4
+        with:
+          pattern: HaifengWubi-*
+          path: build/release
+          merge-multiple: true
 
-      - name: 安装编译和打包工具
+      - name: 重算全部文件的校验值
         run: |
-          sudo apt-get update
-          sudo apt-get install -y ibus-table libime-bin rpm zip
-
-      - name: 生成全部安装包
-        run: tools/package_linux.sh
+          cd build/release
+          rm -f SHA256SUMS.txt
+          sha256sum * > SHA256SUMS.txt
+          ls -l
 
       - name: 从 CHANGELOG 取出本版说明
         run: |
-          python3 - <<'EOF' > build/notes.md
+          python3 - <<'PY' > build/notes.md
           import re
           ver = open('VERSION', encoding='utf-8').read().split()[0]
           text = open('CHANGELOG.md', encoding='utf-8').read()
           m = re.search(r'^## ' + re.escape(ver) + r'\b.*?$(.*?)(?=^## |\Z)', text, re.S | re.M)
           print(m.group(1).strip() if m else '')
           print('\n各文件的 SHA-256 校验值见 SHA256SUMS.txt。')
-          EOF
+          PY
 
       - name: 建立 GitHub Release
         env:

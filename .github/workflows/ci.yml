@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_call:
 
 permissions:
   contents: read
@@ -28,6 +29,6 @@ jobs:
       - name: 保留本次产物，便于下载试用
         uses: actions/upload-artifact@v4
         with:
-          name: haifengwubi-${{ github.sha }}
+          name: HaifengWubi-Linux
           path: build/release/
           retention-days: 14

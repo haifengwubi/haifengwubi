@@ -128,16 +128,21 @@ final class SettingsWindowController: NSWindowController {
         shiftToggle.state = s.shiftToggle ? .on : .off
     }
 
+    /// 只写入用户动过的那一项；没动过的项继续跟随默认值，以后默认值调整时自然生效。
     @objc private func changed(_ sender: Any?) {
         let s = Settings.shared
-        s.orientation = orientation.indexOfSelectedItem == 1 ? .vertical : .horizontal
-        s.fontSize = Settings.fontSizes[max(0, fontSize.indexOfSelectedItem)]
-        s.pageSize = Settings.pageSizes[max(0, pageSize.indexOfSelectedItem)]
-        s.adjustFrequency = adjustFrequency.state == .on
-        s.halfWidthPunctuation = halfWidthPunctuation.state == .on
-        s.autoCommitUniqueFourth = autoCommit.state == .on
-        s.topCommitFifth = topCommit.state == .on
-        s.shiftToggle = shiftToggle.state == .on
+        guard let control = sender as? NSControl else { return }
+        switch control {
+        case orientation: s.orientation = orientation.indexOfSelectedItem == 1 ? .vertical : .horizontal
+        case fontSize: s.fontSize = Settings.fontSizes[max(0, fontSize.indexOfSelectedItem)]
+        case pageSize: s.pageSize = Settings.pageSizes[max(0, pageSize.indexOfSelectedItem)]
+        case adjustFrequency: s.adjustFrequency = adjustFrequency.state == .on
+        case halfWidthPunctuation: s.halfWidthPunctuation = halfWidthPunctuation.state == .on
+        case autoCommit: s.autoCommitUniqueFourth = autoCommit.state == .on
+        case topCommit: s.topCommitFifth = topCommit.state == .on
+        case shiftToggle: s.shiftToggle = shiftToggle.state == .on
+        default: break
+        }
     }
 
     @objc private func clearFrequencyRecords(_ sender: Any?) {

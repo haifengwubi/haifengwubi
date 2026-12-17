@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """生成 Windows 输入法用的图标（.ico，多尺寸）。
 
-- hf.ico：键盘配置、设置程序和安装程序的图标：黑底圆角方块占满图标，白色标志字形（见 tools/shf_glyph.py）
-  放大到约占底块的 74%——Windows 键盘列表里系统“五”几乎占满图标位，字小了显得弱；
-  笔画粗细约为字高的 9%，与系统“五”相近（macOS 菜单栏图标和方形图标的笔画粗些，各用各的）。
+- hf.ico：键盘配置、设置程序和安装程序的图标：黑底圆角方块占满图标，标志字形（见 tools/shf_glyph.py）
+  约占底块的 65%，四周留出空当；笔画粗细约为字高的 9%，与键盘列表里系统“五”相近；
+  字用灰白色（#D0D0D0），纯白在黑底上太扎眼（macOS 菜单栏图标和方形图标另有一套，不受影响）。
   各尺寸单独绘制，横竖笔画对齐整像素，16、20、24 像素也清楚。
 - ImeModeOn*.ico、ImeModeOff*.ico：任务栏输入指示器上的“中”“英”，
   浅色任务栏用深色字，深色任务栏用白色字（文件名带 Dark）。
@@ -34,8 +34,9 @@ def save_ico(frames, path):
     frames[0].save(path, format='ICO', sizes=[(im.width, im.height) for im in frames], append_images=frames[1:])
 
 
-GLYPH_FRACTION = 0.74   # 字形高 ÷ 底块边长
+GLYPH_FRACTION = 0.65   # 字形高 ÷ 底块边长
 STROKE = 0.09           # 笔画粗 ÷ 字形高（系统“五”约 0.09）
+GLYPH_GREY = 0xD0       # 字的灰度（0xFF 为纯白）
 PLATE_RADIUS = 0.208    # 圆角 ÷ 边长，与 icons/haifengwubi.svg 一致
 
 
@@ -43,7 +44,7 @@ def brand_frame(size):
     """画一个尺寸的 hf.ico 图像：三横的粗细、间隔和三竖的间隔都取整像素，中间一竖照常略斜。
 
     斜的一竖边缘全是半透明的过渡像素，小尺寸下看着比横画细、发灰，所以加宽一点（至多 0.4 像素）；
-    白字与黑底按线性光混合（伽马校正），过渡像素不发暗，细笔画也显得匀实。
+    字与黑底按线性光混合（伽马校正），过渡像素不发暗，细笔画也显得匀实。
     """
     target = size * GLYPH_FRACTION
     t = max(1, round(target * STROKE))
@@ -91,8 +92,8 @@ def brand_frame(size):
     def to_srgb(v):
         return np.where(v <= 0.0031308, v * 12.92, 1.055 * np.power(v, 1 / 2.4) - 0.055)
 
-    alpha, white = coverage(plate), coverage(letter)
-    grey = to_srgb(white + (1 - white) * to_linear(np.float64(0x22 / 255)))
+    alpha, ink = coverage(plate), coverage(letter)
+    grey = to_srgb(ink * to_linear(np.float64(GLYPH_GREY / 255)) + (1 - ink) * to_linear(np.float64(0x22 / 255)))
     rgba = np.empty((size, size, 4), np.uint8)
     rgba[..., :3] = np.round(grey * 255)[..., None]
     rgba[..., 3] = np.round(alpha * 255)

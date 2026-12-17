@@ -6,7 +6,7 @@
 
 在样例基础上的主要改动（代码里都以“海峰五笔”注释标出）：
 
-- 只注册一个键盘配置“海峰五笔”，图标是黑底上的海峰五笔的标志：直角 S 中间一条略斜的竖线（暗含 S、h、f，即孙海峰 Shf，乍看又像“五”字）。86 版、98 版是设置里的“五笔方案”（默认 86），换了方案在开始打下一个编码时换码表。早期测试版单独的“海峰五笔98”键盘配置在注册和安装时自动注销、移出键盘列表。
+- 只注册一个键盘配置“海峰五笔”，图标是黑底上的海峰五笔的标志：直角 S 中间一条略斜的竖线（暗含 S、h、f，即孙海峰 Shf，乍看又像“五”字）；白字约占黑底的 74%，与键盘列表里系统“五”的大小相当。86 版、98 版是设置里的“五笔方案”（默认 86），换了方案在开始打下一个编码时换码表。早期测试版单独的“海峰五笔98”键盘配置在注册和安装时自动注销、移出键盘列表。
 - 码表改用二进制文件 `haifengwubi86.hfwb`、`haifengwubi98.hfwb`（格式见 `tsf/HfwbTable.h`，由 `tools/hfwb.py` 生成并逐条还原核对），以只读内存映射打开，多个程序共用一份内存；查询一律精确匹配，候选保持码表顺序。每个文件收大词库的全部条目，每条带档位（单字、标准词库、只在大词库），设置里的“词库”（无词库、标准词库、大词库，默认标准词库）决定查到哪一档；按档筛出的结果与三份主码表逐条一致。
 - 候选窗重写（`tsf/CandidateWindow.cpp`、`tsf/CandidateRenderer.cpp`），样式仿照 Windows 11 自带的拼音、五笔：默认横排，可改竖排；Direct2D、DirectWrite 绘制，生僻字自动换用别的字体；跟随系统深浅色和强调色（也可固定深色或浅色），高对比度时用系统配色；Windows 11 上由系统画圆角、细边框和阴影；序号、翻页箭头、鼠标悬停与点选；没有候选时自动隐藏；贴近屏幕边缘时改到编码上方。
 - 正在打的编码用程序自己的文字颜色，下面加点线。
@@ -30,7 +30,7 @@ cmake --build build\windows\x86 --config Release
 "%ProgramFiles(x86)%\Inno Setup 6\ISCC.exe" /DAppVersion=10.0.0 platforms\windows\installer.iss
 ```
 
-生成 `build\windows\HaifengWubi-Setup.exe`。GitHub Actions 的 `Windows` 流程做的就是这几步。方形图标 `icons/haifengwubi.svg` 由 `tools/make_brand_icon.py` 生成（标志字形见 `tools/shf_glyph.py`），Windows 用的 .ico 由 `tools/make_win_icons.py` 生成。
+生成 `build\windows\HaifengWubi-Setup.exe`。GitHub Actions 的 `Windows` 流程做的就是这几步。方形图标 `icons/haifengwubi.svg` 由 `tools/make_brand_icon.py` 生成（标志字形见 `tools/shf_glyph.py`），Windows 用的 .ico 由 `tools/make_win_icons.py` 生成：键盘图标 `hf.ico` 各尺寸单独绘制，字形比方形图标大，笔画对齐整像素。
 
 ## 安装程序
 

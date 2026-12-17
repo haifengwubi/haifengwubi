@@ -119,6 +119,13 @@ HRESULT CSampleIME::_HandleCompositionInput(TfEditCookie ec, _In_ ITfContext *pC
     CCompositionProcessorEngine* pCompositionProcessorEngine = nullptr;
     pCompositionProcessorEngine = _pCompositionProcessorEngine;
 
+    // 海峰五笔：开始新的编码前核对当前选的是 86 还是 98，码表不对就换。
+    if (!_IsComposing())
+    {
+        _AddTextProcessorEngine(_GetActiveProfileGuid());
+        pCompositionProcessorEngine = _pCompositionProcessorEngine;
+    }
+
     // 海峰五笔：已打满四码时，第五码先把首选顶上屏（空码则清除），再开始新的编码。
     if (_IsComposing() && pCompositionProcessorEngine->GetVirtualKeyLength() >= 4)
     {

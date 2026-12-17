@@ -67,6 +67,7 @@ CSampleIME::CSampleIME()
     _textEditSinkCookie = TF_INVALID_COOKIE;
 
     _activeLanguageProfileNotifySinkCookie = TF_INVALID_COOKIE;
+    _profileActivationSinkCookie = TF_INVALID_COOKIE;
 
     _dwThreadFocusSinkCookie = TF_INVALID_COOKIE;
 
@@ -142,6 +143,10 @@ STDAPI CSampleIME::QueryInterface(REFIID riid, _Outptr_ void **ppvObj)
     else if (IsEqualIID(riid, IID_ITfKeyEventSink))
     {
         *ppvObj = (ITfKeyEventSink *)this;
+    }
+    else if (IsEqualIID(riid, IID_ITfInputProcessorProfileActivationSink))
+    {
+        *ppvObj = (ITfInputProcessorProfileActivationSink *)this;
     }
     else if (IsEqualIID(riid, IID_ITfActiveLanguageProfileNotifySink))
     {
@@ -249,6 +254,9 @@ STDAPI CSampleIME::ActivateEx(ITfThreadMgr *pThreadMgr, TfClientId tfClientId, D
         goto ExitError;
     }
 
+    // 海峰五笔：两个键盘配置之间切换时靠这个通知换码表；注册不上也不影响基本输入
+    _InitProfileActivationSink();
+
     if (!_InitThreadFocusSink())
     {
         goto ExitError;
@@ -316,6 +324,7 @@ STDAPI CSampleIME::Deactivate()
     _UninitThreadFocusSink();
 
     _UninitActiveLanguageProfileNotifySink();
+    _UninitProfileActivationSink();
 
     _UninitKeyEventSink();
 

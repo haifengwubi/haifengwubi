@@ -115,3 +115,69 @@ void CSampleIME::_UninitActiveLanguageProfileNotifySink()
 
     _activeLanguageProfileNotifySinkCookie = TF_INVALID_COOKIE;
 }
+
+
+//+---------------------------------------------------------------------------
+//
+// ITfInputProcessorProfileActivationSink::OnActivated
+//
+// 海峰五笔：一个文本服务挂着 86、98 两个键盘配置。在两者之间切换时，系统不会重新激活
+// 文本服务，旧式的 ITfActiveLanguageProfileNotifySink 在新版 Windows 上也不一定通知，
+// 所以在这里按新激活的键盘配置换码表。
+//----------------------------------------------------------------------------
+
+STDAPI CSampleIME::OnActivated(DWORD dwProfileType, LANGID langid, _In_ REFCLSID clsid, _In_ REFGUID catid, _In_ REFGUID guidProfile, HKL hkl, DWORD dwFlags)
+{
+    langid;
+    catid;
+    hkl;
+
+    if (dwProfileType != TF_PROFILETYPE_INPUTPROCESSOR || !VerifySampleIMECLSID(clsid))
+    {
+        return S_OK;
+    }
+    if ((dwFlags & TF_IPSINK_FLAG_ACTIVE) == 0)
+    {
+        return S_OK;
+    }
+
+    _AddTextProcessorEngine(guidProfile);
+    if (_pCompositionProcessorEngine)
+    {
+        _pCompositionProcessorEngine->ShowAllLanguageBarIcons();
+        _pCompositionProcessorEngine->ConversionModeCompartmentUpdated(_pThreadMgr);
+    }
+    return S_OK;
+}
+
+BOOL CSampleIME::_InitProfileActivationSink()
+{
+    ITfSource* pSource = nullptr;
+    if (_pThreadMgr->QueryInterface(IID_ITfSource, (void **)&pSource) != S_OK)
+    {
+        return FALSE;
+    }
+    BOOL ret = TRUE;
+    if (pSource->AdviseSink(IID_ITfInputProcessorProfileActivationSink, (ITfInputProcessorProfileActivationSink *)this, &_profileActivationSinkCookie) != S_OK)
+    {
+        _profileActivationSinkCookie = TF_INVALID_COOKIE;
+        ret = FALSE;
+    }
+    pSource->Release();
+    return ret;
+}
+
+void CSampleIME::_UninitProfileActivationSink()
+{
+    if (_profileActivationSinkCookie == TF_INVALID_COOKIE)
+    {
+        return;
+    }
+    ITfSource* pSource = nullptr;
+    if (_pThreadMgr && _pThreadMgr->QueryInterface(IID_ITfSource, (void **)&pSource) == S_OK)
+    {
+        pSource->UnadviseSink(_profileActivationSinkCookie);
+        pSource->Release();
+    }
+    _profileActivationSinkCookie = TF_INVALID_COOKIE;
+}

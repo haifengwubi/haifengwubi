@@ -43,17 +43,15 @@ def centered(height, cx, cy):
     return affinity.translate(g, cx - height * RATIO / 2, cy - height / 2)
 
 
-def glyph_grid(t, gap, slant=None, width=None):
-    """按给定的笔画粗 t、间隔 gap 画字形：纵向三横两空，高 3t + 2gap，t、gap 取整就能对齐像素。
+def glyph_grid(t, gap, slant=None):
+    """按给定的笔画粗 t、间隔 gap 画字形：纵横都是三笔两空，宽高 3t + 2gap，t、gap 取整就能对齐像素。
 
-    width 是字宽（默认与高相等）：左上竖、右下竖贴着两边，中间斜竖居中。
     slant 是中间斜竖的宽（默认同 t）。斜竖边缘全是半透明的过渡像素，小图标里看着比横画细，可略加宽。
     """
-    H = 3 * t + 2 * gap
-    W = H if width is None else width
+    H = W = 3 * t + 2 * gap
     ts = t if slant is None else slant
     m0, m1 = gap + t, gap + 2 * t
-    xs = (W - ts) / 2
+    xs = t + gap + (t - ts) / 2
     d = H / 2 * math.tan(math.radians(LEAN))
     return unary_union([
         box(0, 0, W, t), box(0, 0, t, m1), box(0, m0, W, m1), box(W - t, m0, W, H), box(0, H - t, W, H),

@@ -49,3 +49,10 @@ target_include_directories(hfwb-settings PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}" "
 target_compile_definitions(hfwb-settings PRIVATE UNICODE _UNICODE NDEBUG)
 target_compile_options(hfwb-settings PRIVATE /utf-8 /W3 /EHsc /wd4996)
 target_link_libraries(hfwb-settings PRIVATE comctl32 shell32 ole32 advapi32 user32 gdi32)
+
+# 自检：附加数据、设置、候选窗排版与绘制（构建时运行，不随安装包发布）
+add_executable(hfwb-selftest test/selftest.cpp CandidateRenderer.cpp HfwbSettings.cpp HfwbData.cpp)
+target_include_directories(hfwb-selftest PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}")
+target_compile_definitions(hfwb-selftest PRIVATE UNICODE _UNICODE NDEBUG)
+target_compile_options(hfwb-selftest PRIVATE /utf-8 /W3 /EHsc /wd4996)
+target_link_libraries(hfwb-selftest PRIVATE d2d1 dwrite shell32 ole32 advapi32 user32 gdi32)

@@ -29,6 +29,52 @@ jobs:
           cmake -S platforms/windows/tsf -B build/windows/x64 -A x64
           cmake --build build/windows/x64 --config Release
 
+      - name: 自检（附加数据、设置、候选窗绘制）
+        shell: pwsh
+        run: |
+          $bin = "build\windows\x64\Release"
+          Copy-Item dist\windows\haifengwubi.hfwa, dist\windows\tghz2013.txt, dist\windows\gbk.txt $bin
+          New-Item -ItemType Directory -Force build\windows\shots | Out-Null
+          & "$bin\hfwb-selftest.exe" build\windows\shots
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: 设置窗口截图
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          Add-Type -AssemblyName System.Drawing
+          Add-Type @"
+          using System; using System.Runtime.InteropServices;
+          public static class W {
+            [StructLayout(LayoutKind.Sequential)] public struct RECT { public int L, T, R, B; }
+            [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
+            [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr h, IntPtr dc, uint f);
+            [DllImport("user32.dll")] public static extern IntPtr SendMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
+          }
+          "@
+          $p = Start-Process -FilePath build\windows\x64\Release\hfwb-settings.exe -PassThru
+          Start-Sleep -Seconds 5
+          $p.Refresh()
+          $h = $p.MainWindowHandle
+          for ($i = 0; $i -lt 4; $i++) {
+            [W]::SendMessage($h, 0x0400 + 101, [IntPtr]$i, [IntPtr]::Zero) | Out-Null   # PSM_SETCURSEL
+            Start-Sleep -Milliseconds 800
+            $r = New-Object W+RECT
+            [W]::GetWindowRect($h, [ref]$r) | Out-Null
+            $bmp = New-Object System.Drawing.Bitmap ($r.R - $r.L), ($r.B - $r.T)
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            $dc = $g.GetHdc()
+            [W]::PrintWindow($h, $dc, 0) | Out-Null
+            $g.ReleaseHdc($dc)
+            $bmp.Save("build\windows\shots\settings_$i.png")
+          }
+          Stop-Process -Id $p.Id
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: selftest-windows-shots   # 不以 HaifengWubi- 开头，发布流程不会把它当作安装包
+          path: build/windows/shots
+
       - name: 编译 32 位
         run: |
           cmake -S platforms/windows/tsf -B build/windows/x86 -A Win32

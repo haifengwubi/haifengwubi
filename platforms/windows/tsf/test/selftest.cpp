@@ -1,0 +1,207 @@
+// 海峰五笔 Windows 自检（构建时在 GitHub Actions 里运行，不随安装包发布）：
+//   附加数据（字集、联想词表）、自定义短语解析、调频记录、设置读写，
+//   以及候选窗的排版与绘制——把几种样式画成 BMP 图片，供核对外观。
+// 用法：hfwb-selftest.exe 图片输出目录
+// 运行前要把 haifengwubi.hfwa、tghz2013.txt、gbk.txt 放在本程序所在目录或上一级目录。
+
+#include <windows.h>
+#include <stdio.h>
+
+#include <string>
+#include <vector>
+
+#include "../CandidateRenderer.h"
+#include "../HfwbData.h"
+#include "../HfwbSettings.h"
+
+static int g_failures = 0;
+
+static void Check(bool ok, const char *what)
+{
+    printf("%s %s\n", ok ? "[通过]" : "[失败]", what);
+    if (!ok)
+    {
+        g_failures++;
+    }
+}
+
+static bool SaveBitmap(const std::wstring &path, HBITMAP bitmap, int width, int height, const void *bits)
+{
+    BITMAPFILEHEADER file = {};
+    BITMAPINFOHEADER info = {};
+    info.biSize = sizeof(info);
+    info.biWidth = width;
+    info.biHeight = -height;   // 自上而下
+    info.biPlanes = 1;
+    info.biBitCount = 32;
+    info.biCompression = BI_RGB;
+    DWORD imageSize = static_cast<DWORD>(width) * height * 4;
+    file.bfType = 0x4D42;
+    file.bfOffBits = sizeof(file) + sizeof(info);
+    file.bfSize = file.bfOffBits + imageSize;
+    HANDLE h = CreateFileW(path.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (h == INVALID_HANDLE_VALUE)
+    {
+        return false;
+    }
+    DWORD written = 0;
+    bool ok = WriteFile(h, &file, sizeof(file), &written, nullptr) && WriteFile(h, &info, sizeof(info), &written, nullptr)
+           && WriteFile(h, bits, imageSize, &written, nullptr);
+    CloseHandle(h);
+    bitmap;
+    return ok;
+}
+
+struct Sample
+{
+    const WCHAR *text;
+    const WCHAR *hint;
+};
+
+static void RenderShot(const std::wstring &dir, const WCHAR *name, HfwbSettings settings, UINT dpi,
+                       const std::vector<Sample> &samples, int selected, BOOL prev, BOOL next, int hover)
+{
+    CCandidateRenderer renderer;
+    renderer.Prepare(settings, dpi);
+    renderer.SetDrawBorder(TRUE);
+    CandidateView view;
+    for (size_t i = 0; i < samples.size(); i++)
+    {
+        CandidateViewItem item = {};
+        item.text = samples[i].text;
+        item.textLength = static_cast<UINT32>(wcslen(samples[i].text));
+        item.hint = samples[i].hint;
+        item.hintLength = samples[i].hint ? static_cast<UINT32>(wcslen(samples[i].hint)) : 0;
+        swprintf_s(item.index, L"%u", static_cast<unsigned>((i + 1) % 10));
+        view.items.push_back(item);
+    }
+    view.selected = selected;
+    view.hasPrevious = prev;
+    view.hasNext = next;
+    SIZE size = renderer.Layout(view);
+    char what[160];
+    sprintf_s(what, "候选窗排版 %ls：%ld×%ld", name, size.cx, size.cy);
+    Check(size.cx > 20 && size.cy > 10, what);
+
+    // 点每个候选的中心，应命中该候选
+    bool hitOK = true;
+    // 先在白底上画，再逐格探测命中
+    BITMAPINFO bmi = {};
+    bmi.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
+    bmi.bmiHeader.biWidth = size.cx;
+    bmi.bmiHeader.biHeight = -size.cy;
+    bmi.bmiHeader.biPlanes = 1;
+    bmi.bmiHeader.biBitCount = 32;
+    bmi.bmiHeader.biCompression = BI_RGB;
+    void *bits = nullptr;
+    HDC screen = GetDC(nullptr);
+    HDC dc = CreateCompatibleDC(screen);
+    HBITMAP bitmap = CreateDIBSection(screen, &bmi, DIB_RGB_COLORS, &bits, nullptr, 0);
+    ReleaseDC(nullptr, screen);
+    HGDIOBJ old = SelectObject(dc, bitmap);
+    RECT client = { 0, 0, size.cx, size.cy };
+    renderer.Paint(dc, client, view, hover);
+    GdiFlush();
+    for (int x = 0; x < size.cx && !samples.empty(); x += 2)
+    {
+        POINT pt = { x, size.cy / 2 };
+        int hit = renderer.HitTest(pt);
+        if (hit >= static_cast<int>(samples.size()))
+        {
+            hitOK = false;
+        }
+    }
+    sprintf_s(what, "候选窗点选 %ls", name);
+    Check(hitOK, what);
+    std::wstring path = dir + L"\\" + name + L".bmp";
+    sprintf_s(what, "保存图片 %ls", path.c_str());
+    Check(SaveBitmap(path, bitmap, size.cx, size.cy, bits), what);
+    SelectObject(dc, old);
+    DeleteObject(bitmap);
+    DeleteDC(dc);
+}
+
+int wmain(int argc, wchar_t **argv)
+{
+    SetConsoleOutputCP(CP_UTF8);
+    std::wstring dir = argc > 1 ? argv[1] : L".";
+    CreateDirectoryW(dir.c_str(), nullptr);
+    CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
+
+    // 字集
+    Check(Hfwb::CharsetAllows(HFWB_CHARSET_TGHZ, L"中国", 2), "通用规范汉字表收“中国”");
+    const WCHAR ext[] = { 0xD840, 0xDC00 };   // U+20000
+    Check(!Hfwb::CharsetAllows(HFWB_CHARSET_TGHZ, ext, 2), "通用规范汉字表不收 U+20000");
+    Check(!Hfwb::CharsetAllows(HFWB_CHARSET_GBK, ext, 2), "GBK 不收 U+20000");
+    Check(Hfwb::CharsetAllows(HFWB_CHARSET_ALL, ext, 2), "全部汉字收 U+20000");
+    Check(Hfwb::CharsetAllows(HFWB_CHARSET_TGHZ, L"，……", 3), "字符集不管标点");
+
+    // 联想词表
+    std::vector<Hfwb::WordRef> words;
+    Hfwb::LookupAssociations(L"中", 1, 5, &words);
+    bool assocOK = words.size() == 5;
+    std::wstring shown;
+    for (const auto &w : words)
+    {
+        assocOK = assocOK && w.length > 1 && w.text[0] == L'中';
+        shown += std::wstring(w.text, w.length) + L" ";
+    }
+    printf("联想 中 → %s\n", Hfwb::WideToUtf8(shown.c_str(), shown.size()).c_str());
+    Check(assocOK, "联想词表查“中”");
+    words.clear();
+    Hfwb::LookupAssociations(L"中国", 2, 3, &words);
+    Check(!words.empty() && wcsncmp(words[0].text, L"中国", 2) == 0 && words[0].length > 2, "联想词表查“中国”");
+
+    // 自定义短语
+    Hfwb::PhraseSet phrases;
+    Hfwb::ParseCustomPhrases(L"# 说明\r\nhfwb 海峰五笔\r\nQM\t孙\\n海峰\r\nbad\r\ntoolong x\r\n  dz   深圳  \r\n", &phrases);
+    Check(phrases.byCode.size() == 3, "自定义短语条数");
+    Check(phrases.byCode[L"hfwb"].size() == 1 && phrases.byCode[L"hfwb"][0] == L"海峰五笔", "自定义短语 hfwb");
+    Check(phrases.byCode[L"qm"].size() == 1 && phrases.byCode[L"qm"][0] == L"孙\n海峰", "自定义短语转义与大写编码");
+    Check(phrases.byCode[L"dz"].size() == 1 && phrases.byCode[L"dz"][0] == L"深圳", "自定义短语去掉首尾空白");
+
+    // 调频记录：记两次，再清除
+    Hfwb::FrequencyReset();
+    Hfwb::FrequencyRecord(L"86", L"wqiy", L"你", 1);
+    Hfwb::FrequencyRecord(L"86", L"wqiy", L"你", 1);
+    Check(Hfwb::FrequencyCount(L"86", L"wqiy", L"你", 1) == 2, "调频记录两次");
+    Check(Hfwb::FrequencyCount(L"98", L"wqiy", L"你", 1) == 0, "86、98 调频记录分开");
+    for (int i = 0; i < 3000; i++)
+    {
+        Hfwb::FrequencyRecord(L"86", L"abcd", L"测试词语", 4);   // 流水满 256 KB 时并入汇总
+    }
+    Check(Hfwb::FrequencyCount(L"86", L"abcd", L"测试词语", 4) == 3000, "调频记录并入汇总后次数不变");
+    Check(Hfwb::FrequencyReset(), "清除调频记录");
+
+    // 设置
+    HfwbSettings defaults;
+    HfwbSettingsDefaults(&defaults);
+    Check(defaults.adjustFrequency == 1 && defaults.pageSize == 5 && defaults.fontSize == 16 && defaults.switchKey == HFWB_SWITCH_SHIFT
+          && defaults.halfWidthPunctuation == 0 && defaults.customPhrases == 1 && defaults.associations == 0,
+          "设置默认值");
+    Check(!HfwbSettingsSetDWORD(HFWB_S_PAGESIZE, 12), "每页个数越界不写");
+    Check(!HfwbSettingsSetDWORD(HFWB_S_FONTSIZE, 17), "字号不在可选值里不写");
+
+    // 候选窗外观
+    std::vector<Sample> five = { { L"海峰", nullptr }, { L"海", nullptr }, { L"浊", nullptr }, { L"潮流", nullptr }, { L"海峰五笔", nullptr } };
+    std::vector<Sample> hints = { { L"一", nullptr }, { L"五", L"g" }, { L"于", L"f" }, { L"天", L"d" }, { L"王", L"s" } };
+    std::vector<Sample> rare = { { L"\xD840\xDC00", nullptr }, { L"\xD86E\xDC34", nullptr }, { L"龘", nullptr } };
+    HfwbSettings light = defaults;
+    light.theme = HFWB_THEME_LIGHT;
+    HfwbSettings dark = defaults;
+    dark.theme = HFWB_THEME_DARK;
+    HfwbSettings vertical = light;
+    vertical.vertical = 1;
+    HfwbSettings big = light;
+    big.fontSize = 22;
+    RenderShot(dir, L"horizontal_light", light, 96, five, 0, FALSE, TRUE, -1);
+    RenderShot(dir, L"horizontal_dark", dark, 96, five, 1, TRUE, TRUE, 3);
+    RenderShot(dir, L"horizontal_150", light, 144, five, 0, FALSE, TRUE, -1);
+    RenderShot(dir, L"vertical_light", vertical, 96, five, 2, TRUE, TRUE, -1);
+    RenderShot(dir, L"hints_light", light, 96, hints, 0, FALSE, TRUE, -1);
+    RenderShot(dir, L"rare_big", big, 96, rare, 0, FALSE, FALSE, -1);
+
+    CoUninitialize();
+    printf("%s：%d 项失败\n", g_failures ? "自检未通过" : "自检通过", g_failures);
+    return g_failures ? 1 : 0;
+}

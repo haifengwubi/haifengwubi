@@ -2,7 +2,8 @@
 //
 // 平时由系统的输入法服务启动，建立 IMKServer 后进入事件循环。
 // 在终端里带参数运行时只做注册工作：
-//   --install    向系统注册本输入法，并启用 86、98 两个输入模式
+//   --install    向系统注册本输入法，启用 86、98 两个输入模式，并切换到 86
+//   --status     列出系统里登记的海峰五笔输入模式及其状态
 //   --uninstall  停用两个输入模式（删除程序包后注销重新登录即彻底移除）
 //   --selftest   读入两份码表并查几个编码，供构建时检查
 
@@ -13,40 +14,76 @@ import InputMethodKit
 let bundleID = Bundle.main.bundleIdentifier ?? "com.haifengwubi.inputmethod.HaifengWubi"
 let modeIDs = ["\(bundleID).86", "\(bundleID).98"]
 
-func installedSources() -> [TISInputSource] {
-    let filter = [kTISPropertyBundleID as String: bundleID] as CFDictionary
-    guard let list = TISCreateInputSourceList(filter, true)?.takeRetainedValue() else { return [] }
-    return list as! [TISInputSource]
-}
-
 func sourceID(_ source: TISInputSource) -> String {
     guard let raw = TISGetInputSourceProperty(source, kTISPropertyInputSourceID) else { return "" }
     return Unmanaged<CFString>.fromOpaque(raw).takeUnretainedValue() as String
 }
 
-func install() -> Int32 {
-    let status = TISRegisterInputSource(Bundle.main.bundleURL as CFURL)
-    if status != noErr {
-        print("注册失败，错误码 \(status)。")
+func boolProperty(_ source: TISInputSource, _ key: CFString) -> Bool {
+    guard let raw = TISGetInputSourceProperty(source, key) else { return false }
+    return CFBooleanGetValue(Unmanaged<CFBoolean>.fromOpaque(raw).takeUnretainedValue())
+}
+
+/// 系统里登记的海峰五笔输入模式，按 86、98 的顺序。
+func modeSources() -> [(String, TISInputSource)] {
+    guard let list = TISCreateInputSourceList(nil, true)?.takeRetainedValue() as? [TISInputSource] else { return [] }
+    var found: [String: TISInputSource] = [:]
+    for source in list {
+        let id = sourceID(source)
+        if modeIDs.contains(id) { found[id] = source }
+    }
+    return modeIDs.compactMap { id in found[id].map { (id, $0) } }
+}
+
+func describe(_ source: TISInputSource) -> String {
+    let enabled = boolProperty(source, kTISPropertyInputSourceIsEnabled) ? "已启用" : "未启用"
+    let selected = boolProperty(source, kTISPropertyInputSourceIsSelected) ? "，当前使用中" : ""
+    return enabled + selected
+}
+
+func status() -> Int32 {
+    print("程序位置：\(Bundle.main.bundlePath)")
+    let sources = modeSources()
+    if sources.isEmpty {
+        print("系统里还没有登记海峰五笔的输入模式。")
         return 1
     }
-    var enabled = 0
-    for source in installedSources() where modeIDs.contains(sourceID(source)) {
-        if TISEnableInputSource(source) == noErr { enabled += 1 }
+    for (id, source) in sources { print("\(id)：\(describe(source))") }
+    return 0
+}
+
+func install() -> Int32 {
+    print("程序位置：\(Bundle.main.bundlePath)")
+    let status = TISRegisterInputSource(Bundle.main.bundleURL as CFURL)
+    print(status == noErr ? "向系统注册：成功" : "向系统注册：失败，错误码 \(status)")
+    if status != noErr { return 1 }
+
+    let sources = modeSources()
+    if sources.isEmpty {
+        print("系统暂时还没列出海峰五笔的输入模式。请注销后重新登录，再到“系统设置 → 键盘 → 文字输入 → 编辑 → +”的简体中文下添加。")
+        return 0
     }
-    if enabled == modeIDs.count {
-        print("已注册，并启用了“海峰五笔86”“海峰五笔98”。可在菜单栏的输入法菜单里选用。")
-    } else {
-        print("已注册。如果输入法菜单里还没有海峰五笔，请注销后重新登录，再到“系统设置 → 键盘 → 文字输入 → 编辑”里添加。")
+    for (id, source) in sources where !boolProperty(source, kTISPropertyInputSourceIsEnabled) {
+        let result = TISEnableInputSource(source)
+        print("启用 \(id)：\(result == noErr ? "成功" : "失败，错误码 \(result)")")
     }
+    if let (id, source) = sources.first,
+       boolProperty(source, kTISPropertyInputSourceIsSelectCapable),
+       !sources.contains(where: { boolProperty($0.1, kTISPropertyInputSourceIsSelected) }) {
+        let result = TISSelectInputSource(source)
+        print("切换到 \(id)：\(result == noErr ? "成功" : "失败，错误码 \(result)")")
+    }
+    for (id, source) in modeSources() { print("\(id)：\(describe(source))") }
+    print("装好了。菜单栏的输入法菜单里可以选“海峰五笔86”“海峰五笔98”；如果没有出现，请注销后重新登录。")
     return 0
 }
 
 func uninstall() -> Int32 {
-    for source in installedSources() {
-        TISDisableInputSource(source)
+    for (id, source) in modeSources() {
+        let result = TISDisableInputSource(source)
+        print("停用 \(id)：\(result == noErr ? "成功" : "失败，错误码 \(result)")")
     }
-    print("已停用海峰五笔。删除 ~/Library/Input Methods/HaifengWubi.app 后注销重新登录，即可彻底移除。")
+    print("删除 ~/Library/Input Methods/HaifengWubi.app 后注销重新登录，即可彻底移除。")
     return 0
 }
 
@@ -68,6 +105,7 @@ func selftest() -> Int32 {
 let arguments = CommandLine.arguments
 if arguments.contains("--selftest") { exit(selftest()) }
 if arguments.contains("--install") { exit(install()) }
+if arguments.contains("--status") { exit(status()) }
 if arguments.contains("--uninstall") { exit(uninstall()) }
 
 let connectionName = Bundle.main.infoDictionary?["InputMethodConnectionName"] as? String
@@ -78,6 +116,7 @@ guard let server = IMKServer(name: connectionName, bundleIdentifier: bundleID) e
 }
 
 let application = NSApplication.shared
+application.setActivationPolicy(.accessory)
 withExtendedLifetime(server) {
     application.run()
 }

@@ -13,8 +13,10 @@ on:
   workflow_call:
 
 jobs:
+  # 在 Intel 机上编译：Apple 芯片的 GitHub 机器常常排不上队（“not acquired by Runner”），Intel 机空得多；
+  # swiftc 照样编出 Apple 芯片、Intel 两套，合成通用程序。Apple 芯片上的运行由下面的 test 测
   build:
-    runs-on: macos-15
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
 
@@ -38,14 +40,14 @@ jobs:
           name: HaifengWubi-macOS
           path: build/macos/HaifengWubi-macOS.zip
 
-  # 同一个包在别的 macOS 版本和 Intel 机上再跑一遍：自检（读码表、核对三档词库条数、查编码）和双击安装（命令行版）。
-  # 编译用的是 macOS 15（Apple 芯片），最低支持 macOS 11；GitHub 现有的 macOS 15、26 两代，Apple 芯片和 Intel 各测一台
+  # 同一个包在别的 macOS 版本和 Apple 芯片上再跑一遍：自检（读码表、核对三档词库条数、查编码）和双击安装（命令行版）。
+  # 编译用的是 Intel 的 macOS 15，最低支持 macOS 11；GitHub 现有的 macOS 15、26 两代，Apple 芯片和 Intel 都测到
   test:
     needs: build
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-26, macos-15-intel, macos-26-intel]
+        os: [macos-15, macos-26, macos-26-intel]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/download-artifact@v4

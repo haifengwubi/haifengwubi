@@ -1,0 +1,33 @@
+name: 校验
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 校验主码表，生成各平台码表并逐条还原比对
+        run: python3 tools/hfwb.py check
+
+      - name: 安装编译和打包工具
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ibus-table libime-bin rpm zip
+
+      - name: 试编 Linux 安装包
+        run: tools/package_linux.sh
+
+      - name: 保留本次产物，便于下载试用
+        uses: actions/upload-artifact@v4
+        with:
+          name: haifengwubi-${{ github.sha }}
+          path: build/release/
+          retention-days: 14

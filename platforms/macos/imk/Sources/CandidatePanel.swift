@@ -1,14 +1,122 @@
-// 候选窗：光标下方一行，显示已打的编码和本页候选。
+// 候选窗：仿照系统五笔的样式——圆角底板，每个候选前有小号序号，高亮的候选用强调色底色标出，
+// 末尾是翻页提示。方向（水平、垂直）和字号取自设置。
 
 import Cocoa
 
+/// 绘制候选的视图（坐标自上而下）。
+final class CandidateView: NSView {
+    var items: [String] = []
+    var highlight = 0
+    var hasPrevious = false
+    var hasNext = false
+    var vertical = false
+    var fontSize: CGFloat = 16
+
+    private let cellPadding = NSSize(width: 7, height: 3)
+    private let spacing: CGFloat = 2
+    private let inset = NSSize(width: 6, height: 5)
+    private var cellRects: [NSRect] = []
+    private var arrowRect = NSRect.zero
+
+    override var isFlipped: Bool { true }
+
+    private var wordFont: NSFont { NSFont.systemFont(ofSize: fontSize) }
+    private var indexFont: NSFont { NSFont.monospacedDigitSystemFont(ofSize: max(10, fontSize * 0.72), weight: .regular) }
+
+    private func indexString(_ i: Int, selected: Bool) -> NSAttributedString {
+        NSAttributedString(string: "\(i + 1) ", attributes: [
+            .font: indexFont,
+            .foregroundColor: selected ? NSColor.white.withAlphaComponent(0.85) : NSColor.secondaryLabelColor,
+        ])
+    }
+
+    private func wordString(_ word: String, selected: Bool) -> NSAttributedString {
+        NSAttributedString(string: word, attributes: [
+            .font: wordFont,
+            .foregroundColor: selected ? NSColor.white : NSColor.labelColor,
+        ])
+    }
+
+    private var arrowString: NSAttributedString {
+        let text = vertical ? (hasPrevious ? "▲" : "△") + " " + (hasNext ? "▼" : "▽")
+                            : (hasPrevious ? "◀" : "◁") + " " + (hasNext ? "▶" : "▷")
+        return NSAttributedString(string: text, attributes: [
+            .font: NSFont.systemFont(ofSize: max(9, fontSize * 0.6)),
+            .foregroundColor: NSColor.tertiaryLabelColor,
+        ])
+    }
+
+    private var showsArrows: Bool { hasPrevious || hasNext }
+
+    /// 计算各候选的位置，返回整体大小。
+    func layoutCells() -> NSSize {
+        cellRects = []
+        let lineHeight = ceil(wordFont.ascender - wordFont.descender + wordFont.leading)
+        var x = inset.width, y = inset.height
+        var maxWidth: CGFloat = 0, maxHeight: CGFloat = 0
+        for (i, word) in items.enumerated() {
+            let w = ceil(indexString(i, selected: false).size().width + wordString(word, selected: false).size().width)
+            let size = NSSize(width: w + cellPadding.width * 2, height: lineHeight + cellPadding.height * 2)
+            if vertical {
+                cellRects.append(NSRect(x: x, y: y, width: size.width, height: size.height))
+                y += size.height + spacing
+                maxWidth = max(maxWidth, size.width)
+            } else {
+                cellRects.append(NSRect(x: x, y: y, width: size.width, height: size.height))
+                x += size.width + spacing
+                maxHeight = max(maxHeight, size.height)
+            }
+        }
+        if vertical {
+            // 竖排时各行等宽，便于高亮条对齐
+            cellRects = cellRects.map { NSRect(x: $0.minX, y: $0.minY, width: maxWidth, height: $0.height) }
+            var height = y - spacing
+            if showsArrows {
+                let a = arrowString.size()
+                arrowRect = NSRect(x: inset.width + maxWidth - ceil(a.width) - cellPadding.width, y: height + 2,
+                                   width: ceil(a.width), height: ceil(a.height))
+                height = arrowRect.maxY
+            }
+            return NSSize(width: maxWidth + inset.width * 2, height: height + inset.height)
+        } else {
+            var width = x - spacing
+            if showsArrows {
+                let a = arrowString.size()
+                arrowRect = NSRect(x: width + 8, y: inset.height + (maxHeight - ceil(a.height)) / 2,
+                                   width: ceil(a.width), height: ceil(a.height))
+                width = arrowRect.maxX + 2
+            }
+            return NSSize(width: width + inset.width, height: maxHeight + inset.height * 2)
+        }
+    }
+
+    override func draw(_ dirtyRect: NSRect) {
+        for (i, rect) in cellRects.enumerated() where i < items.count {
+            let selected = i == highlight
+            if selected {
+                NSColor.controlAccentColor.setFill()
+                NSBezierPath(roundedRect: rect, xRadius: 5, yRadius: 5).fill()
+            }
+            let index = indexString(i, selected: selected)
+            let word = wordString(items[i], selected: selected)
+            let lineHeight = rect.height - cellPadding.height * 2
+            let wordY = rect.minY + cellPadding.height + (lineHeight - word.size().height) / 2
+            let indexY = wordY + (wordFont.ascender - indexFont.ascender)
+            index.draw(at: NSPoint(x: rect.minX + cellPadding.width, y: indexY))
+            word.draw(at: NSPoint(x: rect.minX + cellPadding.width + index.size().width, y: wordY))
+        }
+        if showsArrows {
+            arrowString.draw(at: arrowRect.origin)
+        }
+    }
+}
+
 final class CandidatePanel {
     private let panel: NSPanel
-    private let label = NSTextField(labelWithString: "")
+    private let background = NSVisualEffectView()
+    private let view = CandidateView()
+    private let messageLabel = NSTextField(labelWithString: "")
     private var token = 0
-
-    private let wordFont = NSFont.systemFont(ofSize: 17)
-    private let indexFont = NSFont.systemFont(ofSize: 13)
 
     init() {
         panel = NSPanel(contentRect: NSRect(x: 0, y: 0, width: 120, height: 32),
@@ -22,52 +130,58 @@ final class CandidatePanel {
         panel.hidesOnDeactivate = false
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .ignoresCycle]
 
-        let background = NSVisualEffectView()
         background.material = .popover
         background.blendingMode = .behindWindow
         background.state = .active
         background.wantsLayer = true
-        background.layer?.cornerRadius = 8
+        background.layer?.cornerRadius = 9
         background.layer?.masksToBounds = true
+        background.layer?.borderWidth = 0.5
+        background.layer?.borderColor = NSColor.separatorColor.cgColor
+        background.addSubview(view)
 
-        label.isBordered = false
-        label.drawsBackground = false
-        label.isEditable = false
-        label.isSelectable = false
-        background.addSubview(label)
+        messageLabel.isBordered = false
+        messageLabel.drawsBackground = false
+        background.addSubview(messageLabel)
         panel.contentView = background
     }
 
-    /// 显示编码和本页候选。首个候选是空格上屏的那一个，用强调色标出。
-    func show(code: String, items: [String], page: Int, pages: Int, at caret: NSRect) {
-        let text = NSMutableAttributedString(string: code, attributes: [
-            .font: wordFont, .foregroundColor: NSColor.secondaryLabelColor,
-        ])
-        for (index, word) in items.enumerated() {
-            text.append(NSAttributedString(string: "   \(index + 1) ", attributes: [
-                .font: indexFont, .foregroundColor: NSColor.tertiaryLabelColor,
-            ]))
-            text.append(NSAttributedString(string: word, attributes: [
-                .font: wordFont,
-                .foregroundColor: index == 0 ? NSColor.controlAccentColor : NSColor.labelColor,
-            ]))
-        }
-        if pages > 1 {
-            text.append(NSAttributedString(string: "   \(page + 1)/\(pages)", attributes: [
-                .font: indexFont, .foregroundColor: NSColor.tertiaryLabelColor,
-            ]))
+    /// 显示本页候选。highlight 为本页内高亮的序号。
+    func show(items: [String], highlight: Int, hasPrevious: Bool, hasNext: Bool, at caret: NSRect) {
+        guard !items.isEmpty else {
+            hide()
+            return
         }
         token += 1
-        place(text, at: caret)
+        let settings = Settings.shared
+        view.items = items
+        view.highlight = highlight
+        view.hasPrevious = hasPrevious
+        view.hasNext = hasNext
+        view.vertical = settings.orientation == .vertical
+        view.fontSize = CGFloat(settings.fontSize)
+        let size = view.layoutCells()
+        view.frame = NSRect(origin: .zero, size: size)
+        view.isHidden = false
+        messageLabel.isHidden = true
+        view.needsDisplay = true
+        place(size: size, at: caret)
     }
 
     /// 短暂提示（如中英切换），一秒后自动消失。
     func flash(_ message: String, at caret: NSRect) {
         token += 1
         let current = token
-        place(NSAttributedString(string: message, attributes: [
-            .font: wordFont, .foregroundColor: NSColor.labelColor,
-        ]), at: caret)
+        messageLabel.attributedStringValue = NSAttributedString(string: message, attributes: [
+            .font: NSFont.systemFont(ofSize: CGFloat(Settings.shared.fontSize)),
+            .foregroundColor: NSColor.labelColor,
+        ])
+        messageLabel.sizeToFit()
+        let size = NSSize(width: ceil(messageLabel.frame.width) + 20, height: ceil(messageLabel.frame.height) + 10)
+        messageLabel.setFrameOrigin(NSPoint(x: 10, y: 5))
+        messageLabel.isHidden = false
+        view.isHidden = true
+        place(size: size, at: caret)
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { [weak self] in
             guard let self = self, self.token == current else { return }
             self.panel.orderOut(nil)
@@ -79,24 +193,17 @@ final class CandidatePanel {
         panel.orderOut(nil)
     }
 
-    private func place(_ text: NSAttributedString, at caret: NSRect) {
-        label.attributedStringValue = text
-        label.sizeToFit()
-        let padX: CGFloat = 12, padY: CGFloat = 6
-        let size = NSSize(width: ceil(label.frame.width) + padX * 2,
-                          height: ceil(label.frame.height) + padY * 2)
-        label.setFrameOrigin(NSPoint(x: padX, y: padY))
-
+    private func place(size: NSSize, at caret: NSRect) {
         // 有的程序报不出光标位置，退而用鼠标位置。
         var anchor = caret
         if anchor == .zero {
             let mouse = NSEvent.mouseLocation
             anchor = NSRect(x: mouse.x, y: mouse.y, width: 0, height: 0)
         }
-        var origin = NSPoint(x: anchor.minX, y: anchor.minY - size.height - 6)
+        var origin = NSPoint(x: anchor.minX, y: anchor.minY - size.height - 4)
         let screen = NSScreen.screens.first { $0.frame.contains(anchor.origin) } ?? NSScreen.main
         if let frame = screen?.visibleFrame {
-            if origin.y < frame.minY { origin.y = anchor.maxY + 6 }
+            if origin.y < frame.minY { origin.y = anchor.maxY + 4 }
             if origin.x + size.width > frame.maxX { origin.x = frame.maxX - size.width }
             if origin.x < frame.minX { origin.x = frame.minX }
         }

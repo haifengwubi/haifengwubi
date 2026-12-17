@@ -1,0 +1,48 @@
+name: Windows
+
+on:
+  push:
+    branches: ['**']
+    paths:
+      - 'platforms/windows/**'
+      - 'tables/**'
+      - 'tools/hfwb.py'
+      - 'VERSION'
+      - '.github/workflows/windows.yml'
+  workflow_dispatch:
+
+env:
+  PYTHONUTF8: '1'
+
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 生成并校验码表
+        run: python tools/hfwb.py check
+
+      - name: 编译 64 位
+        run: |
+          cmake -S platforms/windows/tsf -B build/windows/x64 -A x64
+          cmake --build build/windows/x64 --config Release
+
+      - name: 编译 32 位
+        run: |
+          cmake -S platforms/windows/tsf -B build/windows/x86 -A Win32
+          cmake --build build/windows/x86 --config Release
+
+      - name: 打安装包
+        shell: pwsh
+        run: |
+          choco install innosetup -y --no-progress
+          $version = (Get-Content VERSION -TotalCount 1).Trim()
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DAppVersion=$version" platforms\windows\installer.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Get-Item build\windows\HaifengWubi-Setup.exe
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HaifengWubi-Windows
+          path: build/windows/HaifengWubi-Setup.exe

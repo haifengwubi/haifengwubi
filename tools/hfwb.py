@@ -15,6 +15,7 @@ tables/zhengma98.txt）每行“字<Tab>正码”，用户自造词时按它取�
 import argparse
 import datetime
 import re
+import struct
 import sys
 from pathlib import Path
 
@@ -399,6 +400,51 @@ def parse_cin(path):
     return rows
 
 
+# ---------------------------------------------------------------- Windows
+def build_windows(rows, v, out):
+    """Windows 输入法用的二进制码表（.hfwb），格式见 platforms/windows/tsf/HfwbTable.h。
+
+    编码按字节序升序排列（不足 4 位补 0），供二分查找；同码候选保持上屏顺序。
+    """
+    d = out / 'windows'
+    d.mkdir(parents=True, exist_ok=True)
+    entries = sorted(grouped(rows), key=lambda cw: cw[0].encode('ascii').ljust(4, b'\0'))
+    codes, offsets, blob = [], [], []
+    units = first = 0
+    for code, words in entries:
+        codes.append(struct.pack('<4sII', code.encode('ascii').ljust(4, b'\0'), first, len(words)))
+        for word in words:
+            enc = word.encode('utf-16-le')
+            offsets.append(units)
+            blob.append(enc)
+            units += len(enc) // 2
+        first += len(words)
+    offsets.append(units)
+    header = struct.pack('<4sIIII12x', b'HFWB', 1, len(entries), first, units)
+    path = d / ('haifengwubi%s.hfwb' % v)
+    path.write_bytes(header + b''.join(codes) + struct.pack('<%dI' % len(offsets), *offsets) + b''.join(blob))
+    return path
+
+
+def parse_hfwb(path):
+    """读回 .hfwb，返回 {编码: [候选…]}，并检查编码确为升序。"""
+    data = path.read_bytes()
+    magic, ver, n, m, units = struct.unpack_from('<4sIIII', data, 0)
+    if magic != b'HFWB' or ver != 1:
+        raise TableError('%s 文件头不对' % path.name)
+    codes = [struct.unpack_from('<4sII', data, 32 + 12 * i) for i in range(n)]
+    keys = [c[0] for c in codes]
+    if keys != sorted(keys) or len(set(keys)) != len(keys):
+        raise TableError('%s 编码没有按升序排列' % path.name)
+    base = 32 + 12 * n
+    offsets = struct.unpack_from('<%dI' % (m + 1), data, base)
+    if offsets[-1] != units:
+        raise TableError('%s 字串区长度不对' % path.name)
+    blob = base + 4 * (m + 1)
+    words = [data[blob + 2 * offsets[i]: blob + 2 * offsets[i + 1]].decode('utf-16-le') for i in range(m)]
+    return {key.rstrip(b'\0').decode('ascii'): words[first:first + count] for key, first, count in codes}
+
+
 # ---------------------------------------------------------------- 主流程
 def build(out):
     tables = {v: load(v) for v in ('86', '98')}
@@ -411,6 +457,7 @@ def build(out):
             'ibus': build_ibus(rows, zms[v], v, out)[0],
             'fcitx5': build_fcitx5(rows, zms[v], v, out)[0],
             'macos': build_macos(rows, v, out),
+            'windows': build_windows(rows, v, out),
             'zm': zms[v],
         }
     return tables, report, made
@@ -433,7 +480,9 @@ def roundtrip(tables, made):
             if got != rows:
                 bad = next((i for i, (a, b) in enumerate(zip(got, rows)) if a != b), min(len(got), len(rows)))
                 raise TableError('%s 版 %s 还原后与主码表不一致，第 %d 条起' % (v, k, bad + 1))
-        msgs.append('%s 版：ibus、Fcitx5、.inputplugin、.cin 逐条还原一致，造词正码一致' % v)
+        if parse_hfwb(made[v]['windows']) != dict(grouped(rows)):
+            raise TableError('%s 版 Windows 码表还原后与主码表不一致' % v)
+        msgs.append('%s 版：ibus、Fcitx5、.inputplugin、.cin、Windows 码表逐条还原一致，造词正码一致' % v)
     return msgs
 
 

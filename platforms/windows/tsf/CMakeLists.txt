@@ -1,0 +1,42 @@
+# 海峰五笔 Windows 输入法（TSF 文本服务）
+#   cmake -S platforms/windows/tsf -B build/windows/x64 -A x64
+#   cmake --build build/windows/x64 --config Release
+cmake_minimum_required(VERSION 3.20)
+project(HaifengWubi LANGUAGES CXX RC)
+
+# 版本号取自仓库根目录的 VERSION
+file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/../../../VERSION" HFWB_VERSION_LINES)
+list(GET HFWB_VERSION_LINES 0 HFWB_VERSION)
+string(REPLACE "." "," HFWB_VERSION_COMMA "${HFWB_VERSION}")
+set(HFWB_VERSION_COMMA "${HFWB_VERSION_COMMA},0")
+configure_file(hfwb_version.h.in "${CMAKE_CURRENT_BINARY_DIR}/hfwb_version.h" @ONLY)
+
+# 静态链接 C 运行库：输入法 DLL 会被载入各种程序，不能依赖目标机器装了 VC 运行库
+set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+
+set(SOURCES
+    ActiveLanguageProfileNotifySink.cpp BaseDictionaryEngine.cpp BaseWindow.cpp ButtonWindow.cpp
+    CandidateListUIPresenter.cpp CandidateWindow.cpp Compartment.cpp Composition.cpp
+    CompositionProcessorEngine.cpp DictionaryParser.cpp DictionarySearch.cpp DisplayAttribute.cpp
+    DisplayAttributeInfo.cpp DisplayAttributeProvider.cpp DllMain.cpp EditSession.cpp EndComposition.cpp
+    EnumDisplayAttributeInfo.cpp EnumTfCandidates.cpp File.cpp FileMapping.cpp FunctionProviderSink.cpp
+    GetTextExtentEditSession.cpp Globals.cpp HfwbTable.cpp KeyEventSink.cpp KeyHandler.cpp
+    KeyHandlerEditSession.cpp KeyStateCategory.cpp LanguageBar.cpp RegKey.cpp Register.cpp SampleIME.cpp
+    SampleIMEBaseStructure.cpp ScrollBarWindow.cpp SearchCandidateProvider.cpp Server.cpp ShadowWindow.cpp
+    StartComposition.cpp TableDictionaryEngine.cpp TextEditSink.cpp TfInputProcessorProfile.cpp
+    TfTextLayoutSink.cpp ThreadFocusSink.cpp ThreadMgrEventSink.cpp TipCandidateList.cpp
+    TipCandidateString.cpp
+)
+
+add_library(HaifengWubi SHARED ${SOURCES} HaifengWubi.rc HaifengWubi.def)
+target_include_directories(HaifengWubi PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}" "${CMAKE_CURRENT_BINARY_DIR}")
+target_compile_definitions(HaifengWubi PRIVATE UNICODE _UNICODE _WINDOWS _USRDLL NDEBUG)
+target_compile_options(HaifengWubi PRIVATE /utf-8 /W3 /EHsc /GS /wd4996)
+target_link_libraries(HaifengWubi PRIVATE shlwapi advapi32 user32 gdi32 ole32 oleaut32 uuid imm32)
+set_property(TARGET HaifengWubi APPEND_STRING PROPERTY LINK_FLAGS " /DYNAMICBASE /NXCOMPAT")
+
+# 安装时把两个键盘配置加进用户的键盘列表
+add_executable(hfwb-setup hfwb-setup.cpp)
+target_compile_definitions(hfwb-setup PRIVATE UNICODE _UNICODE)
+target_compile_options(hfwb-setup PRIVATE /utf-8 /W3)
+set_target_properties(hfwb-setup PROPERTIES LINK_FLAGS "/SUBSYSTEM:CONSOLE")

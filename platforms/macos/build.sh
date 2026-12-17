@@ -27,6 +27,7 @@ sed -e "s/@VERSION@/$version/" -e "s/@BUILD@/$build/" "$src/Info.plist" > "$app/
 printf 'APPL????' > "$app/Contents/PkgInfo"
 cp -R "$src/Resources/." "$app/Contents/Resources/"
 cp "$root/tables/haifengwubi86.txt" "$root/tables/haifengwubi98.txt" "$app/Contents/Resources/"
+cp "$root/tables/extras/assoc.txt" "$root/tables/extras/tghz2013.txt" "$root/tables/extras/gbk.txt" "$app/Contents/Resources/"
 cp "$root/LICENSE" "$app/Contents/Resources/LICENSE.txt"
 
 plutil -lint "$app/Contents/Info.plist" "$app"/Contents/Resources/*.lproj/InfoPlist.strings

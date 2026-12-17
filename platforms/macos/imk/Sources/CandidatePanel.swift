@@ -1,16 +1,23 @@
 // 候选窗：仿照系统五笔的样式——圆角底板，每个候选前有小号序号，高亮的候选用强调色底色标出，
-// 末尾是翻页提示。方向（水平、垂直）和字号取自设置。
+// 末尾是翻页提示；逐码提示时，候选后面用浅色小字标出还差的编码。
+// 方向、字体、字号、深浅色取自设置。
 
 import Cocoa
 
+struct PanelItem {
+    let text: String
+    let hint: String    // 逐码提示：还差的编码；空串表示没有
+}
+
 /// 绘制候选的视图（坐标自上而下）。
 final class CandidateView: NSView {
-    var items: [String] = []
+    var items: [PanelItem] = []
     var highlight = 0
     var hasPrevious = false
     var hasNext = false
     var vertical = false
     var fontSize: CGFloat = 16
+    var fontFamily = ""
 
     private let cellPadding = NSSize(width: 7, height: 3)
     private let spacing: CGFloat = 2
@@ -20,21 +27,40 @@ final class CandidateView: NSView {
 
     override var isFlipped: Bool { true }
 
-    private var wordFont: NSFont { NSFont.systemFont(ofSize: fontSize) }
+    private var wordFont: NSFont {
+        if !fontFamily.isEmpty,
+           let font = NSFontManager.shared.font(withFamily: fontFamily, traits: [], weight: 5, size: fontSize) {
+            return font
+        }
+        return NSFont.systemFont(ofSize: fontSize)
+    }
     private var indexFont: NSFont { NSFont.monospacedDigitSystemFont(ofSize: max(10, fontSize * 0.72), weight: .regular) }
+    private var hintFont: NSFont { NSFont.systemFont(ofSize: max(10, fontSize * 0.72)) }
+
+    /// 自定义短语里的换行、Tab 显示成 ↵ 和空格，候选窗始终一行。
+    private func shown(_ text: String) -> String {
+        text.replacingOccurrences(of: "\n", with: "↵").replacingOccurrences(of: "\t", with: " ")
+    }
 
     private func indexString(_ i: Int, selected: Bool) -> NSAttributedString {
-        NSAttributedString(string: "\(i + 1) ", attributes: [
+        NSAttributedString(string: "\((i + 1) % 10) ", attributes: [
             .font: indexFont,
             .foregroundColor: selected ? NSColor.white.withAlphaComponent(0.85) : NSColor.secondaryLabelColor,
         ])
     }
 
-    private func wordString(_ word: String, selected: Bool) -> NSAttributedString {
-        NSAttributedString(string: word, attributes: [
+    private func wordString(_ item: PanelItem, selected: Bool) -> NSAttributedString {
+        let text = NSMutableAttributedString(string: shown(item.text), attributes: [
             .font: wordFont,
             .foregroundColor: selected ? NSColor.white : NSColor.labelColor,
         ])
+        if !item.hint.isEmpty {
+            text.append(NSAttributedString(string: " " + item.hint, attributes: [
+                .font: hintFont,
+                .foregroundColor: selected ? NSColor.white.withAlphaComponent(0.75) : NSColor.tertiaryLabelColor,
+            ]))
+        }
+        return text
     }
 
     private var arrowString: NSAttributedString {
@@ -51,12 +77,15 @@ final class CandidateView: NSView {
     /// 计算各候选的位置，返回整体大小。
     func layoutCells() -> NSSize {
         cellRects = []
-        let lineHeight = ceil(wordFont.ascender - wordFont.descender + wordFont.leading)
+        let font = wordFont
+        let lineHeight = ceil(font.ascender - font.descender + font.leading)
         var x = inset.width, y = inset.height
         var maxWidth: CGFloat = 0, maxHeight: CGFloat = 0
-        for (i, word) in items.enumerated() {
-            let w = ceil(indexString(i, selected: false).size().width + wordString(word, selected: false).size().width)
-            let size = NSSize(width: w + cellPadding.width * 2, height: lineHeight + cellPadding.height * 2)
+        for (i, item) in items.enumerated() {
+            let word = wordString(item, selected: false)
+            let w = ceil(indexString(i, selected: false).size().width + word.size().width)
+            let h = max(lineHeight, ceil(word.size().height))
+            let size = NSSize(width: w + cellPadding.width * 2, height: h + cellPadding.height * 2)
             if vertical {
                 cellRects.append(NSRect(x: x, y: y, width: size.width, height: size.height))
                 y += size.height + spacing
@@ -79,6 +108,8 @@ final class CandidateView: NSView {
             }
             return NSSize(width: maxWidth + inset.width * 2, height: height + inset.height)
         } else {
+            // 横排时各格等高
+            cellRects = cellRects.map { NSRect(x: $0.minX, y: $0.minY, width: $0.width, height: maxHeight) }
             var width = x - spacing
             if showsArrows {
                 let a = arrowString.size()
@@ -91,6 +122,7 @@ final class CandidateView: NSView {
     }
 
     override func draw(_ dirtyRect: NSRect) {
+        let font = wordFont
         for (i, rect) in cellRects.enumerated() where i < items.count {
             let selected = i == highlight
             if selected {
@@ -101,7 +133,7 @@ final class CandidateView: NSView {
             let word = wordString(items[i], selected: selected)
             let lineHeight = rect.height - cellPadding.height * 2
             let wordY = rect.minY + cellPadding.height + (lineHeight - word.size().height) / 2
-            let indexY = wordY + (wordFont.ascender - indexFont.ascender)
+            let indexY = wordY + (font.ascender - indexFont.ascender)
             index.draw(at: NSPoint(x: rect.minX + cellPadding.width, y: indexY))
             word.draw(at: NSPoint(x: rect.minX + cellPadding.width + index.size().width, y: wordY))
         }
@@ -146,13 +178,23 @@ final class CandidatePanel {
         panel.contentView = background
     }
 
+    private func applyTheme() {
+        switch Settings.shared.theme {
+        case .system: panel.appearance = nil
+        case .light: panel.appearance = NSAppearance(named: .aqua)
+        case .dark: panel.appearance = NSAppearance(named: .darkAqua)
+        }
+        background.layer?.borderColor = NSColor.separatorColor.cgColor
+    }
+
     /// 显示本页候选。highlight 为本页内高亮的序号。
-    func show(items: [String], highlight: Int, hasPrevious: Bool, hasNext: Bool, at caret: NSRect) {
+    func show(items: [PanelItem], highlight: Int, hasPrevious: Bool, hasNext: Bool, at caret: NSRect) {
         guard !items.isEmpty else {
             hide()
             return
         }
         token += 1
+        applyTheme()
         let settings = Settings.shared
         view.items = items
         view.highlight = highlight
@@ -160,6 +202,7 @@ final class CandidatePanel {
         view.hasNext = hasNext
         view.vertical = settings.orientation == .vertical
         view.fontSize = CGFloat(settings.fontSize)
+        view.fontFamily = settings.fontName
         let size = view.layoutCells()
         view.frame = NSRect(origin: .zero, size: size)
         view.isHidden = false
@@ -171,6 +214,7 @@ final class CandidatePanel {
     /// 短暂提示（如中英切换），一秒后自动消失。
     func flash(_ message: String, at caret: NSRect) {
         token += 1
+        applyTheme()
         let current = token
         messageLabel.attributedStringValue = NSAttributedString(string: message, attributes: [
             .font: NSFont.systemFont(ofSize: CGFloat(Settings.shared.fontSize)),

@@ -183,7 +183,7 @@ void CCandidateWindow::_BuildView(_Out_ CandidateView *pView)
         item.textLength = static_cast<UINT32>(pItem->_ItemString.GetLength());
         item.hint = pItem->_FindKeyCode.Get();
         item.hintLength = static_cast<UINT32>(pItem->_FindKeyCode.GetLength());
-        UINT label = (i - start) < _pIndexRange->Count() ? *_pIndexRange->GetAt(i - start) : (i - start + 1);
+        UINT label = (i - start) < static_cast<UINT>(_pIndexRange->Count()) ? *_pIndexRange->GetAt(static_cast<int>(i - start)) : (i - start + 1);
         StringCchPrintf(item.index, ARRAYSIZE(item.index), L"%u", label % 10);
         pView->items.push_back(item);
     }

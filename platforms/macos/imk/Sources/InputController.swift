@@ -6,31 +6,48 @@
 //   1–9          选本页第几个候选
 //   ← →（水平）、↑ ↓（垂直）  移动高亮
 //   - =、PageUp PageDown，以及水平时的 ↑ ↓、垂直时的 ← →   翻页
-//   回车         上屏所打的编码字母
+//   回车         上屏所打的编码字母（可改为清除）
 //   Esc          清除编码
-//   单按 Shift   中英文切换
+//   单按 Shift   中英文切换（可改为单按 Control 或不用）
 //   标点         中文标点；数字后的句号、逗号、冒号保持英文
+// 可选：分号、引号选第二、三个候选；四码空码自动清除、提示音；逐码提示；字符集；自定义短语；联想词语。
+// 联想词语列出时：数字键或空格选用，Esc 收起，回车收起后照常换行，接着打字也会收起。
 
 import Carbon
 import Cocoa
 import InputMethodKit
 
+/// 一个候选：自定义短语或码表里的字词；逐码提示的候选带着还差的编码。
+struct Candidate {
+    let text: String
+    let hint: String
+    let fromTable: Bool
+}
+
 @objc(HFInputController)
 final class HFInputController: IMKInputController {
     private static let panel = CandidatePanel()
     private static let homepage = URL(string: "https://haifengwubi.github.io")!
+    /// 逐码提示按五笔区位顺序列出下一码：一区 g f d s a，二区 h j k l m，三区 t r e w q，四区 y u i o p，五区 n b v c x，最后是 z
+    private static let zoneOrder = Array("gfdsahjklmtrewqyuiopnbvcxz")
 
     private var version = "86"
     private var code = ""
-    private var items: [String] = []
+    private var items: [Candidate] = []
     private var page = 0
     private var highlight = 0
     private var english = false
-    private var shiftHeld = false
-    private var shiftUsed = false
+    private var heldModifier: NSEvent.ModifierFlags?
+    private var modifierUsed = false
     private var afterDigit = false
     private var doubleQuoteOpen = false
     private var singleQuoteOpen = false
+
+    // 联想词语
+    private var assoc: [String] = []
+    private var assocBase = ""
+    private var assocPage = 0
+    private var assocHighlight = 0
 
     private var settings: Settings { Settings.shared }
     private var pageSize: Int { settings.pageSize }
@@ -39,7 +56,7 @@ final class HFInputController: IMKInputController {
         max(1, (items.count + pageSize - 1) / pageSize)
     }
 
-    private var pageItems: [String] {
+    private var pageItems: [Candidate] {
         let start = min(page * pageSize, items.count)
         let end = min(start + pageSize, items.count)
         return Array(items[start..<end])
@@ -49,6 +66,8 @@ final class HFInputController: IMKInputController {
         let index = page * pageSize + highlight
         return index < items.count ? index : nil
     }
+
+    private var showingAssociations: Bool { code.isEmpty && !assoc.isEmpty }
 
     // MARK: 输入模式与生命周期
 
@@ -65,6 +84,7 @@ final class HFInputController: IMKInputController {
 
     override func deactivateServer(_ sender: Any!) {
         if let client = sender as? IMKTextInput, !code.isEmpty { insert(code, client) }
+        closeAssociations()
         Self.panel.hide()
         super.deactivateServer(sender)
     }
@@ -83,11 +103,13 @@ final class HFInputController: IMKInputController {
 
     override func commitComposition(_ sender: Any!) {
         if let client = sender as? IMKTextInput, !code.isEmpty { insert(code, client) }
+        closeAssociations()
     }
 
     override func menu() -> NSMenu! {
         let menu = NSMenu()
         menu.addItem(NSMenuItem(title: "海峰五笔设置…", action: #selector(openSettings(_:)), keyEquivalent: ""))
+        menu.addItem(NSMenuItem(title: "编辑自定义短语…", action: #selector(editPhrases(_:)), keyEquivalent: ""))
         menu.addItem(NSMenuItem(title: "打开主页", action: #selector(openHomepage(_:)), keyEquivalent: ""))
         menu.addItem(NSMenuItem.separator())
         let appVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
@@ -103,6 +125,10 @@ final class HFInputController: IMKInputController {
 
     @objc func openSettings(_ sender: Any?) {
         SettingsWindowController.shared.show()
+    }
+
+    @objc func editPhrases(_ sender: Any?) {
+        CustomPhrases.shared.open()
     }
 
     @objc func openHomepage(_ sender: Any?) {
@@ -122,14 +148,19 @@ final class HFInputController: IMKInputController {
             return false
         }
         guard event.type == .keyDown else { return false }
-        if shiftHeld { shiftUsed = true }
+        if heldModifier != nil { modifierUsed = true }
 
         // 带 Command、Control、Option 的组合键交给程序处理。
         if !event.modifierFlags.intersection([.command, .control, .option]).isEmpty {
             if !code.isEmpty { commitHighlighted(client) }
+            closeAssociations()
             return false
         }
         if english { return false }
+
+        if showingAssociations, let handled = handleAssociationKey(event, client) {
+            return handled
+        }
 
         let wasAfterDigit = afterDigit
         afterDigit = false
@@ -138,11 +169,11 @@ final class HFInputController: IMKInputController {
         switch event.keyCode {
         case 49: // 空格
             guard !code.isEmpty else { return false }
-            commitHighlighted(client)
+            commitHighlighted(client, associate: true)
             return true
         case 36, 76: // 回车
             guard !code.isEmpty else { return false }
-            insert(code, client)
+            if settings.enterClears { discard(client) } else { insert(code, client) }
             return true
         case 53: // Esc
             guard !code.isEmpty else { return false }
@@ -199,12 +230,20 @@ final class HFInputController: IMKInputController {
                 return false
             }
             let index = page * pageSize + digit - 1
-            if digit >= 1, digit <= pageSize, index < items.count { commitCandidate(at: index, client) }
+            if digit >= 1, digit <= pageSize, index < items.count { commitCandidate(at: index, client, associate: true) }
             return true
         }
         if !code.isEmpty, ch == "-" || ch == "=" {
             turnPage(ch == "-" ? -1 : 1, client)
             return true
+        }
+        // 分号选第二个候选、引号选第三个；本页没有那么多候选时照常出标点
+        if !code.isEmpty, settings.semicolonQuoteSelect, ch == ";" || ch == "'" {
+            let offset = ch == ";" ? 1 : 2
+            if offset < pageItems.count {
+                commitCandidate(at: page * pageSize + offset, client, associate: true)
+                return true
+            }
         }
         if !settings.halfWidthPunctuation, let mark = chinesePunctuation(ch, afterDigit: wasAfterDigit) {
             if !code.isEmpty { commitHighlighted(client) }
@@ -216,43 +255,80 @@ final class HFInputController: IMKInputController {
         return false
     }
 
+    /// 单按 Shift 或 Control（按设置）切换中英文：按下与松开之间没有按别的键才算。
     private func handleModifiers(_ event: NSEvent, _ client: IMKTextInput) {
         let flags = event.modifierFlags.intersection([.shift, .control, .option, .command])
-        if flags == .shift {
-            if !shiftHeld {
-                shiftHeld = true
-                shiftUsed = false
+        if flags == .shift || flags == .control {
+            if heldModifier == nil {
+                heldModifier = flags
+                modifierUsed = false
+            } else if heldModifier != flags {
+                modifierUsed = true
             }
         } else if flags.isEmpty {
-            if shiftHeld && !shiftUsed && settings.shiftToggle { toggleEnglish(client) }
-            shiftHeld = false
+            if let held = heldModifier, !modifierUsed {
+                let key = settings.switchKey
+                if (held == .shift && key == .shift) || (held == .control && key == .control) {
+                    toggleEnglish(client)
+                }
+            }
+            heldModifier = nil
         } else {
-            shiftUsed = true // 与其他修饰键同按，不算单按 Shift
+            modifierUsed = true // 与其他修饰键同按，不算单按
         }
     }
 
     // MARK: 编码与候选
 
     private func typeLetter(_ letter: Character, _ client: IMKTextInput) {
+        closeAssociations()
         if code.count >= 4 {
             guard settings.topCommitFifth else { return } // 不顶字时，四码之后的字母不收
             commitHighlighted(client)
         }
         code.append(letter)
         loadCandidates()
-        if code.count == 4 && items.count == 1 && settings.autoCommitUniqueFourth {
-            commitCandidate(at: 0, client)
-            return
+        if code.count == 4 {
+            if items.isEmpty {
+                if settings.emptyBeep { NSSound.beep() }
+                if settings.emptyAutoClear {
+                    discard(client)
+                    return
+                }
+            } else if items.count == 1 && settings.autoCommitUniqueFourth {
+                commitCandidate(at: 0, client, associate: true)
+                return
+            }
         }
         showComposition(client)
     }
 
+    /// 先列自定义短语，再列码表候选（按字符集过滤，按调频排序）；打一至三码且打开逐码提示时，
+    /// 后面接着列出下一码各编码的首选，标出还差的那一码。
     private func loadCandidates() {
-        var found = CodeTables.table(version).candidates(for: code)
-        if settings.adjustFrequency {
-            found = UserFrequency.shared.reorder(found, code: code, version: version)
+        let s = settings
+        let table = CodeTables.table(version)
+        var list: [Candidate] = []
+        if s.customPhrases {
+            list = CustomPhrases.shared.phrases(for: code).map { Candidate(text: $0, hint: "", fromTable: false) }
         }
-        items = found
+        var words = table.candidates(for: code).filter { word in
+            CharsetFilter.shared.allows(word, s.charset) && !list.contains { $0.text == word }
+        }
+        if s.adjustFrequency {
+            words = UserFrequency.shared.reorder(words, code: code, version: version)
+        }
+        list += words.map { Candidate(text: $0, hint: "", fromTable: true) }
+        if s.codeHints && code.count < 4 {
+            for letter in Self.zoneOrder {
+                let next = code + String(letter)
+                guard let word = table.candidates(for: next).first(where: { CharsetFilter.shared.allows($0, s.charset) }),
+                      !list.contains(where: { $0.text == word })
+                else { continue }
+                list.append(Candidate(text: word, hint: String(letter), fromTable: true))
+            }
+        }
+        items = list
         page = 0
         highlight = 0
     }
@@ -285,7 +361,7 @@ final class HFInputController: IMKInputController {
         client.setMarkedText(marked,
                              selectionRange: NSRange(location: code.utf16.count, length: 0),
                              replacementRange: NSRange(location: NSNotFound, length: NSNotFound))
-        Self.panel.show(items: pageItems, highlight: highlight,
+        Self.panel.show(items: pageItems.map { PanelItem(text: $0.text, hint: $0.hint) }, highlight: highlight,
                         hasPrevious: page > 0, hasNext: page + 1 < pageCount, at: caretRect(client))
     }
 
@@ -297,17 +373,19 @@ final class HFInputController: IMKInputController {
 
     // MARK: 上屏与清除
 
-    private func commitCandidate(at index: Int, _ client: IMKTextInput) {
+    /// 上屏第 index 个候选。associate 为真且设置里打开了联想词语时，接着列出联想。
+    private func commitCandidate(at index: Int, _ client: IMKTextInput, associate: Bool = false) {
         guard index < items.count else { return }
-        let word = items[index]
-        if settings.adjustFrequency {
-            UserFrequency.shared.bump(word, code: code, version: version)
+        let candidate = items[index]
+        if settings.adjustFrequency && candidate.fromTable {
+            UserFrequency.shared.bump(candidate.text, code: code + candidate.hint, version: version)
         }
-        insert(word, client)
+        insert(candidate.text, client)
+        if associate { showAssociations(for: candidate.text, client) }
     }
 
-    private func commitHighlighted(_ client: IMKTextInput) {
-        if let index = highlightedIndex { commitCandidate(at: index, client) } else { discard(client) }
+    private func commitHighlighted(_ client: IMKTextInput, associate: Bool = false) {
+        if let index = highlightedIndex { commitCandidate(at: index, client, associate: associate) } else { discard(client) }
     }
 
     private func insert(_ text: String, _ client: IMKTextInput) {
@@ -329,14 +407,107 @@ final class HFInputController: IMKInputController {
         items = []
         page = 0
         highlight = 0
+        closeAssociations()
         Self.panel.hide()
     }
 
     private func toggleEnglish(_ client: IMKTextInput) {
-        if !code.isEmpty { insert(code, client) }
+        if !code.isEmpty {
+            if settings.switchCommitsCode { insert(code, client) } else { discard(client) }
+        }
+        closeAssociations()
         english.toggle()
         Self.panel.flash(english ? "英文" : "中文", at: caretRect(client))
     }
+
+    // MARK: 联想词语
+
+    private func showAssociations(for text: String, _ client: IMKTextInput) {
+        guard settings.associations else { return }
+        let words = Associations.shared.lookup(text, limit: pageSize * 3, charset: settings.charset)
+        guard !words.isEmpty else { return }
+        assoc = words
+        assocBase = text
+        assocPage = 0
+        assocHighlight = 0
+        showAssociationPanel(client)
+    }
+
+    private func showAssociationPanel(_ client: IMKTextInput) {
+        let pages = max(1, (assoc.count + pageSize - 1) / pageSize)
+        let start = min(assocPage * pageSize, assoc.count)
+        let end = min(start + pageSize, assoc.count)
+        Self.panel.show(items: assoc[start..<end].map { PanelItem(text: $0, hint: "") }, highlight: assocHighlight,
+                        hasPrevious: assocPage > 0, hasNext: assocPage + 1 < pages, at: caretRect(client))
+    }
+
+    private func closeAssociations() {
+        guard !assoc.isEmpty else { return }
+        assoc = []
+        assocBase = ""
+        if code.isEmpty { Self.panel.hide() }
+    }
+
+    /// 选用一条联想：补上它比刚上屏的字词多出的部分，再接着联想。
+    private func chooseAssociation(at index: Int, _ client: IMKTextInput) {
+        guard index < assoc.count else { return }
+        let word = assoc[index]
+        let rest = String(word.dropFirst(assocBase.count))
+        assoc = []
+        client.insertText(rest, replacementRange: NSRange(location: NSNotFound, length: NSNotFound))
+        Self.panel.hide()
+        showAssociations(for: word, client)
+    }
+
+    /// 列着联想时的按键。返回 nil 表示联想已收起，按键照常处理。
+    private func handleAssociationKey(_ event: NSEvent, _ client: IMKTextInput) -> Bool? {
+        let pages = max(1, (assoc.count + pageSize - 1) / pageSize)
+        let vertical = settings.orientation == .vertical
+        func move(_ delta: Int) {
+            let index = min(max(assocPage * pageSize + assocHighlight + delta, 0), assoc.count - 1)
+            assocPage = index / pageSize
+            assocHighlight = index % pageSize
+            showAssociationPanel(client)
+        }
+        func turn(_ delta: Int) {
+            let target = assocPage + delta
+            guard target >= 0, target < pages else { return }
+            assocPage = target
+            assocHighlight = 0
+            showAssociationPanel(client)
+        }
+        switch event.keyCode {
+        case 49: // 空格：选用高亮的联想
+            chooseAssociation(at: assocPage * pageSize + assocHighlight, client)
+            return true
+        case 53: // Esc
+            closeAssociations()
+            return true
+        case 36, 76: // 回车：收起联想后照常换行
+            closeAssociations()
+            return false
+        case 123: if vertical { turn(-1) } else { move(-1) }; return true
+        case 124: if vertical { turn(1) } else { move(1) }; return true
+        case 126: if vertical { move(-1) } else { turn(-1) }; return true
+        case 125: if vertical { move(1) } else { turn(1) }; return true
+        case 116: turn(-1); return true
+        case 121: turn(1); return true
+        default:
+            break
+        }
+        if let characters = event.characters, characters.count == 1, let digit = characters.first?.wholeNumberValue,
+           digit >= 1, digit <= pageSize {
+            let index = assocPage * pageSize + digit - 1
+            if index < assoc.count {
+                chooseAssociation(at: index, client)
+                return true
+            }
+        }
+        closeAssociations()
+        return nil
+    }
+
+    // MARK: 标点
 
     private func chinesePunctuation(_ ch: Character, afterDigit: Bool) -> String? {
         switch ch {

@@ -244,7 +244,8 @@ HRESULT CKeyStateComposing::HandleKeyFinalizeTextStoreAndInput(KeyHandlerEditSes
 
 HRESULT CKeyStateComposing::HandleKeyFinalizeTextStore(KeyHandlerEditSessionDTO dto)
 {
-    return _pTextService->_HandleCompositionFinalize(dto.ec, dto.pContext, FALSE);
+    // 海峰五笔：在当前编辑会话里同步结束输入状态，把已打的编码字母原样留下（回车，或打编码时按了别的键）。
+    return _pTextService->_HandleComplete(dto.ec, dto.pContext);
 }
 
 HRESULT CKeyStateComposing::HandleKeyFinalizeCandidatelistAndInput(KeyHandlerEditSessionDTO dto)

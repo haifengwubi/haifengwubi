@@ -4,7 +4,7 @@
 
 源码在 `imk/`，用 Swift 写成，依靠苹果的 InputMethodKit 框架运行，和系统自带的中文输入法属于同一类模块。
 
-- 程序包 `HaifengWubi.app` 只有一个输入模式“海峰五笔”，归在简体中文下。86 版、98 版是设置里的“五笔方案”（默认 86），换了方案在开始打下一个编码时生效。菜单栏图标是圆角方块里镂空的“HF”，与系统的“五”“拼”同样大小（22×16 点）、同一样式，作为模板图随菜单栏深浅色变化。
+- 程序包 `HaifengWubi.app` 只有一个输入模式“海峰五笔”，归在简体中文下。86 版、98 版是设置里的“五笔方案”（默认 86），换了方案在开始打下一个编码时生效。菜单栏图标是圆角方块里镂空的海峰五笔的标志：直角 S 中间一条略斜的竖线（暗含 S、h、f，即孙海峰 Shf，乍看又像“五”字），与系统的“五”“拼”同样大小（22×16 点）、同一样式，作为模板图随菜单栏深浅色变化。
 - 码表由 `tools/hfwb.py` 从主码表编成 `haifengwubi86.lex`、`haifengwubi98.lex`（每行“编码、字词、档位”，收大词库的全部条目），首次用到时读入。设置里的“词库”有三档：无词库（只出单字）、标准词库（默认，即原来的中档词库）、大词库；按档筛出的候选与相应的主码表逐条一致。联想词表、字集取自 `tables/extras/`。
 - 规则（括号里是可在设置里改的）：逐码出候选，每页 5 个（3–9）；四码唯一自动上屏、第五码顶字（可关）；空格上屏高亮的候选，空码时空格清除；数字选重（可加分号、引号选第二、三个）；横排时 ← → 移动高亮、↑ ↓ 翻页，竖排时反过来，`-` `=`、PageUp/PageDown 翻页；回车上屏编码字母（或清除）；Esc 清除；四码空码（可自动清除、提示音）；单按 Shift 切换中英文（或单按 Control、不用；切换时已打的编码上屏为字母或清除），也可在系统设置里用大写锁定键切换；默认出全角中文标点，数字后的句号、逗号、冒号保持英文。
 - 调整词频默认打开：同码候选按用户上屏的次数排序，次数相同的保持码表顺序；一码、二码（简码）不调序。记录在 `~/Library/Application Support/HaifengWubi/`。
@@ -35,7 +35,7 @@ curl -fsSL https://haifengwubi.github.io/mac.sh | bash
 
 在装有 Xcode 命令行工具的 Mac 上运行 `platforms/macos/build.sh`，生成 `build/macos/HaifengWubi-macOS.zip`（Apple 芯片与 Intel 通用）。GitHub Actions 的 `macOS` 流程做的就是这一步。
 
-菜单栏图标由 `tools/make_mac_icons.py` 生成；各平台共用的方形“HF”图标 `icons/haifengwubi.svg` 和程序包在 Finder 里的图标 `imk/Resources/HaifengWubi.icns` 由 `tools/make_brand_icon.py` 生成。
+菜单栏图标由 `tools/make_mac_icons.py` 生成；各平台共用的方形图标 `icons/haifengwubi.svg`（标志字形见 `tools/shf_glyph.py`） 和程序包在 Finder 里的图标 `imk/Resources/HaifengWubi.icns` 由 `tools/make_brand_icon.py` 生成。
 
 ### 固定标识（不要改动）
 

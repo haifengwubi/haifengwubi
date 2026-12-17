@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """生成 Windows 输入法用的图标（.ico，多尺寸）。
 
-- hf.ico：键盘配置、设置程序和安装程序的图标，取自 icons/haifengwubi.svg（黑底白字“HF”）。
+- hf.ico：键盘配置、设置程序和安装程序的图标，取自 icons/haifengwubi.svg（黑底白色标志字形）。
 - ImeModeOn*.ico、ImeModeOff*.ico：任务栏输入指示器上的“中”“英”，
   浅色任务栏用深色字，深色任务栏用白色字（文件名带 Dark）。
 用法：python3 tools/make_win_icons.py 输出目录

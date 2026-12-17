@@ -9,6 +9,7 @@ on:
       - 'VERSION'
       - '.github/workflows/macos.yml'
   workflow_dispatch:
+  workflow_call:
 
 jobs:
   build:

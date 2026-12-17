@@ -215,3 +215,9 @@ final class Settings {
         set { defaults.set(newValue, forKey: Key.customPhrases) }
     }
 }
+
+/// 系统里管理输入法的地方：macOS 13 起是“系统设置”，以前叫“系统偏好设置”，页面也不同。
+var inputSourcesSettingsPath: String {
+    if #available(macOS 13, *) { return "系统设置 → 键盘 → 文字输入 → 编辑" }
+    return "系统偏好设置 → 键盘 → 输入法"
+}

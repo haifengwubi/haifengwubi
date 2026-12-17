@@ -155,7 +155,7 @@ final class SettingsWindowController: NSWindowController {
             ]),
             halfWidthPunctuation,
             semicolonQuote,
-            note("要用 Caps Lock 切换中英文，可在“系统设置 → 键盘 → 文字输入 → 编辑”里打开。"),
+            note("要用 Caps Lock 切换中英文，可在“\(inputSourcesSettingsPath)”里打开。"),
         ])
 
         let wubiPage = page([

@@ -1,11 +1,14 @@
 // 海峰五笔 macOS 输入法：程序入口。
 //
 // 平时由系统的输入法服务启动，建立 IMKServer 后进入事件循环。
+// 从输入法文件夹以外的地方（例如解压在“下载”里）双击打开时，把自己装进 ~/Library/Input Methods，
+// 见 SelfInstall.swift。
 // 在终端里带参数运行时只做注册工作：
 //   --install    向系统注册本输入法，启用输入模式并切换过去（86、98 方案在设置里选）
 //   --status     列出系统里登记的海峰五笔输入模式及其状态
 //   --uninstall  停用海峰五笔（删除程序包后注销重新登录即彻底移除）
 //   --selftest   读入 86、98 两份码表，核对三档词库的条数并查几个编码，供构建时检查
+//   --self-install  把这一份装进 ~/Library/Input Methods 并注册（与双击安装相同，只是不弹窗）
 
 import Carbon
 import Cocoa
@@ -168,6 +171,9 @@ if arguments.contains("--selftest") { exit(selftest()) }
 if arguments.contains("--install") { exit(install()) }
 if arguments.contains("--status") { exit(status()) }
 if arguments.contains("--uninstall") { exit(uninstall()) }
+if arguments.contains("--self-install") { exit(selfInstall(interactive: false)) }
+// 从“下载”等文件夹双击打开：不当输入法运行，而是安装
+if !runningFromInputMethodsFolder() { exit(selfInstall(interactive: true)) }
 
 let connectionName = Bundle.main.infoDictionary?["InputMethodConnectionName"] as? String
     ?? "HaifengWubi_1_Connection"

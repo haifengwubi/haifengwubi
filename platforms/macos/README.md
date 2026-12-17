@@ -13,7 +13,10 @@
 
 ### 安装
 
-没有苹果开发者证书，程序只做临时签名，所以不经浏览器分发，而是在终端里用一行命令安装（终端下载的文件不带“来自互联网”的标记，不会被拦）：
+没有苹果开发者证书，程序只做临时签名。两种装法任选，都只装到当前用户名下（`~/Library/Input Methods`），不需要管理员权限：
+
+- **双击安装**：下载 `HaifengWubi-macOS.zip`，解压后双击“海峰五笔”。程序发现自己不在输入法文件夹里，就会问一句，然后把自己装进 `~/Library/Input Methods`（有旧版的先停掉、替换），去掉“来自互联网”的隔离标记，向系统注册、启用并切换到“海峰五笔”，最后弹窗告知结果。经浏览器下载的文件第一次打开会被系统拦下：到“系统设置 → 隐私与安全性”，在页面下方点“仍要打开”，再打开一次即可（macOS 14 及以前也可以按住 Control 点按，选“打开”）。
+- **终端一行命令**：用终端下载的文件不带隔离标记，不会被拦：
 
 ```sh
 curl -fsSL https://haifengwubi.github.io/mac.sh | bash
@@ -25,13 +28,14 @@ curl -fsSL https://haifengwubi.github.io/mac.sh | bash
 
 - `HaifengWubi --status`：列出系统里登记的海峰五笔输入模式及其状态；
 - `HaifengWubi --uninstall`：停用海峰五笔，之后删除程序包、注销重新登录即彻底移除；
-- `HaifengWubi --selftest`：读入两份码表，核对三档词库的条数并抽查编码，再核对字集、联想词表和自定义短语解析，构建时用。
+- `HaifengWubi --selftest`：读入两份码表，核对三档词库的条数并抽查编码，再核对字集、联想词表和自定义短语解析，构建时用；
+- `HaifengWubi --self-install`：与双击安装相同，只是不弹窗，构建时用来核对。
 
 ### 构建
 
 在装有 Xcode 命令行工具的 Mac 上运行 `platforms/macos/build.sh`，生成 `build/macos/HaifengWubi-macOS.zip`（Apple 芯片与 Intel 通用）。GitHub Actions 的 `macOS` 流程做的就是这一步。
 
-菜单栏图标由 `tools/make_mac_icons.py` 生成；各平台共用的方形“HF”图标 `icons/haifengwubi.svg` 由 `tools/make_brand_icon.py` 生成。
+菜单栏图标由 `tools/make_mac_icons.py` 生成；各平台共用的方形“HF”图标 `icons/haifengwubi.svg` 和程序包在 Finder 里的图标 `imk/Resources/HaifengWubi.icns` 由 `tools/make_brand_icon.py` 生成。
 
 ### 固定标识（不要改动）
 

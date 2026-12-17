@@ -21,6 +21,18 @@ jobs:
       - name: 编译、自检、签名、打包
         run: platforms/macos/build.sh
 
+      # 双击安装用的同一段代码（不弹窗的命令行版）：从别的文件夹运行，应把自己装进 ~/Library/Input Methods
+      - name: 双击安装（命令行版）
+        run: |
+          tmp=$(mktemp -d)
+          ditto -x -k build/macos/HaifengWubi-macOS.zip "$tmp"
+          "$tmp/HaifengWubi.app/Contents/MacOS/HaifengWubi" --self-install || echo "向系统注册未成功（CI 机器上可能不支持），下面只核对复制"
+          installed="$HOME/Library/Input Methods/HaifengWubi.app"
+          test -x "$installed/Contents/MacOS/HaifengWubi"
+          cmp "$installed/Contents/MacOS/HaifengWubi" "$tmp/HaifengWubi.app/Contents/MacOS/HaifengWubi"
+          codesign --verify --strict "$installed"
+          "$installed/Contents/MacOS/HaifengWubi" --status || true
+
       - uses: actions/upload-artifact@v4
         with:
           name: HaifengWubi-macOS

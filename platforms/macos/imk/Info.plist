@@ -14,6 +14,10 @@
 	<string>HaifengWubi</string>
 	<key>CFBundleDisplayName</key>
 	<string>海峰五笔</string>
+	<key>CFBundleIconFile</key>
+	<string>HaifengWubi</string>
+	<key>LSHasLocalizedDisplayName</key>
+	<true/>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>

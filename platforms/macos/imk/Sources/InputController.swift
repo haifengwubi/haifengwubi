@@ -1,10 +1,11 @@
-// 输入控制：每个输入窗口（客户端）一个实例。
+// 输入控制：每个输入窗口（客户端）一个实例。各项规则可在“海峰五笔设置”里调整。
 //
-// 规则：
-//   a–z          打编码；四码唯一时自动上屏；第五码把前四码的首选顶上屏
-//   空格         上屏本页首选；空码时清除
-//   1–9、0       选本页第几个候选
-//   - =、↑ ↓、PageUp PageDown   翻页
+// 默认规则：
+//   a–z          打编码；四码唯一时自动上屏；第五码把高亮的候选顶上屏
+//   空格         上屏高亮的候选（默认是首选）；空码时清除
+//   1–9          选本页第几个候选
+//   ← →（水平）、↑ ↓（垂直）  移动高亮
+//   - =、PageUp PageDown，以及水平时的 ↑ ↓、垂直时的 ← →   翻页
 //   回车         上屏所打的编码字母
 //   Esc          清除编码
 //   单按 Shift   中英文切换
@@ -17,13 +18,13 @@ import InputMethodKit
 @objc(HFInputController)
 final class HFInputController: IMKInputController {
     private static let panel = CandidatePanel()
-    private static let pageSize = 5
     private static let homepage = URL(string: "https://haifengwubi.github.io")!
 
     private var version = "86"
     private var code = ""
     private var items: [String] = []
     private var page = 0
+    private var highlight = 0
     private var english = false
     private var shiftHeld = false
     private var shiftUsed = false
@@ -31,14 +32,22 @@ final class HFInputController: IMKInputController {
     private var doubleQuoteOpen = false
     private var singleQuoteOpen = false
 
+    private var settings: Settings { Settings.shared }
+    private var pageSize: Int { settings.pageSize }
+
     private var pageCount: Int {
-        max(1, (items.count + Self.pageSize - 1) / Self.pageSize)
+        max(1, (items.count + pageSize - 1) / pageSize)
     }
 
     private var pageItems: [String] {
-        let start = min(page * Self.pageSize, items.count)
-        let end = min(start + Self.pageSize, items.count)
+        let start = min(page * pageSize, items.count)
+        let end = min(start + pageSize, items.count)
         return Array(items[start..<end])
+    }
+
+    private var highlightedIndex: Int? {
+        let index = page * pageSize + highlight
+        return index < items.count ? index : nil
     }
 
     // MARK: 输入模式与生命周期
@@ -78,12 +87,22 @@ final class HFInputController: IMKInputController {
 
     override func menu() -> NSMenu! {
         let menu = NSMenu()
+        menu.addItem(NSMenuItem(title: "海峰五笔设置…", action: #selector(openSettings(_:)), keyEquivalent: ""))
+        menu.addItem(NSMenuItem(title: "打开主页", action: #selector(openHomepage(_:)), keyEquivalent: ""))
+        menu.addItem(NSMenuItem.separator())
         let appVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
         let title = NSMenuItem(title: "海峰五笔 \(appVersion)", action: nil, keyEquivalent: "")
         title.isEnabled = false
         menu.addItem(title)
-        menu.addItem(NSMenuItem(title: "打开主页", action: #selector(openHomepage(_:)), keyEquivalent: ""))
         return menu
+    }
+
+    override func showPreferences(_ sender: Any!) {
+        SettingsWindowController.shared.show()
+    }
+
+    @objc func openSettings(_ sender: Any?) {
+        SettingsWindowController.shared.show()
     }
 
     @objc func openHomepage(_ sender: Any?) {
@@ -107,18 +126,19 @@ final class HFInputController: IMKInputController {
 
         // 带 Command、Control、Option 的组合键交给程序处理。
         if !event.modifierFlags.intersection([.command, .control, .option]).isEmpty {
-            if !code.isEmpty { commitFirst(client) }
+            if !code.isEmpty { commitHighlighted(client) }
             return false
         }
         if english { return false }
 
         let wasAfterDigit = afterDigit
         afterDigit = false
+        let vertical = settings.orientation == .vertical
 
         switch event.keyCode {
         case 49: // 空格
             guard !code.isEmpty else { return false }
-            commitFirst(client)
+            commitHighlighted(client)
             return true
         case 36, 76: // 回车
             guard !code.isEmpty else { return false }
@@ -133,11 +153,27 @@ final class HFInputController: IMKInputController {
             code.removeLast()
             if code.isEmpty { discard(client) } else { lookUp(client) }
             return true
-        case 116, 126: // PageUp、上箭头
+        case 123: // ←
+            guard !code.isEmpty else { return false }
+            if vertical { turnPage(-1, client) } else { moveHighlight(-1, client) }
+            return true
+        case 124: // →
+            guard !code.isEmpty else { return false }
+            if vertical { turnPage(1, client) } else { moveHighlight(1, client) }
+            return true
+        case 126: // ↑
+            guard !code.isEmpty else { return false }
+            if vertical { moveHighlight(-1, client) } else { turnPage(-1, client) }
+            return true
+        case 125: // ↓
+            guard !code.isEmpty else { return false }
+            if vertical { moveHighlight(1, client) } else { turnPage(1, client) }
+            return true
+        case 116: // PageUp
             guard !code.isEmpty else { return false }
             turnPage(-1, client)
             return true
-        case 121, 125: // PageDown、下箭头
+        case 121: // PageDown
             guard !code.isEmpty else { return false }
             turnPage(1, client)
             return true
@@ -148,7 +184,7 @@ final class HFInputController: IMKInputController {
         guard let characters = event.characters, characters.unicodeScalars.count == 1,
               let scalar = characters.unicodeScalars.first, scalar.isASCII
         else {
-            if !code.isEmpty { commitFirst(client) }
+            if !code.isEmpty { commitHighlighted(client) }
             return false
         }
         let ch = Character(scalar)
@@ -162,22 +198,21 @@ final class HFInputController: IMKInputController {
                 afterDigit = true
                 return false
             }
-            let n = digit == 0 ? 10 : digit
-            let index = page * Self.pageSize + n - 1
-            if n <= Self.pageSize, index < items.count { insert(items[index], client) }
+            let index = page * pageSize + digit - 1
+            if digit >= 1, digit <= pageSize, index < items.count { commitCandidate(at: index, client) }
             return true
         }
         if !code.isEmpty, ch == "-" || ch == "=" {
             turnPage(ch == "-" ? -1 : 1, client)
             return true
         }
-        if let mark = chinesePunctuation(ch, afterDigit: wasAfterDigit) {
-            if !code.isEmpty { commitFirst(client) }
+        if !settings.halfWidthPunctuation, let mark = chinesePunctuation(ch, afterDigit: wasAfterDigit) {
+            if !code.isEmpty { commitHighlighted(client) }
             insert(mark, client)
             return true
         }
-        // 大写字母和其余符号原样交给程序；有未上屏的编码时先上屏首选。
-        if !code.isEmpty { commitFirst(client) }
+        // 大写字母和其余符号原样交给程序；有未上屏的编码时先上屏高亮的候选。
+        if !code.isEmpty { commitHighlighted(client) }
         return false
     }
 
@@ -189,7 +224,7 @@ final class HFInputController: IMKInputController {
                 shiftUsed = false
             }
         } else if flags.isEmpty {
-            if shiftHeld && !shiftUsed { toggleEnglish(client) }
+            if shiftHeld && !shiftUsed && settings.shiftToggle { toggleEnglish(client) }
             shiftHeld = false
         } else {
             shiftUsed = true // 与其他修饰键同按，不算单按 Shift
@@ -199,20 +234,31 @@ final class HFInputController: IMKInputController {
     // MARK: 编码与候选
 
     private func typeLetter(_ letter: Character, _ client: IMKTextInput) {
-        if code.count >= 4 { commitFirst(client) } // 五码顶字
+        if code.count >= 4 {
+            guard settings.topCommitFifth else { return } // 不顶字时，四码之后的字母不收
+            commitHighlighted(client)
+        }
         code.append(letter)
-        items = CodeTables.table(version).candidates(for: code)
-        page = 0
-        if code.count == 4 && items.count == 1 { // 四码唯一，自动上屏
-            insert(items[0], client)
+        loadCandidates()
+        if code.count == 4 && items.count == 1 && settings.autoCommitUniqueFourth {
+            commitCandidate(at: 0, client)
             return
         }
         showComposition(client)
     }
 
-    private func lookUp(_ client: IMKTextInput) {
-        items = CodeTables.table(version).candidates(for: code)
+    private func loadCandidates() {
+        var found = CodeTables.table(version).candidates(for: code)
+        if settings.adjustFrequency {
+            found = UserFrequency.shared.reorder(found, code: code, version: version)
+        }
+        items = found
         page = 0
+        highlight = 0
+    }
+
+    private func lookUp(_ client: IMKTextInput) {
+        loadCandidates()
         showComposition(client)
     }
 
@@ -220,6 +266,15 @@ final class HFInputController: IMKInputController {
         let target = page + delta
         guard target >= 0, target < pageCount else { return }
         page = target
+        highlight = 0
+        showComposition(client)
+    }
+
+    private func moveHighlight(_ delta: Int, _ client: IMKTextInput) {
+        guard !items.isEmpty else { return }
+        let index = min(max(page * pageSize + highlight + delta, 0), items.count - 1)
+        page = index / pageSize
+        highlight = index % pageSize
         showComposition(client)
     }
 
@@ -230,7 +285,8 @@ final class HFInputController: IMKInputController {
         client.setMarkedText(marked,
                              selectionRange: NSRange(location: code.utf16.count, length: 0),
                              replacementRange: NSRange(location: NSNotFound, length: NSNotFound))
-        Self.panel.show(code: code, items: pageItems, page: page, pages: pageCount, at: caretRect(client))
+        Self.panel.show(items: pageItems, highlight: highlight,
+                        hasPrevious: page > 0, hasNext: page + 1 < pageCount, at: caretRect(client))
     }
 
     private func caretRect(_ client: IMKTextInput) -> NSRect {
@@ -241,13 +297,22 @@ final class HFInputController: IMKInputController {
 
     // MARK: 上屏与清除
 
+    private func commitCandidate(at index: Int, _ client: IMKTextInput) {
+        guard index < items.count else { return }
+        let word = items[index]
+        if settings.adjustFrequency {
+            UserFrequency.shared.bump(word, code: code, version: version)
+        }
+        insert(word, client)
+    }
+
+    private func commitHighlighted(_ client: IMKTextInput) {
+        if let index = highlightedIndex { commitCandidate(at: index, client) } else { discard(client) }
+    }
+
     private func insert(_ text: String, _ client: IMKTextInput) {
         client.insertText(text, replacementRange: NSRange(location: NSNotFound, length: NSNotFound))
         reset()
-    }
-
-    private func commitFirst(_ client: IMKTextInput) {
-        if let first = pageItems.first { insert(first, client) } else { discard(client) }
     }
 
     private func discard(_ client: IMKTextInput) {
@@ -263,6 +328,7 @@ final class HFInputController: IMKInputController {
         code = ""
         items = []
         page = 0
+        highlight = 0
         Self.panel.hide()
     }
 

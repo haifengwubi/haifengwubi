@@ -4,8 +4,9 @@
 即孙海峰 Shf；乍看又像“五”字，五笔的“五”。竖线像系统“五”字的竖那样略斜（上端偏右、下端偏左），
 两端只到上下横为止，不出头。
 
-坐标以字形左上角为原点，y 向下；宽、高相等。macOS 菜单栏图标（tools/make_mac_icons.py）和
-各平台共用的方形图标（tools/make_brand_icon.py）都用这里的字形。
+坐标以字形左上角为原点，y 向下；宽、高相等。macOS 菜单栏图标（tools/make_mac_icons.py）、
+Windows 和 macOS 程序包的图标（tools/brand_raster.py）、主页用的方形图标（tools/make_brand_icon.py）
+都用这里的字形。
 """
 import math
 
@@ -40,3 +41,19 @@ def centered(height, cx, cy):
     """字形放在 (cx, cy) 居中处，高为 height。"""
     g = glyph(height)
     return affinity.translate(g, cx - height * RATIO / 2, cy - height / 2)
+
+
+def glyph_grid(t, gap, slant=None):
+    """按给定的笔画粗 t、间隔 gap 画字形：纵横都是三笔两空，宽高 3t + 2gap，t、gap 取整就能对齐像素。
+
+    slant 是中间斜竖的宽（默认同 t）。斜竖边缘全是半透明的过渡像素，小图标里看着比横画细，可略加宽。
+    """
+    H = W = 3 * t + 2 * gap
+    ts = t if slant is None else slant
+    m0, m1 = gap + t, gap + 2 * t
+    xs = t + gap + (t - ts) / 2
+    d = H / 2 * math.tan(math.radians(LEAN))
+    return unary_union([
+        box(0, 0, W, t), box(0, 0, t, m1), box(0, m0, W, m1), box(W - t, m0, W, H), box(0, H - t, W, H),
+        Polygon([(xs + d, 0), (xs + ts + d, 0), (xs + ts - d, H), (xs - d, H)]),
+    ])

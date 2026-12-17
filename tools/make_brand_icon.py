@@ -1,18 +1,17 @@
 #!/usr/bin/env python3
-"""生成海峰五笔的方形图标 icons/haifengwubi.svg：黑色圆角方块，白色标志字形。
+"""生成海峰五笔的方形图标 icons/haifengwubi.svg（主页用）和 macOS 程序包的图标 HaifengWubi.icns。
 
 标志字形是直角 S 中间插一条略斜的竖线（见 tools/shf_glyph.py）：S、小写 h、f 暗含孙海峰 Shf，
-乍看又像“五”字。macOS、Windows 输入法和主页都用这个图标；macOS 菜单栏的模板图另由
-tools/make_mac_icons.py 生成（22×16 pt，与系统输入法图标同大）。Linux 的两个码表仍用
-icons/haifengwubi86.svg、icons/haifengwubi98.svg 区分。
-
-同时生成 macOS 程序包的图标 platforms/macos/imk/Resources/HaifengWubi.icns（Finder 里双击安装时看到的），
-按 macOS 图标的版式四周各留约 10% 的空白。
+乍看又像“五”字。
+- icons/haifengwubi.svg：黑色圆角方块，白色标志字形（笔画粗、字较小的原版），主页的图标和标题栏用。
+- platforms/macos/imk/Resources/HaifengWubi.icns：Finder 里双击安装时看到的图标。与 Windows 的 hf.ico
+  同一画法（字约占底块 65%、笔画细，见 tools/brand_raster.py），字用纯白；按 macOS 图标的版式四周各留约 10%。
+macOS 菜单栏的模板图另由 tools/make_mac_icons.py 生成，Windows 的图标由 tools/make_win_icons.py 生成。
+Linux 的两个码表仍用 icons/haifengwubi86.svg、icons/haifengwubi98.svg 区分。
 
 用法：python3 tools/make_brand_icon.py
-依赖：pip install cairosvg shapely pillow
+依赖：pip install shapely pillow cairocffi numpy
 """
-import io
 from pathlib import Path
 
 from shapely.geometry import box
@@ -48,14 +47,11 @@ def main():
     out.write_text(svg, encoding='utf-8')
     print(out, len(svg), '字节')
 
-    import cairosvg
-    from PIL import Image
-    png = cairosvg.svg2png(bytestring=svg.encode('utf-8'), output_width=824, output_height=824)
-    body = Image.open(io.BytesIO(png)).convert('RGBA')
-    canvas = Image.new('RGBA', (1024, 1024), (0, 0, 0, 0))
-    canvas.paste(body, (100, 100), body)
+    import brand_raster
+    # 每个尺寸单独画（16 pt@2x 即 32 像素起），底块占画布的 824/1024
+    frames = [brand_raster.plate_icon(n, 0xFF, body=round(n * 824 / 1024)) for n in (1024, 512, 256, 128, 64, 32)]
     icns = ROOT / 'platforms' / 'macos' / 'imk' / 'Resources' / 'HaifengWubi.icns'
-    canvas.save(icns, format='ICNS')
+    frames[0].save(icns, format='ICNS', append_images=frames[1:])
     print(icns, icns.stat().st_size, '字节')
 
 

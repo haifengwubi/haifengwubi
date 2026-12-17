@@ -7,8 +7,8 @@
 
 LANGUAGE LANG_CHINESE, SUBLANG_CHINESE_SIMPLIFIED
 
-// 图标：键盘配置（86、98）、任务栏“中/英”（浅色与深色任务栏各一套）、旧式语言栏按钮
-IDIS_SAMPLEIME              ICON    "image\\hf86.ico"
+// 图标：键盘配置（黑底白字 HF）、任务栏“中/英”（浅色与深色任务栏各一套）、旧式语言栏按钮
+IDIS_SAMPLEIME              ICON    "image\\hf.ico"
 IDI_IME_MODE_ON             ICON    "image\\ImeModeOn.ico"
 IDI_IME_MODE_OFF            ICON    "image\\ImeModeOff.ico"
 IDI_DOUBLE_SINGLE_BYTE_ON   ICON    "image\\DoubleSingleByteOn.ico"
@@ -17,8 +17,7 @@ IDI_PUNCTUATION_ON          ICON    "image\\PunctuationOn.ico"
 IDI_PUNCTUATION_OFF         ICON    "image\\PunctuationOff.ico"
 IDI_IME_MODE_ON_DARK        ICON    "image\\ImeModeOnDark.ico"
 IDI_IME_MODE_OFF_DARK       ICON    "image\\ImeModeOffDark.ico"
-IDIS_HF86                   ICON    "image\\hf86.ico"
-IDIS_HF98                   ICON    "image\\hf98.ico"
+IDIS_HF                     ICON    "image\\hf.ico"
 
 IDR_VERSION2 VERSIONINFO
  FILEVERSION HFWB_VERSION_COMMA

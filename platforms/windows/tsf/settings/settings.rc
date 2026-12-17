@@ -7,9 +7,9 @@
 
 LANGUAGE LANG_CHINESE, SUBLANG_CHINESE_SIMPLIFIED
 
-IDI_APP ICON "..\\image\\hf86.ico"
+IDI_APP ICON "..\\image\\hf.ico"
 
-IDD_PAGE_APPEARANCE DIALOGEX 0, 0, 252, 190
+IDD_PAGE_APPEARANCE DIALOGEX 0, 0, 252, 230
 STYLE DS_SETFONT | DS_FIXEDSYS | WS_CHILD | WS_DISABLED | WS_CAPTION
 CAPTION "外观"
 FONT 9, "Microsoft YaHei UI", 400, 0, 0x86
@@ -28,7 +28,7 @@ BEGIN
     LTEXT           "所选字体里没有的字，系统会自动换用别的字体显示。生僻字显示成方框时，可以装一种收字多的字体（例如收有扩展区汉字的宋体、明体），再在这里选用。", IDC_STATIC, 7, 130, 238, 40
 END
 
-IDD_PAGE_INPUT DIALOGEX 0, 0, 252, 190
+IDD_PAGE_INPUT DIALOGEX 0, 0, 252, 230
 STYLE DS_SETFONT | DS_FIXEDSYS | WS_CHILD | WS_DISABLED | WS_CAPTION
 CAPTION "输入"
 FONT 9, "Microsoft YaHei UI", 400, 0, 0x86
@@ -46,40 +46,45 @@ BEGIN
     AUTOCHECKBOX    "用分号、引号选第二、三个候选", IDC_SEMIQUOTE, 18, 144, 216, 10
 END
 
-IDD_PAGE_WUBI DIALOGEX 0, 0, 252, 190
+IDD_PAGE_WUBI DIALOGEX 0, 0, 252, 230
 STYLE DS_SETFONT | DS_FIXEDSYS | WS_CHILD | WS_DISABLED | WS_CAPTION
 CAPTION "五笔"
 FONT 9, "Microsoft YaHei UI", 400, 0, 0x86
 BEGIN
-    GROUPBOX        "上屏", IDC_STATIC, 7, 7, 238, 78
-    AUTOCHECKBOX    "四码唯一时自动上屏", IDC_AUTOCOMMIT, 18, 22, 216, 10
-    AUTOCHECKBOX    "打第五码时把首选顶上屏", IDC_TOPCOMMIT, 18, 37, 216, 10
-    AUTOCHECKBOX    "四码空码时自动清除", IDC_EMPTYCLEAR, 18, 52, 216, 10
-    AUTOCHECKBOX    "四码空码时提示音", IDC_EMPTYBEEP, 18, 67, 216, 10
-    GROUPBOX        "候选", IDC_STATIC, 7, 92, 238, 92
-    AUTOCHECKBOX    "逐码提示", IDC_CODEHINTS, 18, 107, 216, 10
-    LTEXT           "打一至三码时，接着列出再打一码能出的字词，并用小字标出还差的那一码。", IDC_STATIC, 30, 120, 204, 18
-    LTEXT           "字符集：", IDC_STATIC, 18, 146, 48, 10
-    COMBOBOX        IDC_CHARSET, 68, 144, 166, 80, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
-    LTEXT           "只限制汉字，标点和符号不受影响。", IDC_STATIC, 68, 162, 166, 10
+    LTEXT           "五笔方案：", IDC_STATIC, 7, 10, 52, 10
+    COMBOBOX        IDC_SCHEME, 60, 8, 100, 60, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    GROUPBOX        "上屏", IDC_STATIC, 7, 30, 238, 78
+    AUTOCHECKBOX    "四码唯一时自动上屏", IDC_AUTOCOMMIT, 18, 45, 216, 10
+    AUTOCHECKBOX    "打第五码时把首选顶上屏", IDC_TOPCOMMIT, 18, 60, 216, 10
+    AUTOCHECKBOX    "四码空码时自动清除", IDC_EMPTYCLEAR, 18, 75, 216, 10
+    AUTOCHECKBOX    "四码空码时提示音", IDC_EMPTYBEEP, 18, 90, 216, 10
+    GROUPBOX        "候选", IDC_STATIC, 7, 115, 238, 92
+    AUTOCHECKBOX    "逐码提示", IDC_CODEHINTS, 18, 130, 216, 10
+    LTEXT           "打一至三码时，接着列出再打一码能出的字词，并用小字标出还差的那一码。", IDC_STATIC, 30, 143, 204, 18
+    LTEXT           "字符集：", IDC_STATIC, 18, 169, 48, 10
+    COMBOBOX        IDC_CHARSET, 68, 167, 166, 80, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "只限制汉字，标点和符号不受影响。", IDC_STATIC, 68, 185, 166, 10
 END
 
-IDD_PAGE_LEXICON DIALOGEX 0, 0, 252, 190
+IDD_PAGE_LEXICON DIALOGEX 0, 0, 252, 230
 STYLE DS_SETFONT | DS_FIXEDSYS | WS_CHILD | WS_DISABLED | WS_CAPTION
 CAPTION "词库"
 FONT 9, "Microsoft YaHei UI", 400, 0, 0x86
 BEGIN
-    GROUPBOX        "调整词频", IDC_STATIC, 7, 7, 238, 52
-    AUTOCHECKBOX    "常用的候选自动往前排（一码、二码简码不变）", IDC_ADJUSTFREQ, 18, 22, 216, 10
-    PUSHBUTTON      "清除调频记录", IDC_CLEARFREQ, 18, 37, 84, 15
-    GROUPBOX        "联想词语", IDC_STATIC, 7, 65, 238, 44
-    AUTOCHECKBOX    "上屏后列出以它开头的常用词", IDC_ASSOC, 18, 80, 216, 10
-    LTEXT           "按数字键或空格选用；按 Esc 或接着打字就收起。", IDC_STATIC, 30, 93, 204, 10
-    GROUPBOX        "自定义短语", IDC_STATIC, 7, 115, 238, 56
-    AUTOCHECKBOX    "使用自定义短语", IDC_PHRASES, 18, 131, 120, 10
-    PUSHBUTTON      "编辑自定义短语…", IDC_EDITPHRASES, 146, 128, 88, 15
-    LTEXT           "给常用的字词、地址等定个编码，排在候选最前面；保存后马上生效。", IDC_STATIC, 18, 148, 216, 18
-    CONTROL         "", IDC_ABOUT, "SysLink", WS_TABSTOP, 7, 176, 238, 10
+    LTEXT           "词库：", IDC_STATIC, 7, 10, 30, 10
+    COMBOBOX        IDC_LEXICON, 40, 8, 130, 60, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "标准词库即原来的中档词库；大词库在它的基础上再加近 3 万词，标准词库的词序不变。", IDC_STATIC, 7, 26, 238, 18
+    GROUPBOX        "调整词频", IDC_STATIC, 7, 48, 238, 52
+    AUTOCHECKBOX    "常用的候选自动往前排（一码、二码简码不变）", IDC_ADJUSTFREQ, 18, 63, 216, 10
+    PUSHBUTTON      "清除调频记录", IDC_CLEARFREQ, 18, 78, 84, 15
+    GROUPBOX        "联想词语", IDC_STATIC, 7, 106, 238, 44
+    AUTOCHECKBOX    "上屏后列出以它开头的常用词", IDC_ASSOC, 18, 121, 216, 10
+    LTEXT           "按数字键或空格选用；按 Esc 或接着打字就收起。", IDC_STATIC, 30, 134, 204, 10
+    GROUPBOX        "自定义短语", IDC_STATIC, 7, 156, 238, 56
+    AUTOCHECKBOX    "使用自定义短语", IDC_PHRASES, 18, 172, 120, 10
+    PUSHBUTTON      "编辑自定义短语…", IDC_EDITPHRASES, 146, 169, 88, 15
+    LTEXT           "给常用的字词、地址等定个编码，排在候选最前面；保存后马上生效。", IDC_STATIC, 18, 189, 216, 18
+    CONTROL         "", IDC_ABOUT, "SysLink", WS_TABSTOP, 7, 216, 238, 10
 END
 
 VS_VERSION_INFO VERSIONINFO

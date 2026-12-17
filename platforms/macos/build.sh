@@ -26,7 +26,9 @@ rm "$out/HaifengWubi-arm64" "$out/HaifengWubi-x86_64"
 sed -e "s/@VERSION@/$version/" -e "s/@BUILD@/$build/" "$src/Info.plist" > "$app/Contents/Info.plist"
 printf 'APPL????' > "$app/Contents/PkgInfo"
 cp -R "$src/Resources/." "$app/Contents/Resources/"
-cp "$root/tables/haifengwubi86.txt" "$root/tables/haifengwubi98.txt" "$app/Contents/Resources/"
+# 码表由 tools/hfwb.py 从主码表生成（三档词库合在一个文件里），生成时逐条还原核对
+python3 "$root/tools/hfwb.py" check --out "$out/dist"
+cp "$out/dist/macos/haifengwubi86.lex" "$out/dist/macos/haifengwubi98.lex" "$app/Contents/Resources/"
 cp "$root/tables/extras/assoc.txt" "$root/tables/extras/tghz2013.txt" "$root/tables/extras/gbk.txt" "$app/Contents/Resources/"
 cp "$root/LICENSE" "$app/Contents/Resources/LICENSE.txt"
 

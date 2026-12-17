@@ -202,8 +202,7 @@ private:
     BOOL _InitFunctionProviderSink();
     void _UninitFunctionProviderSink();
 
-    BOOL _AddTextProcessorEngine(REFGUID guidProfile);   // 海峰五笔：按键盘配置（86/98）建立或切换
-    GUID _GetActiveProfileGuid();
+    BOOL _AddTextProcessorEngine(REFGUID guidProfile);   // 海峰五笔：建立引擎；方案（86/98）按设置
 
     BOOL VerifySampleIMECLSID(_In_ REFCLSID clsid);
 

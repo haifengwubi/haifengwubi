@@ -14,7 +14,7 @@ static const WCHAR RegInfo_Key_ThreadModel[] = L"ThreadingModel";
 
 static const WCHAR TEXTSERVICE_DESC[] = L"海峰五笔";
 
-// 海峰五笔：一个文本服务，两个键盘配置。
+// 海峰五笔：文本服务的键盘配置。
 struct HfwbProfile
 {
     const GUID *guid;
@@ -22,9 +22,9 @@ struct HfwbProfile
     UINT iconId;
 };
 
+// 海峰五笔：86、98 合为一个键盘配置，方案在设置里选；早期测试版另有一个 98 键盘配置，注册时一并注销
 static const HfwbProfile Profiles[] = {
-    { &Global::SampleIMEGuidProfile,   L"海峰五笔86", IDIS_HF86 },
-    { &Global::SampleIMEGuidProfile98, L"海峰五笔98", IDIS_HF98 },
+    { &Global::SampleIMEGuidProfile, L"海峰五笔", IDIS_HF },
 };
 
 static const GUID SupportCategories[] = {
@@ -60,6 +60,8 @@ BOOL RegisterProfiles()
     cchA = GetModuleFileName(Global::dllInstanceHandle, achIconFile, MAX_PATH);
     cchA = cchA >= MAX_PATH ? (MAX_PATH - 1) : cchA;
     achIconFile[cchA] = '\0';
+
+    pITfInputProcessorProfileMgr->UnregisterProfile(Global::SampleIMECLSID, TEXTSERVICE_LANGID, Global::SampleIMEGuidProfile98, 0);
 
     for (const HfwbProfile &profile : Profiles)
     {
@@ -107,6 +109,7 @@ void UnregisterProfiles()
     {
         pITfInputProcessorProfileMgr->UnregisterProfile(Global::SampleIMECLSID, TEXTSERVICE_LANGID, *profile.guid, 0);
     }
+    pITfInputProcessorProfileMgr->UnregisterProfile(Global::SampleIMECLSID, TEXTSERVICE_LANGID, Global::SampleIMEGuidProfile98, 0);
     pITfInputProcessorProfileMgr->Release();
 }
 

@@ -17,8 +17,7 @@
 #define IDI_PUNCTUATION_OFF             28
 #define IDI_IME_MODE_ON_DARK            29
 #define IDI_IME_MODE_OFF_DARK           30
-#define IDIS_HF86                       31
-#define IDIS_HF98                       32
+#define IDIS_HF                         31
 #define IDR_VERSION2                    107
 
 // Next default values for new objects

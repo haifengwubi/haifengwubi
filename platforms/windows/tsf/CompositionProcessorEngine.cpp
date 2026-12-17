@@ -31,19 +31,13 @@
 
 BOOL CSampleIME::_AddTextProcessorEngine(REFGUID guidProfileIn)
 {
-    // 海峰五笔：两个键盘配置共用一个文本服务，86 是默认。
-    GUID guidProfile = IsEqualGUID(guidProfileIn, Global::SampleIMEGuidProfile98) ? Global::SampleIMEGuidProfile98 : Global::SampleIMEGuidProfile;
+    // 海峰五笔：只有一个键盘配置；86、98 方案在设置里选，开始打新编码时按设置换码表。
+    (void)guidProfileIn;
+    GUID guidProfile = Global::SampleIMEGuidProfile;
 
     if (_pCompositionProcessorEngine != nullptr)
     {
-        LANGID langidProfile = 0;
-        GUID guidCurrent = _pCompositionProcessorEngine->GetLanguageProfile(&langidProfile);
-        if (IsEqualGUID(guidProfile, guidCurrent))
-        {
-            return TRUE;
-        }
-        _DeleteCandidateList(TRUE, nullptr);
-        return _pCompositionProcessorEngine->SwitchProfile(guidProfile);
+        return _pCompositionProcessorEngine->RefreshScheme();
     }
 
     _pCompositionProcessorEngine = new (std::nothrow) CCompositionProcessorEngine();
@@ -53,31 +47,6 @@ BOOL CSampleIME::_AddTextProcessorEngine(REFGUID guidProfileIn)
     }
 
     return _pCompositionProcessorEngine->SetupLanguageProfile(TEXTSERVICE_LANGID, guidProfile, _GetThreadMgr(), _GetClientId(), _IsSecureMode(), _IsComLess());
-}
-
-//+---------------------------------------------------------------------------
-//
-// _GetActiveProfileGuid
-//
-// 海峰五笔：当前激活的是 86 还是 98。取不到时按 86。
-//----------------------------------------------------------------------------
-
-GUID CSampleIME::_GetActiveProfileGuid()
-{
-    GUID guid = Global::SampleIMEGuidProfile;
-    ITfInputProcessorProfileMgr *pProfileMgr = nullptr;
-    if (SUCCEEDED(CoCreateInstance(CLSID_TF_InputProcessorProfiles, nullptr, CLSCTX_INPROC_SERVER,
-                                   IID_ITfInputProcessorProfileMgr, (void **)&pProfileMgr)) && pProfileMgr)
-    {
-        TF_INPUTPROCESSORPROFILE profile = {};
-        if (SUCCEEDED(pProfileMgr->GetActiveProfile(GUID_TFCAT_TIP_KEYBOARD, &profile)) &&
-            IsEqualCLSID(profile.clsid, Global::SampleIMECLSID))
-        {
-            guid = profile.guidProfile;
-        }
-        pProfileMgr->Release();
-    }
-    return guid;
 }
 
 //////////////////////////////////////////////////////////////////////
@@ -413,7 +382,21 @@ namespace
 
 LPCWSTR CCompositionProcessorEngine::Version() const
 {
-    return IsEqualGUID(_guidProfile, Global::SampleIMEGuidProfile98) ? L"98" : L"86";
+    return _scheme == HFWB_SCHEME_98 ? L"98" : L"86";
+}
+
+BOOL CCompositionProcessorEngine::RefreshScheme()
+{
+    // 海峰五笔：方案取自设置；设置里换了方案，开始打新编码时换码表
+    HfwbSettings settings;
+    HfwbSettingsGet(&settings);
+    if (IsDictionaryAvailable() && settings.scheme == _scheme)
+    {
+        return TRUE;
+    }
+    PurgeVirtualKey();
+    _hfwbTable.Close();
+    return SetupDictionaryFile();
 }
 
 void CCompositionProcessorEngine::GetCandidateList(_Inout_ CSampleImeArray<CCandidateListItem> *pCandidateList, BOOL isIncrementalWordSearch, BOOL isWildcardSearch)
@@ -458,7 +441,7 @@ void CCompositionProcessorEngine::GetCandidateList(_Inout_ CSampleImeArray<CCand
 
     // 2. 码表候选
     CSampleImeArray<CCandidateListItem> found;
-    _hfwbTable.Lookup(code, codeLen, &found);
+    _hfwbTable.Lookup(code, codeLen, settings.lexicon, &found);
     std::vector<CCandidateListItem> kept;
     for (UINT i = 0; i < found.Count(); i++)
     {
@@ -509,7 +492,7 @@ void CCompositionProcessorEngine::GetCandidateList(_Inout_ CSampleImeArray<CCand
         {
             next[codeLen] = *p;
             CSampleImeArray<CCandidateListItem> sub;
-            _hfwbTable.Lookup(next, codeLen + 1, &sub);
+            _hfwbTable.Lookup(next, codeLen + 1, settings.lexicon, &sub);
             for (UINT i = 0; i < sub.Count(); i++)
             {
                 CCandidateListItem *pSub = sub.GetAt(i);
@@ -549,7 +532,7 @@ void CCompositionProcessorEngine::RecordCommit(_In_reads_(len) const WCHAR *word
     }
     // 只记码表里有、且同码候选不止一个的字词（自定义短语不记）
     CSampleImeArray<CCandidateListItem> found;
-    _hfwbTable.Lookup(code.c_str(), code.size(), &found);
+    _hfwbTable.Lookup(code.c_str(), code.size(), settings.lexicon, &found);
     if (found.Count() < 2 || !ListContains(&found, word, len))
     {
         return;
@@ -573,7 +556,8 @@ void CCompositionProcessorEngine::GetCandidateStringInConverted(CStringRange &se
         return;
     }
     std::vector<Hfwb::WordRef> words;
-    Hfwb::LookupAssociations(searchString.Get(), searchString.GetLength(), settings.pageSize * 6, &words);
+    Hfwb::LookupAssociations(searchString.Get(), searchString.GetLength(), settings.pageSize * 6, &words,
+                             settings.lexicon == HFWB_LEXICON_LARGE);
     UINT limit = settings.pageSize * 3;
     for (const Hfwb::WordRef &w : words)
     {
@@ -1091,8 +1075,11 @@ static BOOL BuildTablePath(_In_z_ LPCWSTR pwszFileName, BOOL inParent, _Out_writ
 
 BOOL CCompositionProcessorEngine::SetupDictionaryFile()
 {
-    // 海峰五笔：按当前键盘配置打开 86 或 98 码表。
-    LPCWSTR pwszFileName = IsEqualGUID(_guidProfile, Global::SampleIMEGuidProfile98) ? L"haifengwubi98.hfwb" : L"haifengwubi86.hfwb";
+    // 海峰五笔：按设置里的方案打开 86 或 98 码表（三档词库都在里面，查询时按档筛选）。
+    HfwbSettings settings;
+    HfwbSettingsGet(&settings);
+    _scheme = settings.scheme == HFWB_SCHEME_98 ? HFWB_SCHEME_98 : HFWB_SCHEME_86;
+    LPCWSTR pwszFileName = _scheme == HFWB_SCHEME_98 ? L"haifengwubi98.hfwb" : L"haifengwubi86.hfwb";
     WCHAR wszPath[MAX_PATH] = { L'\0' };
 
     if (BuildTablePath(pwszFileName, FALSE, wszPath, ARRAYSIZE(wszPath)) && _hfwbTable.Open(wszPath))
@@ -1116,9 +1103,7 @@ BOOL CCompositionProcessorEngine::SetupDictionaryFile()
 BOOL CCompositionProcessorEngine::SwitchProfile(REFGUID guidLanguageProfile)
 {
     _guidProfile = guidLanguageProfile;
-    PurgeVirtualKey();
-    _hfwbTable.Close();
-    return SetupDictionaryFile();
+    return RefreshScheme();
 }
 
 //+---------------------------------------------------------------------------

@@ -14,8 +14,16 @@ enum : DWORD { HFWB_THEME_SYSTEM = 0, HFWB_THEME_LIGHT = 1, HFWB_THEME_DARK = 2 
 // 字符集
 enum : DWORD { HFWB_CHARSET_ALL = 0, HFWB_CHARSET_GBK = 1, HFWB_CHARSET_TGHZ = 2 };
 
+// 五笔方案
+enum : DWORD { HFWB_SCHEME_86 = 0, HFWB_SCHEME_98 = 1 };
+// 词库档位：无词库（只出单字）、标准词库、大词库；与码表里每条的档位比较
+enum : DWORD { HFWB_LEXICON_NONE = 0, HFWB_LEXICON_STANDARD = 1, HFWB_LEXICON_LARGE = 2 };
+
 struct HfwbSettings
 {
+    // 方案与词库
+    DWORD scheme;                // 五笔方案（默认 86）
+    DWORD lexicon;               // 词库档位（默认标准词库）
     // 外观
     DWORD vertical;              // 候选窗垂直排列（默认水平）
     DWORD fontSize;              // 候选字号（与设备无关的像素）
@@ -42,6 +50,8 @@ struct HfwbSettings
 };
 
 // 注册表值名
+#define HFWB_S_SCHEME          L"Scheme"
+#define HFWB_S_LEXICON         L"Lexicon"
 #define HFWB_S_VERTICAL        L"CandidateVertical"
 #define HFWB_S_FONTSIZE        L"CandidateFontSize"
 #define HFWB_S_PAGESIZE        L"CandidatePageSize"

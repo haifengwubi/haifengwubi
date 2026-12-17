@@ -32,6 +32,7 @@ extern const CLSID SampleIMECLSID = { 0x88a93c8c, 0x0960, 0x48a2, { 0xa4, 0xff, 
 extern const GUID SampleIMEGuidProfile = { 0xe7dc6532, 0x96bd, 0x46b8, { 0xa0, 0xa0, 0x56, 0xa2, 0x8f, 0x16, 0xff, 0x39 } };  // {E7DC6532-96BD-46B8-A0A0-56A28F16FF39}
 
 // 海峰五笔98 的键盘配置
+// 早期测试版单独的“海峰五笔98”键盘配置，现已与 86 合并；只在注册、安装时用来注销旧配置
 extern const GUID SampleIMEGuidProfile98 = { 0x4dcca463, 0x21ae, 0x4caf, { 0x92, 0x5a, 0x31, 0x80, 0x31, 0x40, 0xcd, 0x24 } };  // {4DCCA463-21AE-4CAF-925A-31803140CD24}
 
 //---------------------------------------------------------------------

@@ -25,6 +25,7 @@
 #define IDC_EMPTYBEEP           1204
 #define IDC_CODEHINTS           1205
 #define IDC_CHARSET             1206
+#define IDC_SCHEME              1207
 
 #define IDC_ADJUSTFREQ          1301
 #define IDC_CLEARFREQ           1302
@@ -32,3 +33,4 @@
 #define IDC_PHRASES             1304
 #define IDC_EDITPHRASES         1305
 #define IDC_ABOUT               1306
+#define IDC_LEXICON             1307

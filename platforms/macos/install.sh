@@ -4,7 +4,7 @@
 # 用法（在“终端”里运行）：
 #   curl -fsSL https://haifengwubi.github.io/mac.sh | bash
 #
-# 从 GitHub 下载最新版，装到 ~/Library/Input Methods，并启用 86、98 两个输入模式。
+# 从 GitHub 下载最新版，装到 ~/Library/Input Methods，并启用“海峰五笔”（86、98 方案在设置里选）。
 # 用终端下载的文件不带“来自互联网”的标记，所以不会弹出“无法验证”的提示。
 set -euo pipefail
 

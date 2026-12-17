@@ -2,17 +2,19 @@
 //
 // 平时由系统的输入法服务启动，建立 IMKServer 后进入事件循环。
 // 在终端里带参数运行时只做注册工作：
-//   --install    向系统注册本输入法，启用 86、98 两个输入模式，并切换到 86
+//   --install    向系统注册本输入法，启用输入模式并切换过去（86、98 方案在设置里选）
 //   --status     列出系统里登记的海峰五笔输入模式及其状态
-//   --uninstall  停用两个输入模式（删除程序包后注销重新登录即彻底移除）
-//   --selftest   读入两份码表并查几个编码，供构建时检查
+//   --uninstall  停用海峰五笔（删除程序包后注销重新登录即彻底移除）
+//   --selftest   读入 86、98 两份码表，核对三档词库的条数并查几个编码，供构建时检查
 
 import Carbon
 import Cocoa
 import InputMethodKit
 
 let bundleID = Bundle.main.bundleIdentifier ?? "com.haifengwubi.inputmethod.HaifengWubi"
-let modeIDs = ["\(bundleID).86", "\(bundleID).98"]
+let modeIDs = ["\(bundleID).wubi"]
+/// 早期测试版的两个输入模式（86、98 分开），安装新版时停用。
+let legacyModeIDs = ["\(bundleID).86", "\(bundleID).98"]
 
 func sourceID(_ source: TISInputSource) -> String {
     guard let raw = TISGetInputSourceProperty(source, kTISPropertyInputSourceID) else { return "" }
@@ -24,7 +26,7 @@ func boolProperty(_ source: TISInputSource, _ key: CFString) -> Bool {
     return CFBooleanGetValue(Unmanaged<CFBoolean>.fromOpaque(raw).takeUnretainedValue())
 }
 
-/// 系统里登记的海峰五笔输入模式，按 86、98 的顺序。
+/// 系统里登记的海峰五笔输入模式（现在只有一个）。
 func modeSources() -> [(String, TISInputSource)] {
     guard let list = TISCreateInputSourceList(nil, true)?.takeRetainedValue() as? [TISInputSource] else { return [] }
     var found: [String: TISInputSource] = [:]
@@ -73,8 +75,14 @@ func install() -> Int32 {
         let result = TISSelectInputSource(source)
         print("切换到 \(id)：\(result == noErr ? "成功" : "失败，错误码 \(result)")")
     }
+    if let list = TISCreateInputSourceList(nil, true)?.takeRetainedValue() as? [TISInputSource] {
+        for source in list where legacyModeIDs.contains(sourceID(source)) && boolProperty(source, kTISPropertyInputSourceIsEnabled) {
+            let result = TISDisableInputSource(source)
+            print("停用旧版的 \(sourceID(source))：\(result == noErr ? "成功" : "失败，错误码 \(result)")")
+        }
+    }
     for (id, source) in modeSources() { print("\(id)：\(describe(source))") }
-    print("装好了。菜单栏的输入法菜单里可以选“海峰五笔86”“海峰五笔98”；如果没有出现，请注销后重新登录。")
+    print("装好了。菜单栏的输入法菜单里选“海峰五笔”；86、98 方案和词库在“海峰五笔设置…”里选。如果没有出现，请注销后重新登录。")
     return 0
 }
 
@@ -83,6 +91,12 @@ func uninstall() -> Int32 {
         let result = TISDisableInputSource(source)
         print("停用 \(id)：\(result == noErr ? "成功" : "失败，错误码 \(result)")")
     }
+    if let list = TISCreateInputSourceList(nil, true)?.takeRetainedValue() as? [TISInputSource] {
+        for source in list where legacyModeIDs.contains(sourceID(source)) && boolProperty(source, kTISPropertyInputSourceIsEnabled) {
+            let result = TISDisableInputSource(source)
+            print("停用旧版的 \(sourceID(source))：\(result == noErr ? "成功" : "失败，错误码 \(result)")")
+        }
+    }
     print("删除 ~/Library/Input Methods/HaifengWubi.app 后注销重新登录，即可彻底移除。")
     return 0
 }
@@ -90,8 +104,14 @@ func uninstall() -> Int32 {
 func selftest() -> Int32 {
     let probes = [("86", "itxu", "海"), ("86", "ggtt", "五笔"), ("98", "itxy", "海"), ("98", "ggte", "五笔")]
     var failed = false
+    // 各档条数须与主码表一致：无词库只留单字，标准词库即原中档，大词库再加 28,668 条词组
+    let expected: [String: [Int]] = ["86": [121_233, 191_451, 220_119], "98": [125_492, 195_710, 224_378]]
     for version in ["86", "98"] {
-        print("\(version) 版：\(CodeTables.table(version).lineCount) 行")
+        let table = CodeTables.table(version)
+        let counts = [Lexicon.none, .standard, .large].map { table.count(lexicon: $0) }
+        let ok = counts == expected[version]!
+        if !ok { failed = true }
+        print("\(version) 版：\(table.lineCount) 行；无词库、标准、大词库各 \(counts.map(String.init).joined(separator: "、")) 条\(ok ? "" : "（不对）")")
     }
     for (version, code, word) in probes {
         let found = CodeTables.table(version).candidates(for: code)
@@ -99,15 +119,29 @@ func selftest() -> Int32 {
         if !ok { failed = true }
         print("\(version) \(code) → \(found.prefix(5).joined(separator: " "))\(ok ? "" : "（缺 \(word)）")")
     }
+    for version in ["86", "98"] {
+        let table = CodeTables.table(version)
+        let none = table.candidates(for: "ggtt", lexicon: .none)
+        let standard = table.candidates(for: "aaaa", lexicon: .standard)
+        let large = table.candidates(for: "aaaa", lexicon: .large)
+        let ok = none.allSatisfy { $0.count == 1 } && !standard.contains("茉莉花茶") && large.contains("茉莉花茶")
+            && Array(large.filter { standard.contains($0) }) == standard
+        if !ok { failed = true }
+        print("\(version) 分档：无词库 ggtt → \(none.prefix(3).joined(separator: " "))；大词库 aaaa → \(large.prefix(4).joined(separator: " "))\(ok ? "" : "（不对）")")
+    }
     // 附加数据：字集、联想词表、自定义短语解析
     let tghz = CharsetFilter.shared.tghzCount, gbk = CharsetFilter.shared.gbkCount, words = Associations.shared.wordCount
     print("通用规范汉字 \(tghz) 字，GBK 汉字 \(gbk) 字，联想词 \(words) 个")
-    if tghz != 8105 || gbk < 20000 || words < 60000 { failed = true }
+    if tghz != 8105 || gbk < 20000 || words != 98_886 { failed = true }
     let filterOK = CharsetFilter.shared.allows("中国", .tghz) && !CharsetFilter.shared.allows("\u{20000}", .tghz)
         && CharsetFilter.shared.allows("\u{20000}", .all) && CharsetFilter.shared.allows("，", .gbk)
     print("字符集过滤：\(filterOK ? "正常" : "出错")")
     if !filterOK { failed = true }
     let assoc = Associations.shared.lookup("中", limit: 5, charset: .all)
+    let assocLarge = Associations.shared.lookup("茉莉", limit: 20, charset: .all, lexicon: .large)
+    let assocStandard = Associations.shared.lookup("茉莉", limit: 20, charset: .all, lexicon: .standard)
+    print("联想 茉莉 → 标准词库 \(assocStandard.joined(separator: " "))；大词库 \(assocLarge.joined(separator: " "))")
+    if !assocLarge.contains("茉莉花茶") || assocStandard.contains("茉莉花茶") { failed = true }
     print("联想 中 → \(assoc.joined(separator: " "))")
     if assoc.isEmpty || !assoc.allSatisfy({ $0.hasPrefix("中") && $0.count > 1 }) { failed = true }
     let parsed = CustomPhrases.parse("# 说明\nhfwb 海峰五笔\nqm\t孙\\n海峰\nbad\nTOOLONG x\n")

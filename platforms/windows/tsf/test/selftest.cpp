@@ -11,6 +11,7 @@
 #include <vector>
 
 #include "../CandidateRenderer.h"
+#include "../HfwbTable.h"
 #include "../HfwbData.h"
 #include "../HfwbSettings.h"
 
@@ -136,6 +137,46 @@ int wmain(int argc, wchar_t **argv)
     Check(Hfwb::CharsetAllows(HFWB_CHARSET_ALL, ext, 2), "全部汉字收 U+20000");
     Check(Hfwb::CharsetAllows(HFWB_CHARSET_TGHZ, L"，……", 3), "字符集不管标点");
 
+    // 码表三档：86、98 各一个文件，按档筛选
+    for (int v = 0; v < 2; v++)
+    {
+        const WCHAR *file = v ? L"haifengwubi98.hfwb" : L"haifengwubi86.hfwb";
+        WCHAR path[MAX_PATH];
+        CHfwbTable table;
+        bool opened = Hfwb::FindInstallFile(file, path, MAX_PATH) && table.Open(path);
+        Check(opened, v ? "打开 98 码表" : "打开 86 码表");
+        if (!opened)
+        {
+            continue;
+        }
+        auto contains = [](CSampleImeArray<CCandidateListItem> &list, const WCHAR *word)
+        {
+            for (UINT i = 0; i < list.Count(); i++)
+            {
+                const CStringRange &r = list.GetAt(i)->_ItemString;
+                if (r.GetLength() == wcslen(word) && wmemcmp(r.Get(), word, r.GetLength()) == 0)
+                {
+                    return true;
+                }
+            }
+            return false;
+        };
+        CSampleImeArray<CCandidateListItem> none, standard, large;
+        table.Lookup(v ? L"ggte" : L"ggtt", 4, HFWB_LEXICON_NONE, &none);
+        table.Lookup(v ? L"ggte" : L"ggtt", 4, HFWB_LEXICON_STANDARD, &standard);
+        bool singlesOnly = true;
+        for (UINT i = 0; i < none.Count(); i++)
+        {
+            singlesOnly = singlesOnly && none.GetAt(i)->_ItemString.GetLength() <= 2;   // 扩展区单字占两个码元
+        }
+        Check(singlesOnly && !contains(none, L"五笔") && contains(standard, L"五笔"), "无词库只出单字，标准词库有“五笔”");
+        standard.Clear();
+        table.Lookup(L"aaaa", 4, HFWB_LEXICON_STANDARD, &standard);
+        table.Lookup(L"aaaa", 4, HFWB_LEXICON_LARGE, &large);
+        Check(!contains(standard, L"茉莉花茶") && contains(large, L"茉莉花茶") && large.Count() > standard.Count(),
+              "大词库比标准词库多出词组");
+    }
+
     // 联想词表
     std::vector<Hfwb::WordRef> words;
     Hfwb::LookupAssociations(L"中", 1, 5, &words);
@@ -151,6 +192,15 @@ int wmain(int argc, wchar_t **argv)
     words.clear();
     Hfwb::LookupAssociations(L"中国", 2, 3, &words);
     Check(!words.empty() && wcsncmp(words[0].text, L"中国", 2) == 0 && words[0].length > 2, "联想词表查“中国”");
+    words.clear();
+    Hfwb::LookupAssociations(L"茉莉", 2, 30, &words, FALSE);
+    bool standardHasTea = false;
+    for (const auto &w : words) standardHasTea = standardHasTea || (w.length == 4 && wcsncmp(w.text, L"茉莉花茶", 4) == 0);
+    words.clear();
+    Hfwb::LookupAssociations(L"茉莉", 2, 30, &words, TRUE);
+    bool largeHasTea = false;
+    for (const auto &w : words) largeHasTea = largeHasTea || (w.length == 4 && wcsncmp(w.text, L"茉莉花茶", 4) == 0);
+    Check(!standardHasTea && largeHasTea, "联想词语按词库档位筛选");
 
     // 自定义短语
     Hfwb::PhraseSet phrases;

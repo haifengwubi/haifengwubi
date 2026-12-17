@@ -6,15 +6,15 @@
 
 在样例基础上的主要改动（代码里都以“海峰五笔”注释标出）：
 
-- 一个文本服务注册两个键盘配置：“海峰五笔86”“海峰五笔98”，各带图标；切换时只换码表。
-- 码表改用二进制文件 `haifengwubi86.hfwb`、`haifengwubi98.hfwb`（格式见 `tsf/HfwbTable.h`，由 `tools/hfwb.py` 生成并逐条还原核对），以只读内存映射打开，多个程序共用一份内存；查询一律精确匹配，候选保持码表顺序。
+- 只注册一个键盘配置“海峰五笔”，图标为黑底白字“HF”。86 版、98 版是设置里的“五笔方案”（默认 86），换了方案在开始打下一个编码时换码表。早期测试版单独的“海峰五笔98”键盘配置在注册和安装时自动注销、移出键盘列表。
+- 码表改用二进制文件 `haifengwubi86.hfwb`、`haifengwubi98.hfwb`（格式见 `tsf/HfwbTable.h`，由 `tools/hfwb.py` 生成并逐条还原核对），以只读内存映射打开，多个程序共用一份内存；查询一律精确匹配，候选保持码表顺序。每个文件收大词库的全部条目，每条带档位（单字、标准词库、只在大词库），设置里的“词库”（无词库、标准词库、大词库，默认标准词库）决定查到哪一档；按档筛出的结果与三份主码表逐条一致。
 - 候选窗重写（`tsf/CandidateWindow.cpp`、`tsf/CandidateRenderer.cpp`），样式仿照 Windows 11 自带的拼音、五笔：默认横排，可改竖排；Direct2D、DirectWrite 绘制，生僻字自动换用别的字体；跟随系统深浅色和强调色（也可固定深色或浅色），高对比度时用系统配色；Windows 11 上由系统画圆角、细边框和阴影；序号、翻页箭头、鼠标悬停与点选；没有候选时自动隐藏；贴近屏幕边缘时改到编码上方。
 - 正在打的编码用程序自己的文字颜色，下面加点线。
-- 设置程序 `hfwb-settings.exe`（`tsf/settings/`）：外观、输入、五笔、词库四页，选项与 macOS 版一致。设置存于 `HKCU\Software\HaifengWubi`，只写改动过的项；输入法至多每秒重读一次，改了马上生效。开始菜单有“海峰五笔设置”，右键单击任务栏的“中/英”图标也能打开，系统的键盘“选项”按钮（`ITfFnConfigure`）同样会打开它。
+- 设置程序 `hfwb-settings.exe`（`tsf/settings/`）：外观、输入、五笔（含五笔方案）、词库（含词库档位）四页，选项与 macOS 版一致。设置存于 `HKCU\Software\HaifengWubi`，只写改动过的项；输入法至多每秒重读一次，改了马上生效。开始菜单有“海峰五笔设置”，右键单击任务栏的“中/英”图标也能打开，系统的键盘“选项”按钮（`ITfFnConfigure`）同样会打开它。
 - 右键菜单：中文输入、全角字符、中文标点三个开关，以及设置、编辑自定义短语、打开主页。
 - 规则（括号里是可在设置里改的）：逐码出候选，每页 5 个（3–9）；四码唯一自动上屏、第五码顶字（可关）；空格上屏高亮的候选，空码时空格清除；数字选重（可加分号、引号选第二、三个）；`-` `=`、PageUp/PageDown 翻页，横排时 ← → 移动高亮、↑ ↓ 翻页，竖排时反过来；回车上屏编码字母（或清除）；Esc 清除；四码空码（可自动清除、提示音）；单按 Shift 切换中英文（或单按 Ctrl、不用；切换时已打的编码上屏为字母或清除）；Shift+空格切换全半角；Ctrl+. 切换中英文标点（改的是设置，所有程序一致）；英文状态下所有键原样交给程序；数字后的句号、逗号、冒号保持英文；`^` `_` 分别上屏“……”“——”。
 - 调整词频（默认开）：同码候选按上屏次数排，次数相同的保持码表顺序，一码、二码不调序。记录在 `%APPDATA%\HaifengWubi\freq86.*`、`freq98.*`：汇总文件加流水文件，在具名互斥量里读写，多个程序同时打字也互相可见、不会覆盖。
-- 字符集（全部汉字、GBK 汉字、通用规范汉字 8105 字）、逐码提示（打一至三码时列出下一码各编码的首选并标出还差的那一码）、自定义短语（`%APPDATA%\HaifengWubi\custom_phrases.txt`，排在候选最前面，改了自动重读）、联想词语（上屏后列出以它开头的常用词，按实测词频排列；数字键或空格选用，Esc 收起）。附加数据随安装程序装在码表旁边：`tghz2013.txt`、`gbk.txt`、`haifengwubi.hfwa`（联想词表，格式见 `tsf/HfwbData.cpp`）。
+- 字符集（全部汉字、GBK 汉字、通用规范汉字 8105 字）、逐码提示（打一至三码时列出下一码各编码的首选并标出还差的那一码）、自定义短语（`%APPDATA%\HaifengWubi\custom_phrases.txt`，排在候选最前面，改了自动重读）、联想词语（上屏后列出以它开头的常用词，按实测词频排列，只列当前词库档位里有的词；数字键或空格选用，Esc 收起）。附加数据随安装程序装在码表旁边：`tghz2013.txt`、`gbk.txt`、`haifengwubi.hfwa`（联想词表，格式见 `tsf/HfwbData.cpp`）。
 - 任务栏的“中/英”图标随任务栏深浅色换用深色或白色。
 
 ## 构建
@@ -30,7 +30,7 @@ cmake --build build\windows\x86 --config Release
 "%ProgramFiles(x86)%\Inno Setup 6\ISCC.exe" /DAppVersion=10.0.0 platforms\windows\installer.iss
 ```
 
-生成 `build\windows\HaifengWubi-Setup.exe`。GitHub Actions 的 `Windows` 流程做的就是这几步。图标由 `tools/make_win_icons.py` 生成。
+生成 `build\windows\HaifengWubi-Setup.exe`。GitHub Actions 的 `Windows` 流程做的就是这几步。“HF”图标 `icons/haifengwubi.svg` 由 `tools/make_brand_icon.py` 生成，Windows 用的 .ico 由 `tools/make_win_icons.py` 生成。
 
 ## 安装程序
 
@@ -38,7 +38,7 @@ cmake --build build\windows\x86 --config Release
 
 - 装入 32 位、64 位两套 `HaifengWubi.dll` 并注册，两种程序里都能用；码表、联想词表、字集装在安装目录；
 - 在开始菜单放“海峰五笔设置”；
-- 以当前用户身份运行 `hfwb-setup.exe /install`，把两个键盘加入用户的键盘列表；
+- 以当前用户身份运行 `hfwb-setup.exe /install`，把“海峰五笔”加入用户的键盘列表（顺带移除早期测试版的“海峰五笔98”）；
 - 卸载时先移出键盘列表，再注销 DLL；正在使用中的文件在重启后删除。
 
 暂不支持 ARM 版 Windows。
@@ -50,5 +50,5 @@ cmake --build build\windows\x86 --config Release
 ## 固定标识（不要改动）
 
 - 文本服务 CLSID：`{88A93C8C-0960-48A2-A4FF-025ED07758B0}`
-- 键盘配置：86 为 `{E7DC6532-96BD-46B8-A0A0-56A28F16FF39}`，98 为 `{4DCCA463-21AE-4CAF-925A-31803140CD24}`
+- 键盘配置“海峰五笔”：`{E7DC6532-96BD-46B8-A0A0-56A28F16FF39}`（原 86 的配置沿用下来）；早期测试版的 98 配置 `{4DCCA463-21AE-4CAF-925A-31803140CD24}` 只用来注销，不要拿作他用
 - 其余 GUID（保留键、隔间、语言栏按钮、显示属性、候选窗）见 `tsf/Globals.cpp`；单按 Ctrl 切换用的保留键为 `{E473651F-55D7-4B0F-ACDC-2B3D4F03827A}`。

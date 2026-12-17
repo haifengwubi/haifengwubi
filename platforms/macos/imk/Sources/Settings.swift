@@ -19,6 +19,13 @@ enum CandidateTheme: String {
     case dark
 }
 
+/// 词库档位：无词库（只出单字）、标准词库、大词库。
+enum Lexicon: Int {
+    case none = 0
+    case standard = 1
+    case large = 2
+}
+
 enum Charset: String {
     case all       // 全部汉字（十万多字）
     case gbk       // GBK 汉字
@@ -32,6 +39,8 @@ final class Settings {
     static let pageSizes = [3, 4, 5, 6, 7, 8, 9]
 
     private enum Key {
+        static let scheme = "scheme"
+        static let lexicon = "lexicon"
         static let orientation = "candidateOrientation"
         static let fontSize = "candidateFontSize"
         static let fontName = "candidateFontName"
@@ -58,6 +67,8 @@ final class Settings {
 
     private init() {
         defaults.register(defaults: [
+            Key.scheme: "86",
+            Key.lexicon: Lexicon.standard.rawValue,
             Key.orientation: CandidateOrientation.horizontal.rawValue,
             Key.fontSize: 16,
             Key.fontName: "",
@@ -77,6 +88,17 @@ final class Settings {
             Key.associations: false,
             Key.customPhrases: true,
         ])
+    }
+
+    /// 五笔方案："86" 或 "98"，默认 86。
+    var scheme: String {
+        get { defaults.string(forKey: Key.scheme) == "98" ? "98" : "86" }
+        set { defaults.set(newValue == "98" ? "98" : "86", forKey: Key.scheme) }
+    }
+
+    var lexicon: Lexicon {
+        get { Lexicon(rawValue: defaults.integer(forKey: Key.lexicon)) ?? .standard }
+        set { defaults.set(newValue.rawValue, forKey: Key.lexicon) }
     }
 
     var orientation: CandidateOrientation {

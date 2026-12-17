@@ -10,6 +10,7 @@
 //   Esc          清除编码
 //   单按 Shift   中英文切换（可改为单按 Control 或不用）
 //   标点         中文标点；数字后的句号、逗号、冒号保持英文
+// 五笔方案（86、98）和词库（无词库、标准词库、大词库）在设置里选。
 // 可选：分号、引号选第二、三个候选；四码空码自动清除、提示音；逐码提示；字符集；自定义短语；联想词语。
 // 联想词语列出时：数字键或空格选用，Esc 收起，回车收起后照常换行，接着打字也会收起。
 
@@ -31,7 +32,8 @@ final class HFInputController: IMKInputController {
     /// 逐码提示按五笔区位顺序列出下一码：一区 g f d s a，二区 h j k l m，三区 t r e w q，四区 y u i o p，五区 n b v c x，最后是 z
     private static let zoneOrder = Array("gfdsahjklmtrewqyuiopnbvcxz")
 
-    private var version = "86"
+    /// 五笔方案取自设置（86 或 98）；开始打新的编码时才换，打到一半改了设置不受影响。
+    private var version = Settings.shared.scheme
     private var code = ""
     private var items: [Candidate] = []
     private var page = 0
@@ -71,14 +73,9 @@ final class HFInputController: IMKInputController {
 
     // MARK: 输入模式与生命周期
 
-    private static func versionOfCurrentSource() -> String {
-        guard let source = TISCopyCurrentKeyboardInputSource()?.takeRetainedValue() else { return "86" }
-        return sourceID(source).hasSuffix(".98") ? "98" : "86"
-    }
-
     override func activateServer(_ sender: Any!) {
         super.activateServer(sender)
-        version = Self.versionOfCurrentSource()
+        version = settings.scheme
         _ = CodeTables.table(version)
     }
 
@@ -87,18 +84,6 @@ final class HFInputController: IMKInputController {
         closeAssociations()
         Self.panel.hide()
         super.deactivateServer(sender)
-    }
-
-    override func setValue(_ value: Any!, forTag tag: Int, client sender: Any!) {
-        if tag == Int(kTextServiceInputModePropertyTag), let mode = value as? String {
-            let selected = mode.hasSuffix(".98") ? "98" : "86"
-            if selected != version {
-                if let client = sender as? IMKTextInput { discard(client) }
-                version = selected
-                _ = CodeTables.table(version)
-            }
-        }
-        super.setValue(value, forTag: tag, client: sender)
     }
 
     override func commitComposition(_ sender: Any!) {
@@ -282,6 +267,7 @@ final class HFInputController: IMKInputController {
 
     private func typeLetter(_ letter: Character, _ client: IMKTextInput) {
         closeAssociations()
+        if code.isEmpty { version = settings.scheme }   // 设置里换了方案，从下一个编码起生效
         if code.count >= 4 {
             guard settings.topCommitFifth else { return } // 不顶字时，四码之后的字母不收
             commitHighlighted(client)
@@ -312,7 +298,7 @@ final class HFInputController: IMKInputController {
         if s.customPhrases {
             list = CustomPhrases.shared.phrases(for: code).map { Candidate(text: $0, hint: "", fromTable: false) }
         }
-        var words = table.candidates(for: code).filter { word in
+        var words = table.candidates(for: code, lexicon: s.lexicon).filter { word in
             CharsetFilter.shared.allows(word, s.charset) && !list.contains { $0.text == word }
         }
         if s.adjustFrequency {
@@ -322,7 +308,7 @@ final class HFInputController: IMKInputController {
         if s.codeHints && code.count < 4 {
             for letter in Self.zoneOrder {
                 let next = code + String(letter)
-                guard let word = table.candidates(for: next).first(where: { CharsetFilter.shared.allows($0, s.charset) }),
+                guard let word = table.candidates(for: next, lexicon: s.lexicon).first(where: { CharsetFilter.shared.allows($0, s.charset) }),
                       !list.contains(where: { $0.text == word })
                 else { continue }
                 list.append(Candidate(text: word, hint: String(letter), fromTable: true))
@@ -424,7 +410,7 @@ final class HFInputController: IMKInputController {
 
     private func showAssociations(for text: String, _ client: IMKTextInput) {
         guard settings.associations else { return }
-        let words = Associations.shared.lookup(text, limit: pageSize * 3, charset: settings.charset)
+        let words = Associations.shared.lookup(text, limit: pageSize * 3, charset: settings.charset, lexicon: settings.lexicon)
         guard !words.isEmpty else { return }
         assoc = words
         assocBase = text

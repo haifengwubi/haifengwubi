@@ -1,4 +1,5 @@
-// 设置窗口：从菜单栏输入法菜单的“海峰五笔设置…”打开。外观、输入、五笔、词库四页，与 Windows 版的选项一致。
+// 设置窗口：从菜单栏输入法菜单的“海峰五笔设置…”打开。外观、输入、五笔（含 86、98 方案）、词库（含三档词库）四页，
+// 与 Windows 版的选项一致。
 // 每项改动立即写入设置，正在使用的输入法马上按新设置工作。
 
 import Cocoa
@@ -19,6 +20,7 @@ final class SettingsWindowController: NSWindowController {
     private let halfWidthPunctuation = NSButton(checkboxWithTitle: "使用半角标点符号", target: nil, action: nil)
     private let semicolonQuote = NSButton(checkboxWithTitle: "用分号、引号选第二、三个候选", target: nil, action: nil)
     // 五笔
+    private let scheme = NSPopUpButton(frame: .zero, pullsDown: false)
     private let autoCommit = NSButton(checkboxWithTitle: "四码唯一时自动上屏", target: nil, action: nil)
     private let topCommit = NSButton(checkboxWithTitle: "打第五码时把首选顶上屏", target: nil, action: nil)
     private let emptyClear = NSButton(checkboxWithTitle: "四码空码时自动清除", target: nil, action: nil)
@@ -26,6 +28,7 @@ final class SettingsWindowController: NSWindowController {
     private let codeHints = NSButton(checkboxWithTitle: "逐码提示", target: nil, action: nil)
     private let charset = NSPopUpButton(frame: .zero, pullsDown: false)
     // 词库
+    private let lexicon = NSPopUpButton(frame: .zero, pullsDown: false)
     private let adjustFrequency = NSButton(checkboxWithTitle: "调整词频：常用的候选自动往前排（一码、二码简码不变）", target: nil, action: nil)
     private let clearFrequency = NSButton(title: "清除调频记录", target: nil, action: nil)
     private let associations = NSButton(checkboxWithTitle: "联想词语：上屏后列出以它开头的常用词", target: nil, action: nil)
@@ -115,10 +118,12 @@ final class SettingsWindowController: NSWindowController {
         switchCode.addItems(withTitles: ["作为英文字母上屏", "清除"])
         enterKey.addItems(withTitles: ["上屏所打的编码字母", "清除编码"])
         charset.addItems(withTitles: ["全部汉字（十万多字）", "GBK 汉字（两万多字）", "通用规范汉字（8105 字）"])
+        scheme.addItems(withTitles: ["86 版", "98 版"])
+        lexicon.addItems(withTitles: ["无词库（只出单字）", "标准词库（7 万词）", "大词库（近 10 万词）"])
 
         let controls: [NSControl] = [orientation, fontFamily, fontSize, pageSize, theme, switchKey, switchCode, enterKey,
                                      halfWidthPunctuation, semicolonQuote, autoCommit, topCommit, emptyClear, emptyBeep,
-                                     codeHints, charset, adjustFrequency, associations, customPhrases]
+                                     codeHints, charset, adjustFrequency, associations, customPhrases, scheme, lexicon]
         for control in controls {
             control.target = self
             control.action = #selector(changed(_:))
@@ -153,6 +158,7 @@ final class SettingsWindowController: NSWindowController {
         ])
 
         let wubiPage = page([
+            grid([[label("五笔方案："), scheme]]),
             autoCommit,
             topCommit,
             emptyClear,
@@ -169,6 +175,8 @@ final class SettingsWindowController: NSWindowController {
         let appVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
         let footer = note("海峰五笔 \(appVersion)　码表与程序以 0BSD 许可发布")
         let lexiconPage = page([
+            grid([[label("词库："), lexicon]]),
+            indented(note("标准词库即原来的中档词库；大词库在它的基础上再加近 3 万词，标准词库的词序不变。")),
             frequencyRow,
             indented(clearFrequency),
             associations,
@@ -200,6 +208,8 @@ final class SettingsWindowController: NSWindowController {
 
     private func load() {
         let s = Settings.shared
+        scheme.selectItem(at: s.scheme == "98" ? 1 : 0)
+        lexicon.selectItem(at: s.lexicon.rawValue)
         orientation.selectItem(at: s.orientation == .vertical ? 1 : 0)
         if let i = families.firstIndex(of: s.fontName) { fontFamily.selectItem(at: i + 1) } else { fontFamily.selectItem(at: 0) }
         fontSize.selectItem(at: Settings.fontSizes.firstIndex(of: s.fontSize) ?? 0)
@@ -226,6 +236,8 @@ final class SettingsWindowController: NSWindowController {
         let s = Settings.shared
         guard let control = sender as? NSControl else { return }
         switch control {
+        case scheme: s.scheme = scheme.indexOfSelectedItem == 1 ? "98" : "86"
+        case lexicon: s.lexicon = Lexicon(rawValue: max(0, lexicon.indexOfSelectedItem)) ?? .standard
         case orientation: s.orientation = orientation.indexOfSelectedItem == 1 ? .vertical : .horizontal
         case fontFamily:
             let i = fontFamily.indexOfSelectedItem

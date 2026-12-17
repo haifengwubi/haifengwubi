@@ -26,6 +26,7 @@ final class SettingsWindowController: NSWindowController {
     private let emptyClear = NSButton(checkboxWithTitle: "四码空码时自动清除", target: nil, action: nil)
     private let emptyBeep = NSButton(checkboxWithTitle: "四码空码时提示音", target: nil, action: nil)
     private let codeHints = NSButton(checkboxWithTitle: "逐码提示", target: nil, action: nil)
+    private let wildcardZ = NSButton(checkboxWithTitle: "Z 键万能查询", target: nil, action: nil)
     private let charset = NSPopUpButton(frame: .zero, pullsDown: false)
     // 词库
     private let lexicon = NSPopUpButton(frame: .zero, pullsDown: false)
@@ -123,7 +124,7 @@ final class SettingsWindowController: NSWindowController {
 
         let controls: [NSControl] = [orientation, fontFamily, fontSize, pageSize, theme, switchKey, switchCode, enterKey,
                                      halfWidthPunctuation, semicolonQuote, autoCommit, topCommit, emptyClear, emptyBeep,
-                                     codeHints, charset, adjustFrequency, associations, customPhrases, scheme, lexicon]
+                                     codeHints, wildcardZ, charset, adjustFrequency, associations, customPhrases, scheme, lexicon]
         for control in controls {
             control.target = self
             control.action = #selector(changed(_:))
@@ -165,6 +166,8 @@ final class SettingsWindowController: NSWindowController {
             emptyBeep,
             codeHints,
             indented(note("打一至三码时，接着列出再打一码能出的字词，并用小字标出还差的那一码。")),
+            wildcardZ,
+            indented(note("不会拆的码用 z 代替，列出所有可能的字词，并用小字标出完整编码。")),
             grid([[label("字符集："), charset]]),
             indented(note("只限制汉字，标点和符号不受影响。")),
         ])
@@ -225,6 +228,7 @@ final class SettingsWindowController: NSWindowController {
         emptyClear.state = s.emptyAutoClear ? .on : .off
         emptyBeep.state = s.emptyBeep ? .on : .off
         codeHints.state = s.codeHints ? .on : .off
+        wildcardZ.state = s.wildcardZ ? .on : .off
         charset.selectItem(at: [Charset.all, .gbk, .tghz].firstIndex(of: s.charset) ?? 0)
         adjustFrequency.state = s.adjustFrequency ? .on : .off
         associations.state = s.associations ? .on : .off
@@ -255,6 +259,7 @@ final class SettingsWindowController: NSWindowController {
         case emptyClear: s.emptyAutoClear = emptyClear.state == .on
         case emptyBeep: s.emptyBeep = emptyBeep.state == .on
         case codeHints: s.codeHints = codeHints.state == .on
+        case wildcardZ: s.wildcardZ = wildcardZ.state == .on
         case charset: s.charset = [Charset.all, .gbk, .tghz][max(0, charset.indexOfSelectedItem)]
         case adjustFrequency: s.adjustFrequency = adjustFrequency.state == .on
         case associations: s.associations = associations.state == .on

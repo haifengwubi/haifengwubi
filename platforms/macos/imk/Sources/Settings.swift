@@ -57,6 +57,7 @@ final class Settings {
         static let emptyAutoClear = "emptyAutoClear"
         static let emptyBeep = "emptyBeep"
         static let codeHints = "codeHints"
+        static let wildcardZ = "wildcardZ"
         static let charset = "charset"
         static let adjustFrequency = "adjustFrequency"
         static let associations = "associations"
@@ -83,6 +84,7 @@ final class Settings {
             Key.emptyAutoClear: false,
             Key.emptyBeep: false,
             Key.codeHints: false,
+            Key.wildcardZ: true,
             Key.charset: Charset.all.rawValue,
             Key.adjustFrequency: true,       // 默认调频：常用的候选往前排，从不改选的词序不受影响
             Key.associations: false,
@@ -184,6 +186,12 @@ final class Settings {
     var codeHints: Bool {
         get { defaults.bool(forKey: Key.codeHints) }
         set { defaults.set(newValue, forKey: Key.codeHints) }
+    }
+
+    /// Z 键万能查询：编码里的 z 代任意一个字母，列出相配的字词并标出完整编码。
+    var wildcardZ: Bool {
+        get { defaults.bool(forKey: Key.wildcardZ) }
+        set { defaults.set(newValue, forKey: Key.wildcardZ) }
     }
 
     var charset: Charset {

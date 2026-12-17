@@ -90,6 +90,7 @@ public:
     // 海峰五笔
     LPCWSTR Version() const;                                     // L"86" 或 L"98"
     BOOL RefreshScheme();                                        // 设置里换了方案就换码表
+    BOOL IsWildcardQuery() const;                                // Z 键万能查询中（编码里有 z）
     void RefreshCandidateListRange();                            // 每页个数改了就换选重键范围（开始打编码前调用）
     BOOL IsImeModeToggleKey(REFGUID rguid);                      // 这次按的是不是设置里选定的中英切换键
     // 记下上屏的候选，供调整词频。hint 是逐码提示里还差的编码。
@@ -207,6 +208,8 @@ private:
     CFileMapping* _pDictionaryFile;
     CHfwbTable _hfwbTable;                              // 海峰五笔码表
     DWORD _scheme = HFWB_SCHEME_86;                       // 已打开的码表是哪个方案
+    std::vector<WCHAR> _wildcardCodes;                    // 万能查询结果的完整编码（候选窗另有拷贝）
+    static const UINT kWildcardMax = 300;                 // 万能查询至多列出的候选数
     std::shared_ptr<const Hfwb::PhraseSet> _phrases;      // 当前候选里自定义短语所在的短语表（保证字串有效）
 
     static const int OUT_OF_FILE_INDEX = -1;

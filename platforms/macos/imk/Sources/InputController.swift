@@ -281,7 +281,7 @@ final class HFInputController: IMKInputController {
                     discard(client)
                     return
                 }
-            } else if items.count == 1 && settings.autoCommitUniqueFourth {
+            } else if items.count == 1 && settings.autoCommitUniqueFourth && !isWildcardQuery {
                 commitCandidate(at: 0, client, associate: true)
                 return
             }
@@ -289,7 +289,8 @@ final class HFInputController: IMKInputController {
         showComposition(client)
     }
 
-    /// 先列自定义短语，再列码表候选（按字符集过滤，按调频排序）；打一至三码且打开逐码提示时，
+    /// 先列自定义短语，再列码表候选（按字符集过滤，按调频排序）；编码里有 z 且打开 Z 键万能查询时，
+    /// 接着列出 z 代任意字母后相配的字词并标出完整编码；否则打一至三码且打开逐码提示时，
     /// 后面接着列出下一码各编码的首选，标出还差的那一码。
     private func loadCandidates() {
         let s = settings
@@ -305,7 +306,13 @@ final class HFInputController: IMKInputController {
             words = UserFrequency.shared.reorder(words, code: code, version: version)
         }
         list += words.map { Candidate(text: $0, hint: "", fromTable: true) }
-        if s.codeHints && code.count < 4 {
+        if isWildcardQuery {
+            // 万能查询的结果不记调频（打的编码里有 z，不是它真正的编码）
+            for hit in table.wildcard(code, lexicon: s.lexicon) where CharsetFilter.shared.allows(hit.word, s.charset)
+                && !list.contains(where: { $0.text == hit.word }) {
+                list.append(Candidate(text: hit.word, hint: hit.code, fromTable: false))
+            }
+        } else if s.codeHints && code.count < 4 {
             for letter in Self.zoneOrder {
                 let next = code + String(letter)
                 guard let word = table.candidates(for: next, lexicon: s.lexicon).first(where: { CharsetFilter.shared.allows($0, s.charset) }),
@@ -317,6 +324,11 @@ final class HFInputController: IMKInputController {
         items = list
         page = 0
         highlight = 0
+    }
+
+    /// 打开了 Z 键万能查询、且编码里有 z。
+    private var isWildcardQuery: Bool {
+        settings.wildcardZ && code.lowercased().contains("z")
     }
 
     private func lookUp(_ client: IMKTextInput) {

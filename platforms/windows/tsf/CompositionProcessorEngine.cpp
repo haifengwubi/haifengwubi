@@ -385,6 +385,26 @@ LPCWSTR CCompositionProcessorEngine::Version() const
     return _scheme == HFWB_SCHEME_98 ? L"98" : L"86";
 }
 
+BOOL CCompositionProcessorEngine::IsWildcardQuery() const
+{
+    // 海峰五笔：打开了 Z 键万能查询、且编码里有 z
+    HfwbSettings settings;
+    HfwbSettingsGet(&settings);
+    if (!settings.wildcardZ)
+    {
+        return FALSE;
+    }
+    const WCHAR *code = _keystrokeBuffer.Get();
+    for (DWORD_PTR i = 0; code && i < _keystrokeBuffer.GetLength(); i++)
+    {
+        if (code[i] == L'z' || code[i] == L'Z')
+        {
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
 BOOL CCompositionProcessorEngine::RefreshScheme()
 {
     // 海峰五笔：方案取自设置；设置里换了方案，开始打新编码时换码表
@@ -401,8 +421,9 @@ BOOL CCompositionProcessorEngine::RefreshScheme()
 
 void CCompositionProcessorEngine::GetCandidateList(_Inout_ CSampleImeArray<CCandidateListItem> *pCandidateList, BOOL isIncrementalWordSearch, BOOL isWildcardSearch)
 {
-    // 海峰五笔：精确匹配当前编码。先列自定义短语，再列码表候选（按字符集过滤，按调频排序），
-    // 打一至三码且打开逐码提示时，后面接着列出下一码各编码的首选，并标出还差的那一码。
+    // 海峰五笔：精确匹配当前编码。先列自定义短语，再列码表候选（按字符集过滤，按调频排序）；
+    // 编码里有 z 且打开 Z 键万能查询时，接着列出 z 代任意字母后相配的字词并标出完整编码；
+    // 否则打一至三码且打开逐码提示时，后面接着列出下一码各编码的首选，并标出还差的那一码。
     isIncrementalWordSearch;
     isWildcardSearch;
 
@@ -480,7 +501,37 @@ void CCompositionProcessorEngine::GetCandidateList(_Inout_ CSampleImeArray<CCand
         }
     }
 
-    // 3. 逐码提示
+    // 3. Z 键万能查询：编码里有 z 时，z 代任意一个字母，接着列出相配编码的字词，小字标出完整编码；
+    //    名次在前的先列（先列各编码的首选），至多 kWildcardMax 个。此时不再接逐码提示。
+    if (settings.wildcardZ && lower.find(L'z') != std::wstring::npos)
+    {
+        std::vector<CHfwbTable::WildcardHit> hits;
+        _hfwbTable.LookupWildcard(lower.c_str(), lower.size(), L'z', settings.lexicon, kWildcardMax, &hits);
+        _wildcardCodes.assign(hits.size() * 4, L'\0');
+        for (size_t i = 0; i < hits.size(); i++)
+        {
+            const CHfwbTable::WildcardHit &hit = hits[i];
+            if (!Hfwb::CharsetAllows(settings.charset, hit.text, hit.length) || ListContains(pCandidateList, hit.text, hit.length))
+            {
+                continue;
+            }
+            WCHAR *fullCode = &_wildcardCodes[i * 4];
+            DWORD_PTR fullLen = 0;
+            for (; fullLen < 4 && hit.code[fullLen]; fullLen++)
+            {
+                fullCode[fullLen] = static_cast<WCHAR>(hit.code[fullLen]);
+            }
+            CCandidateListItem *pItem = pCandidateList->Append();
+            if (pItem)
+            {
+                pItem->_ItemString.Set(hit.text, hit.length);
+                pItem->_FindKeyCode.Set(fullCode, fullLen);
+            }
+        }
+        return;
+    }
+
+    // 4. 逐码提示
     if (settings.codeHints && codeLen < 4)
     {
         WCHAR next[5] = {};

@@ -167,3 +167,93 @@ UINT CHfwbTable::Lookup(_In_reads_(cchCode) const WCHAR *pwchCode, DWORD_PTR cch
     }
     return added;
 }
+
+UINT CHfwbTable::LookupWildcard(_In_reads_(cchPattern) const WCHAR *pwchPattern, DWORD_PTR cchPattern, WCHAR wildcard, DWORD maxLevel,
+                                UINT maxCount, _Inout_ std::vector<WildcardHit> *pHits) const
+{
+    if (!_pView || !pwchPattern || cchPattern == 0 || cchPattern > 4 || !pHits || maxCount == 0)
+    {
+        return 0;
+    }
+    char pattern[4] = {};
+    for (DWORD_PTR i = 0; i < cchPattern; i++)
+    {
+        WCHAR ch = pwchPattern[i];
+        if (ch >= L'A' && ch <= L'Z')
+        {
+            ch = static_cast<WCHAR>(ch - L'A' + L'a');
+        }
+        if (ch < L'a' || ch > L'z')
+        {
+            return 0;
+        }
+        pattern[i] = static_cast<char>(ch);
+    }
+    char any = static_cast<char>(wildcard >= L'A' && wildcard <= L'Z' ? wildcard - L'A' + L'a' : wildcard);
+
+    // 先找出所有相配的编码（码表按编码的字节序排好，即字母顺序）
+    std::vector<UINT32> matches;
+    for (UINT32 c = 0; c < _codeCount; c++)
+    {
+        const char *code = _pCodes[c].code;
+        DWORD_PTR length = 0;
+        while (length < 4 && code[length])
+        {
+            length++;
+        }
+        if (length != cchPattern)
+        {
+            continue;
+        }
+        bool ok = true;
+        for (DWORD_PTR i = 0; i < length && ok; i++)
+        {
+            ok = pattern[i] == any || pattern[i] == code[i];
+        }
+        if (ok)
+        {
+            matches.push_back(c);
+        }
+    }
+
+    // 再按名次取候选：第 0 名取遍各编码，再第 1 名……
+    UINT added = 0;
+    for (UINT32 rank = 0; added < maxCount; rank++)
+    {
+        bool any_left = false;
+        for (UINT32 c : matches)
+        {
+            const CodeEntry &entry = _pCodes[c];
+            if (rank >= entry.count)
+            {
+                continue;
+            }
+            any_left = true;
+            UINT32 i = entry.first + rank;
+            if (i >= _wordCount || _pLevels[i] > maxLevel)
+            {
+                continue;
+            }
+            UINT32 start = _pOffsets[i];
+            UINT32 end = _pOffsets[i + 1];
+            if (end <= start || end > _blobUnits)
+            {
+                continue;
+            }
+            WildcardHit hit;
+            hit.text = _pBlob + start;
+            hit.length = end - start;
+            memcpy(hit.code, entry.code, 4);
+            pHits->push_back(hit);
+            if (++added >= maxCount)
+            {
+                break;
+            }
+        }
+        if (!any_left)
+        {
+            break;
+        }
+    }
+    return added;
+}

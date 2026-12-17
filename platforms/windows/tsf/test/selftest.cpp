@@ -175,6 +175,23 @@ int wmain(int argc, wchar_t **argv)
         table.Lookup(L"aaaa", 4, HFWB_LEXICON_LARGE, &large);
         Check(!contains(standard, L"茉莉花茶") && contains(large, L"茉莉花茶") && large.Count() > standard.Count(),
               "大词库比标准词库多出词组");
+
+        // Z 键万能查询：z 代任意字母，带完整编码；名次在前的先列
+        std::vector<CHfwbTable::WildcardHit> hits;
+        table.LookupWildcard(L"itzu", 4, L'z', HFWB_LEXICON_STANDARD, 300, &hits);
+        bool hasHai = false;
+        for (const CHfwbTable::WildcardHit &hit : hits)
+        {
+            hasHai = hasHai || (hit.length == 1 && hit.text[0] == L'海' && memcmp(hit.code, "itxu", 4) == 0);
+        }
+        Check(hasHai, "万能键：itzu 查到“海”，标出编码 itxu");
+        hits.clear();
+        table.LookupWildcard(L"z", 1, L'z', HFWB_LEXICON_STANDARD, 300, &hits);
+        Check(hits.size() >= 25 && hits[0].length == 1 && hits[0].text[0] == L'工' && hits[0].code[0] == 'a' && hits[0].code[1] == 0,
+              "万能键：单打 z 先列各键的一级简码（a 工）");
+        hits.clear();
+        table.LookupWildcard(L"zzzz", 4, L'z', HFWB_LEXICON_STANDARD, 300, &hits);
+        Check(hits.size() == 300, "万能键：zzzz 至多列 300 个");
     }
 
     // 联想词表
@@ -227,7 +244,8 @@ int wmain(int argc, wchar_t **argv)
     HfwbSettings defaults;
     HfwbSettingsDefaults(&defaults);
     Check(defaults.adjustFrequency == 1 && defaults.pageSize == 5 && defaults.fontSize == 16 && defaults.switchKey == HFWB_SWITCH_SHIFT
-          && defaults.halfWidthPunctuation == 0 && defaults.customPhrases == 1 && defaults.associations == 0,
+          && defaults.halfWidthPunctuation == 0 && defaults.customPhrases == 1 && defaults.associations == 0
+          && defaults.wildcardZ == 1 && defaults.scheme == HFWB_SCHEME_86 && defaults.lexicon == HFWB_LEXICON_STANDARD,
           "设置默认值");
     Check(!HfwbSettingsSetDWORD(HFWB_S_PAGESIZE, 12), "每页个数越界不写");
     Check(!HfwbSettingsSetDWORD(HFWB_S_FONTSIZE, 17), "字号不在可选值里不写");

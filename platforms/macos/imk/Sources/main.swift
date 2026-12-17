@@ -129,6 +129,18 @@ func selftest() -> Int32 {
         if !ok { failed = true }
         print("\(version) 分档：无词库 ggtt → \(none.prefix(3).joined(separator: " "))；大词库 aaaa → \(large.prefix(4).joined(separator: " "))\(ok ? "" : "（不对）")")
     }
+    // Z 键万能查询
+    for version in ["86", "98"] {
+        let table = CodeTables.table(version)
+        let hai = table.wildcard("itzu").contains { $0.word == "海" && $0.code == "itxu" }
+        let first = table.wildcard("z").first
+        let capped = table.wildcard("zzzz").count
+        let ok = hai && first?.word == "工" && first?.code == "a" && capped == 300
+        if !ok { failed = true }
+        let firstText = first.map { "\($0.word)（\($0.code)）" } ?? "无"
+        let verdict = ok ? "" : "（不对）"
+        print("\(version) 万能键：itzu 查到海（itxu）\(hai)；单打 z 首个 \(firstText)；zzzz 列 \(capped) 个\(verdict)")
+    }
     // 附加数据：字集、联想词表、自定义短语解析
     let tghz = CharsetFilter.shared.tghzCount, gbk = CharsetFilter.shared.gbkCount, words = Associations.shared.wordCount
     print("通用规范汉字 \(tghz) 字，GBK 汉字 \(gbk) 字，联想词 \(words) 个")

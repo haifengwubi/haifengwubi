@@ -18,6 +18,7 @@
 
 #include "Private.h"
 #include "SampleIMEBaseStructure.h"
+#include <vector>
 
 class CHfwbTable
 {
@@ -33,6 +34,18 @@ public:
     // maxLevel：0 无词库，1 标准词库，2 大词库。
     // 候选字串直接指向映射区，调用方用完即弃，不得在 Close() 之后使用。
     UINT Lookup(_In_reads_(cchCode) const WCHAR *pwchCode, DWORD_PTR cchCode, DWORD maxLevel, _Inout_ CSampleImeArray<CCandidateListItem> *pItemList) const;
+
+    // 万能键查询：pwchPattern 里的 wildcard 字母（大小写不论）可代任意一个字母，只配同样长度的编码。
+    // 结果按名次排列：先列各编码的首选（编码按字母顺序），再列各编码的第二个候选，依次类推，
+    // 至多 maxCount 个；每个结果带它的完整编码（不足 4 位补 0）。
+    struct WildcardHit
+    {
+        const WCHAR *text;
+        UINT32 length;
+        char code[4];
+    };
+    UINT LookupWildcard(_In_reads_(cchPattern) const WCHAR *pwchPattern, DWORD_PTR cchPattern, WCHAR wildcard, DWORD maxLevel,
+                        UINT maxCount, _Inout_ std::vector<WildcardHit> *pHits) const;
 
 private:
     struct CodeEntry

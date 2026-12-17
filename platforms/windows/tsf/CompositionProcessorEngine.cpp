@@ -1845,12 +1845,10 @@ BOOL CCompositionProcessorEngine::IsVirtualKeyNeed(UINT uCode, _In_reads_(1) WCH
 
     if (candidateMode == CANDIDATE_WITH_NEXT_COMPOSITION)
     {
-        // 海峰五笔：列着联想词语时，空格、Esc 收起联想（刚选的字词保留）；回车收起联想后照常换行
+        // 海峰五笔：列着联想词语时，数字键或空格选用（空格选高亮的那个），Esc 收起（刚选的字词保留），
+        // 回车收起后照常换行，方向键按候选窗方向移动高亮或翻页
         switch (uCode)
         {
-        case VK_SPACE:
-            if (pKeyState) { pKeyState->Category = CATEGORY_COMPOSING; pKeyState->Function = FUNCTION_FINALIZE_TEXTSTORE; }
-            return TRUE;
         case VK_RETURN:
             if (pKeyState) { pKeyState->Category = CATEGORY_INVOKE_COMPOSITION_EDIT_SESSION; pKeyState->Function = FUNCTION_FINALIZE_TEXTSTORE; }
             return FALSE;

@@ -74,7 +74,7 @@ BEGIN
     PUSHBUTTON      "清除调频记录", IDC_CLEARFREQ, 18, 37, 84, 15
     GROUPBOX        "联想词语", IDC_STATIC, 7, 65, 238, 44
     AUTOCHECKBOX    "上屏后列出以它开头的常用词", IDC_ASSOC, 18, 80, 216, 10
-    LTEXT           "按数字键选用；按空格、Esc 或接着打字就收起。", IDC_STATIC, 30, 93, 204, 10
+    LTEXT           "按数字键或空格选用；按 Esc 或接着打字就收起。", IDC_STATIC, 30, 93, 204, 10
     GROUPBOX        "自定义短语", IDC_STATIC, 7, 115, 238, 56
     AUTOCHECKBOX    "使用自定义短语", IDC_PHRASES, 18, 131, 120, 10
     PUSHBUTTON      "编辑自定义短语…", IDC_EDITPHRASES, 146, 128, 88, 15

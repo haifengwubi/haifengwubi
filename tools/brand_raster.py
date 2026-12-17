@@ -1,9 +1,12 @@
 """把海峰五笔的标志画成位图：深色圆角方块，上面是标志字形（见 shf_glyph.py）。
 
 Windows 的 hf.ico（tools/make_win_icons.py）和 macOS 程序包图标 HaifengWubi.icns（tools/make_brand_icon.py）共用。
-- 字形约占底块的 65%，笔画粗细约为字高的 9%，与系统“五”相近；
-- 每个尺寸单独画：笔画粗细和间隔取整像素，横竖笔画边缘清楚；斜竖略加宽（至多 0.4 像素）；
-- 字与底按线性光混合（伽马校正），过渡像素不发暗，细笔画也显得匀实。
+- 字形约占底块的 65%；
+- 笔画与 Windows 键盘列表里系统“五”同样粗：按屏幕实际发出的光折算，系统“五”在 150% 缩放下
+  （图标 30 像素）笔画约 2.7 像素，即图标边长的 9%（只数像素灰度是 2.06 像素，但它边缘的灰像素
+  比看上去更“黑”，按光量算要粗些）；
+- 每个尺寸单独画：各笔画的上边、左边对齐整像素，另一边按粗细留过渡像素；斜竖略加宽（至多 0.2 像素）；
+- 字与底按线性光混合（伽马校正），过渡像素的亮度与实际光量相符。
 依赖：pip install cairocffi shapely pillow numpy
 """
 import math
@@ -16,7 +19,7 @@ from shapely import affinity
 import shf_glyph
 
 FRACTION = 0.65     # 字形高 ÷ 底块边长
-STROKE = 0.09       # 笔画粗 ÷ 字形高
+STROKE = 0.09       # 笔画粗 ÷ 底块边长（与系统“五”同样粗，见上）
 RADIUS = 0.208      # 圆角 ÷ 底块边长
 PLATE_GREY = 0x22   # 底块的灰度
 
@@ -41,12 +44,11 @@ def plate_icon(canvas, grey, body=None):
     """画一张 canvas×canvas 的图标：边长 body 的底块居中（默认占满画布），字的灰度为 grey（0xFF 为纯白）。"""
     body = canvas if body is None else body
     off = (canvas - body) // 2
-    target = body * FRACTION
-    t = max(1, round(target * STROKE))
-    gap = max(1, round((target - 3 * t) / 2))
-    H = 3 * t + 2 * gap
-    glyph = affinity.translate(shf_glyph.glyph_grid(t, gap, t + min(0.2 * t, 0.4)),
-                               off + (body - H) // 2, off + (body - H) // 2)
+    t = body * STROKE
+    pitch = max(2, round((body * FRACTION - t) / 2))   # 相邻两笔上边（左边）的距离，取整像素
+    H = t + 2 * pitch
+    start = off + int((body - H) // 2)
+    glyph = affinity.translate(shf_glyph.glyph_grid(t, pitch - t, t + min(0.1 * t, 0.2)), start, start)
 
     def plate(ctx):
         r = body * RADIUS

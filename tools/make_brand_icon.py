@@ -5,7 +5,7 @@
 乍看又像“五”字。
 - icons/haifengwubi.svg：黑色圆角方块，白色标志字形（笔画粗、字较小的原版），主页的图标和标题栏用。
 - platforms/macos/imk/Resources/HaifengWubi.icns：Finder 里双击安装时看到的图标。与 Windows 的 hf.ico
-  同一画法（字约占底块 65%、笔画细，见 tools/brand_raster.py），字用纯白；按 macOS 图标的版式四周各留约 10%。
+  同一画法（字约占底块 65%，笔画与系统“五”同样粗，见 tools/brand_raster.py），字用纯白；按 macOS 图标的版式四周各留约 10%。
 macOS 菜单栏的模板图另由 tools/make_mac_icons.py 生成，Windows 的图标由 tools/make_win_icons.py 生成。
 Linux 的两个码表仍用 icons/haifengwubi86.svg、icons/haifengwubi98.svg 区分。
 

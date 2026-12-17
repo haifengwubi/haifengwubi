@@ -107,8 +107,8 @@ func uninstall() -> Int32 {
 func selftest() -> Int32 {
     let probes = [("86", "itxu", "海"), ("86", "ggtt", "五笔"), ("98", "itxy", "海"), ("98", "ggte", "五笔")]
     var failed = false
-    // 各档条数须与主码表一致：无词库只留单字，标准词库即原中档，大词库再加 28,668 条词组
-    let expected: [String: [Int]] = ["86": [121_233, 191_451, 220_119], "98": [125_492, 195_710, 224_378]]
+    // 各档条数须与主码表一致：无词库只留单字，标准词库即原中档，大词库再加 28,667 条词组
+    let expected: [String: [Int]] = ["86": [121_233, 191_486, 220_153], "98": [125_492, 195_745, 224_412]]
     for version in ["86", "98"] {
         let table = CodeTables.table(version)
         let counts = [Lexicon.none, .standard, .large].map { table.count(lexicon: $0) }

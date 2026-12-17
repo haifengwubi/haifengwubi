@@ -4255,6 +4255,7 @@ ajii	划水
 ajim	莫测
 ajip	草堂
 ajiq	𦵽
+ajis	七星河
 ajit	蓝海
 ajit	𰱰
 ajj	草
@@ -10760,6 +10761,7 @@ bdcy	䧀
 bddd	颇大
 bdde	颇有
 bdde	𳈩
+bddf	孙有辰
 bddg	随感
 bddg	颇感
 bddh	颇丰
@@ -10820,6 +10822,7 @@ bdhw	颇具
 bdhy	阫
 bdi	承
 bdib	𢬬
+bdic	孙有泽
 bdic	𢁇
 bdic	𦫠
 bdic	𨛾
@@ -10889,6 +10892,7 @@ bdqm	颇负
 bdqn	承包
 bdqn	𭓃
 bdqq	颇多
+bdrd	孙有希
 bdrf	阳春白雪
 bdrg	随后
 bdri	𨻣
@@ -10907,6 +10911,7 @@ bdte	随笔
 bdte	承租
 bdte	出奇制胜
 bdtf	承德
+bdtf	孙有廷
 bdtf	陦
 bdtg	陌生
 bdtg	随行
@@ -10956,6 +10961,7 @@ bdww	随从
 bdww	随俗
 bdww	聗
 bdww	陜
+bdwy	孙有含
 bdwy	𨺌
 bdwy	𰌪
 bdx	陇
@@ -11148,6 +11154,7 @@ beyy	阴文
 bf	际
 bf	陵
 bf	陡
+bfah	孙干臣
 bfaj	陵墓
 bfak	𦖱
 bfam	隫
@@ -11745,6 +11752,7 @@ bieg	𲹭
 biep	孙膑
 biet	也没用
 bifb	隙地
+bifb	孙少坡
 biff	𠄪
 bifi	出没无常
 bifj	防洪堤
@@ -12838,6 +12846,7 @@ bpns	聹
 bpnt	陈寅恪
 bpoc	𨺦
 bpoc	𦖪
+bpof	院庄
 bpps	辽宁
 bppt	院宅
 bppw	孤家寡人
@@ -13521,6 +13530,7 @@ btgo	𲬌
 btgp	𨺘
 btgp	𨖀
 btgr	鿧
+btgu	陈和平
 btgu	𧯛
 btgw	孤身一人
 btgw	𡴪
@@ -13967,6 +13977,7 @@ bvkg	𬚖
 bvlg	㿳
 bvlw	限界
 bvmq	限购
+bvmt	孙群峰
 bvmy	𨻨
 bvn	𨸒
 bvoa	限度
@@ -13974,6 +13985,7 @@ bvpg	限定
 bvph	𨺜
 bvpt	限额
 bvri	了如指掌
+bvsh	孙建桢
 bvsk	限速
 bvt	𨸓
 bvt	𤿇
@@ -14131,6 +14143,7 @@ bwlx	联合国教科文组织
 bwmc	险峻
 bwmj	附则
 bwmt	险峰
+bwmt	孙俊峰
 bwmu	附赠
 bwn	𨸔
 bwnf	阶层
@@ -14863,6 +14876,7 @@ cchh	双目
 cchh	双频
 cchh	马马虎虎
 cchv	双眼
+ccie	双溪
 ccii	𡮟
 ccii	𠬆
 ccij	𭃲
@@ -20255,6 +20269,7 @@ dede	𩮱
 dede	𫘾
 dede	𰗈
 dedf	不胫而走
+dedf	有辰
 dedf	𩬩
 dedf	𩬴
 dedf	𮫁
@@ -20473,6 +20488,7 @@ dehx	髭
 dehy	𩬂
 dei	𠨸
 deia	𩯰
+deic	有泽
 deid	有源
 deie	磁悬浮
 deie	髾
@@ -20754,6 +20770,7 @@ derb	𥗙
 derc	胡瓜
 derc	𩮫
 derc	𩲾
+derd	有希
 dere	牵肠挂肚
 derf	感受质
 derf	𩭧
@@ -20831,6 +20848,7 @@ dete	𥗸
 dete	𩯙
 dete	𩮄
 detf	有待
+detf	有廷
 detf	𩬎
 detf	𥓕
 detf	𩬟
@@ -20997,6 +21015,7 @@ deww	三月份
 deww	胡人
 dewx	有货
 dewy	有信
+dewy	有含
 dewy	𩫼
 dewy	𩀉
 dewy	𥔢
@@ -43370,6 +43389,7 @@ fquc	无痛
 fqud	无关
 fqud	二锅头
 fqud	赫尔辛基
+fqud	赵锦兰
 fque	无前
 fquf	㪴
 fqug	均
@@ -47308,6 +47328,7 @@ gdin	一不小心
 gdip	天堂
 gdir	两面派
 gdis	天河
+gdis	五龙河
 gdit	环海
 gdit	天渊
 gdiu	沗
@@ -51253,6 +51274,7 @@ gmfb	两地
 gmfb	𮟸
 gmfc	再去
 gmfc	遭劫
+gmfc	瑞云
 gmfc	𭁥
 gmfc	𭤅
 gmfd	再
@@ -64347,6 +64369,7 @@ iiww	水价
 iiwx	消化
 iiwx	水货
 iiwx	沙化
+iiwy	水集
 iiwy	𣼎
 iixa	满江红
 iixa	满堂红
@@ -71004,6 +71027,7 @@ jdip	电磁学
 jdja	蝴蝶
 jdjb	𪰲
 jdjb	𱿳
+jdjd	晨晨
 jdjd	暃
 jdjf	时不时
 jdjf	𧓋
@@ -72047,6 +72071,7 @@ jgje	𲇃
 jgjf	量
 jgjf	暷
 jgjf	𧐕
+jgjg	昊昊
 jgjg	晅
 jgjg	𧊳
 jgjg	𭨎
@@ -72820,6 +72845,7 @@ jjjg	曡
 jjjg	䗉
 jjji	明晃晃
 jjjj	日
+jjjj	昌昌
 jjjj	𣊫
 jjjj	𣊭
 jjjj	𪱈
@@ -74364,6 +74390,7 @@ jrif	𲿠
 jriy	𧍭
 jrjh	蝗虫
 jrjh	𲿫
+jrjr	晞晞
 jrjx	蚯蚓
 jrkk	电热器
 jrmh	𬠒
@@ -75652,6 +75679,7 @@ jwjh	蚧
 jwjh	𰕷
 jwjt	蛤蜊
 jwjw	蛤蚧
+jwjw	晗晗
 jwkg	电信号
 jwkg	㫟
 jwkk	电位器
@@ -77795,6 +77823,7 @@ kgf	呈
 kgf	𬺣
 kgf	呈
 kgfc	听下去
+kgfc	史瑞云
 kgfd	吓坏
 kgfe	𪡱
 kgff	足球运动
@@ -78696,6 +78725,7 @@ khgt	𨅺
 khgt	𨅊
 khgu	中来
 khgu	跑来
+khgu	忠平
 khgu	𨁋
 khgu	𫏁
 khgv	𠸵
@@ -80551,6 +80581,7 @@ kkgq	𡀱
 kkgt	吃喝玩乐
 kkgt	串珠
 kkgt	𣀌
+kkgu	史忠平
 kkgv	嘍
 kkgw	咄咄逼人
 kkgw	𡀱
@@ -156242,6 +156273,7 @@ tvws	自媒体
 tvwt	处女作
 tvwt	委任
 tvwx	复杂化
+tvwx	秉华
 tvwy	律令
 tvxj	很费
 tvxk	很强
@@ -163964,6 +163996,7 @@ usnt	亲属
 usnu	新买
 usnv	𤵦
 usny	闲心
+usof	冯格庄
 usoh	新店
 usos	冯格庄村
 usou	新材料
@@ -168099,6 +168132,7 @@ vgou	災
 vgox	𭒭
 vgp	建
 vgpa	𫸕
+vgpg	建宇
 vgpk	建
 vgpk	䢖
 vgpl	建军
@@ -184488,6 +184522,7 @@ xovv	继女
 xovw	𦁶
 xowa	彜
 xowd	𢑱
+xowf	继仁
 xowr	继父
 xows	线粒体
 xowt	继任

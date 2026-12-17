@@ -445,6 +445,68 @@ def parse_hfwb(path):
     return {key.rstrip(b'\0').decode('ascii'): words[first:first + count] for key, first, count in codes}
 
 
+EXTRAS = ROOT / 'tables' / 'extras'
+
+
+def read_extra_lines(name):
+    """tables/extras/ 下的数据文件：去掉 # 开头的说明行。"""
+    text = (EXTRAS / name).read_text(encoding='utf-8')
+    return [line for line in text.splitlines() if line and not line.startswith('#')]
+
+
+def utf16_key(word):
+    """按 UTF-16 码元逐个比较的排序键，与 Windows 输入法里的二分查找一致。"""
+    data = word.encode('utf-16-le')
+    return struct.unpack('<%dH' % (len(data) // 2), data)
+
+
+def build_windows_extras(out):
+    """Windows 输入法的附加数据：联想词表（.hfwa，格式见 platforms/windows/tsf/HfwbData.cpp）和字符集过滤用的字集。"""
+    d = out / 'windows'
+    d.mkdir(parents=True, exist_ok=True)
+    words = read_extra_lines('assoc.txt')
+    if len(set(words)) != len(words):
+        raise TableError('assoc.txt 有重复的词')
+    ranked = sorted(range(len(words)), key=lambda i: utf16_key(words[i]))
+    offsets, ranks, blob = [], [], []
+    units = 0
+    for i in ranked:
+        enc = words[i].encode('utf-16-le')
+        offsets.append(units)
+        ranks.append(i)
+        blob.append(enc)
+        units += len(enc) // 2
+    offsets.append(units)
+    header = struct.pack('<4sIII16x', b'HFWA', 1, len(words), units)
+    path = d / 'haifengwubi.hfwa'
+    path.write_bytes(header + struct.pack('<%dI' % len(offsets), *offsets)
+                     + struct.pack('<%dI' % len(ranks), *ranks) + b''.join(blob))
+    for name in ('tghz2013.txt', 'gbk.txt'):
+        (d / name).write_bytes((EXTRAS / name).read_bytes())
+    return path
+
+
+def parse_hfwa(path):
+    """读回 .hfwa，按词频名次还原词表，并检查排序。"""
+    data = path.read_bytes()
+    magic, ver, n, units = struct.unpack_from('<4sIII', data, 0)
+    if magic != b'HFWA' or ver != 1:
+        raise TableError('%s 文件头不对' % path.name)
+    offsets = struct.unpack_from('<%dI' % (n + 1), data, 32)
+    ranks = struct.unpack_from('<%dI' % n, data, 32 + 4 * (n + 1))
+    blob = 32 + 4 * (n + 1) + 4 * n
+    if offsets[-1] != units or len(data) != blob + 2 * units:
+        raise TableError('%s 长度不对' % path.name)
+    words = [data[blob + 2 * offsets[i]: blob + 2 * offsets[i + 1]].decode('utf-16-le') for i in range(n)]
+    keys = [utf16_key(w) for w in words]
+    if keys != sorted(keys):
+        raise TableError('%s 词没有按 UTF-16 升序排列' % path.name)
+    restored = [None] * n
+    for w, r in zip(words, ranks):
+        restored[r] = w
+    return restored
+
+
 # ---------------------------------------------------------------- 主流程
 def build(out):
     tables = {v: load(v) for v in ('86', '98')}
@@ -460,6 +522,7 @@ def build(out):
             'windows': build_windows(rows, v, out),
             'zm': zms[v],
         }
+    made['extras'] = build_windows_extras(out)
     return tables, report, made
 
 
@@ -483,6 +546,13 @@ def roundtrip(tables, made):
         if parse_hfwb(made[v]['windows']) != dict(grouped(rows)):
             raise TableError('%s 版 Windows 码表还原后与主码表不一致' % v)
         msgs.append('%s 版：ibus、Fcitx5、.inputplugin、.cin、Windows 码表逐条还原一致，造词正码一致' % v)
+    words = read_extra_lines('assoc.txt')
+    if parse_hfwa(made['extras']) != words:
+        raise TableError('Windows 联想词表还原后与 assoc.txt 不一致')
+    table_words = {w for rows in tables.values() for _, w in rows if len(w) >= 2}
+    if set(words) != table_words:
+        raise TableError('assoc.txt 与码表里的词语不一致，请重跑 tools/make_extras.py')
+    msgs.append('联想词表 %d 词，与码表词语一致；Windows 联想词表还原一致' % len(words))
     return msgs
 
 

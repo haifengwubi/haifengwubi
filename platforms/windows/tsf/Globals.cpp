@@ -40,6 +40,9 @@ extern const GUID SampleIMEGuidProfile98 = { 0x4dcca463, 0x21ae, 0x4caf, { 0x92,
 // {4B62B54B-F828-43B5-9095-A96DF9CBDF38}
 extern const GUID SampleIMEGuidImeModePreserveKey = { 0xe758e685, 0xa3f5, 0x4cd3, { 0x88, 0x22, 0xbc, 0x6d, 0xfc, 0x13, 0x73, 0xa7 } };  // {E758E685-A3F5-4CD3-8822-BC6DFC1373A7}
 
+// 海峰五笔：单按 Ctrl 切换中英文
+extern const GUID SampleIMEGuidImeModeCtrlPreserveKey = { 0xe473651f, 0x55d7, 0x4b0f, { 0xac, 0xdc, 0x2b, 0x3d, 0x4f, 0x03, 0x82, 0x7a } };  // {E473651F-55D7-4B0F-ACDC-2B3D4F03827A}
+
 // {5A08D6C4-4563-4E46-8DDB-65E75C4E73A3}
 extern const GUID SampleIMEGuidDoubleSingleBytePreserveKey = { 0x623a660e, 0x6649, 0x4df0, { 0xb2, 0x57, 0x66, 0xf9, 0x53, 0x37, 0xa5, 0xc2 } };  // {623A660E-6649-4DF0-B257-66F95337A5C2}
 
@@ -119,30 +122,32 @@ extern const WCHAR LangbarPunctuationDescription[] = L"标点";
 //---------------------------------------------------------------------
 // windows class / titile / atom
 //---------------------------------------------------------------------
-extern const WCHAR CandidateClassName[] = L"SampleIME.CandidateWindow";
+extern const WCHAR CandidateClassName[] = L"HaifengWubi.CandidateWindow";
 ATOM AtomCandidateWindow;
-
-extern const WCHAR ShadowClassName[] = L"SampleIME.ShadowWindow";
-ATOM AtomShadowWindow;
-
-extern const WCHAR ScrollBarClassName[] = L"SampleIME.ScrollBarWindow";
-ATOM AtomScrollBarWindow;
 
 BOOL RegisterWindowClass()
 {
-    if (!CBaseWindow::_InitWindowClass(CandidateClassName, &AtomCandidateWindow))
+    // 海峰五笔：候选窗带系统阴影（CS_DROPSHADOW），背景全部自己画。
+    // DLL 卸载后系统不会注销它注册的窗口类，同一进程再次载入时先注销旧的再注册。
+    if (CBaseWindow::_InitWindowClass(CandidateClassName, &AtomCandidateWindow, CS_DROPSHADOW))
     {
-        return FALSE;
+        return TRUE;
     }
-    if (!CBaseWindow::_InitWindowClass(ShadowClassName, &AtomShadowWindow))
+    if (GetLastError() == ERROR_CLASS_ALREADY_EXISTS)
     {
-        return FALSE;
+        UnregisterClass(CandidateClassName, dllInstanceHandle);
+        return CBaseWindow::_InitWindowClass(CandidateClassName, &AtomCandidateWindow, CS_DROPSHADOW);
     }
-    if (!CBaseWindow::_InitWindowClass(ScrollBarClassName, &AtomScrollBarWindow))
+    return FALSE;
+}
+
+void UnregisterWindowClass()
+{
+    if (AtomCandidateWindow)
     {
-        return FALSE;
+        UnregisterClass(CandidateClassName, dllInstanceHandle);
+        AtomCandidateWindow = 0;
     }
-    return TRUE;
 }
 
 //---------------------------------------------------------------------

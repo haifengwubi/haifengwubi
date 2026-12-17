@@ -9,6 +9,7 @@
 #include "SampleIME.h"
 #include "CompositionProcessorEngine.h"
 #include "LanguageBar.h"
+#include "LangBarMenu.h"
 #include "Globals.h"
 #include "Compartment.h"
 
@@ -115,6 +116,8 @@ CLangBarItemButton::CLangBarItemButton(REFGUID guidLangBar, LPCWSTR description,
     // Initialize compartment.
     _pCompartment = nullptr;
     _pCompartmentEventSink = nullptr;
+    _pThreadMgr = nullptr;
+    _tfClientId = TF_CLIENTID_NULL;
 
     _isAddedToLanguageBar = FALSE;
     _isSecureMode = isSecureMode;
@@ -191,6 +194,12 @@ void CLangBarItemButton::CleanUp()
     {
         delete _pCompartmentEventSink;
         _pCompartmentEventSink = nullptr;
+    }
+
+    if (_pThreadMgr)
+    {
+        _pThreadMgr->Release();
+        _pThreadMgr = nullptr;
     }
 }
 
@@ -363,11 +372,19 @@ STDAPI CLangBarItemButton::GetTooltipString(_Out_ BSTR *pbstrToolTip)
 
 STDAPI CLangBarItemButton::OnClick(TfLBIClick click, POINT pt, _In_ const RECT *prcArea)
 {
-    click;pt;
     prcArea;
 
-    BOOL isOn = FALSE;
+    // 海峰五笔：右键弹出菜单；左键切换中英文（或本按钮管的状态）
+    if (click == TF_LBI_CLK_RIGHT)
+    {
+        if (_pThreadMgr)
+        {
+            HfwbShowLanguageBarMenu(_pThreadMgr, _tfClientId, pt);
+        }
+        return S_OK;
+    }
 
+    BOOL isOn = FALSE;
     _pCompartment->_GetCompartmentBOOL(isOn);
     _pCompartment->_SetCompartmentBOOL(isOn ? FALSE : TRUE);
 
@@ -608,6 +625,16 @@ HRESULT CLangBarItemButton::_RemoveItem(_In_ ITfThreadMgr *pThreadMgr)
 
 BOOL CLangBarItemButton::_RegisterCompartment(_In_ ITfThreadMgr *pThreadMgr, TfClientId tfClientId, REFGUID guidCompartment)
 {
+    if (_pThreadMgr)
+    {
+        _pThreadMgr->Release();
+    }
+    _pThreadMgr = pThreadMgr;
+    if (_pThreadMgr)
+    {
+        _pThreadMgr->AddRef();
+    }
+    _tfClientId = tfClientId;
     _pCompartment = new (std::nothrow) CCompartment(pThreadMgr, tfClientId, guidCompartment);
     if (_pCompartment)
     {
@@ -636,6 +663,11 @@ BOOL CLangBarItemButton::_RegisterCompartment(_In_ ITfThreadMgr *pThreadMgr, TfC
 BOOL CLangBarItemButton::_UnregisterCompartment(_In_ ITfThreadMgr *pThreadMgr)
 {
 	pThreadMgr;
+    if (_pThreadMgr)
+    {
+        _pThreadMgr->Release();
+        _pThreadMgr = nullptr;
+    }
     if (_pCompartment)
     {
         // Unadvice ITfCompartmentEventSink

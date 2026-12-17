@@ -6,6 +6,7 @@
 // Copyright (c) Microsoft Corporation. All rights reserved
 
 #include "Private.h"
+#include <algorithm>
 #include "SampleIME.h"
 #include "CompositionProcessorEngine.h"
 #include "TableDictionaryEngine.h"
@@ -375,9 +376,50 @@ void CCompositionProcessorEngine::GetReadingStrings(_Inout_ CSampleImeArray<CStr
 //
 //----------------------------------------------------------------------------
 
+namespace
+{
+    // 逐码提示按五笔区位顺序列出下一码：一区 g f d s a，二区 h j k l m，三区 t r e w q，四区 y u i o p，五区 n b v c x，最后是 z
+    const WCHAR kZoneOrder[] = L"gfdsahjklmtrewqyuiopnbvcxz";
+    const WCHAR kLetters[] = L"abcdefghijklmnopqrstuvwxyz";
+
+    std::wstring LowerCode(const WCHAR *code, DWORD_PTR len)
+    {
+        std::wstring s;
+        for (DWORD_PTR i = 0; i < len && code; i++)
+        {
+            WCHAR c = code[i];
+            s.push_back(c >= L'A' && c <= L'Z' ? static_cast<WCHAR>(c - L'A' + L'a') : c);
+        }
+        return s;
+    }
+
+    BOOL SameText(const CStringRange &a, const WCHAR *b, DWORD_PTR blen)
+    {
+        return a.GetLength() == blen && (blen == 0 || wmemcmp(a.Get(), b, blen) == 0);
+    }
+
+    BOOL ListContains(CSampleImeArray<CCandidateListItem> *pList, const WCHAR *text, DWORD_PTR len)
+    {
+        for (UINT i = 0; i < pList->Count(); i++)
+        {
+            if (SameText(pList->GetAt(i)->_ItemString, text, len))
+            {
+                return TRUE;
+            }
+        }
+        return FALSE;
+    }
+}
+
+LPCWSTR CCompositionProcessorEngine::Version() const
+{
+    return IsEqualGUID(_guidProfile, Global::SampleIMEGuidProfile98) ? L"98" : L"86";
+}
+
 void CCompositionProcessorEngine::GetCandidateList(_Inout_ CSampleImeArray<CCandidateListItem> *pCandidateList, BOOL isIncrementalWordSearch, BOOL isWildcardSearch)
 {
-    // 海峰五笔：一律精确匹配当前编码，候选保持码表里的上屏顺序。
+    // 海峰五笔：精确匹配当前编码。先列自定义短语，再列码表候选（按字符集过滤，按调频排序），
+    // 打一至三码且打开逐码提示时，后面接着列出下一码各编码的首选，并标出还差的那一码。
     isIncrementalWordSearch;
     isWildcardSearch;
 
@@ -385,7 +427,134 @@ void CCompositionProcessorEngine::GetCandidateList(_Inout_ CSampleImeArray<CCand
     {
         return;
     }
-    _hfwbTable.Lookup(_keystrokeBuffer.Get(), _keystrokeBuffer.GetLength(), pCandidateList);
+    const WCHAR *code = _keystrokeBuffer.Get();
+    DWORD_PTR codeLen = _keystrokeBuffer.GetLength();
+    if (!code || codeLen == 0 || codeLen > 4)
+    {
+        return;
+    }
+    HfwbSettings settings;
+    HfwbSettingsGet(&settings);
+    std::wstring lower = LowerCode(code, codeLen);
+
+    // 1. 自定义短语
+    _phrases = settings.customPhrases ? Hfwb::CustomPhrases() : nullptr;
+    if (_phrases)
+    {
+        auto it = _phrases->byCode.find(lower);
+        if (it != _phrases->byCode.end())
+        {
+            for (const std::wstring &phrase : it->second)
+            {
+                CCandidateListItem *pItem = pCandidateList->Append();
+                if (pItem)
+                {
+                    pItem->_ItemString.Set(phrase.c_str(), phrase.size());
+                    pItem->_FindKeyCode.Set(nullptr, 0);
+                }
+            }
+        }
+    }
+
+    // 2. 码表候选
+    CSampleImeArray<CCandidateListItem> found;
+    _hfwbTable.Lookup(code, codeLen, &found);
+    std::vector<CCandidateListItem> kept;
+    for (UINT i = 0; i < found.Count(); i++)
+    {
+        CCandidateListItem *pItem = found.GetAt(i);
+        const WCHAR *text = pItem->_ItemString.Get();
+        DWORD_PTR len = pItem->_ItemString.GetLength();
+        if (!Hfwb::CharsetAllows(settings.charset, text, len) || ListContains(pCandidateList, text, len))
+        {
+            continue;
+        }
+        kept.push_back(*pItem);
+    }
+    if (settings.adjustFrequency && codeLen >= 3 && kept.size() >= 2)
+    {
+        // 按上屏次数从多到少排，次数相同的保持码表顺序；一码、二码简码不调序
+        std::vector<std::pair<UINT32, size_t>> order;
+        for (size_t i = 0; i < kept.size(); i++)
+        {
+            order.emplace_back(Hfwb::FrequencyCount(Version(), lower, kept[i]._ItemString.Get(), kept[i]._ItemString.GetLength()), i);
+        }
+        std::stable_sort(order.begin(), order.end(),
+                         [](const std::pair<UINT32, size_t> &a, const std::pair<UINT32, size_t> &b) { return a.first > b.first; });
+        std::vector<CCandidateListItem> sorted;
+        for (const auto &o : order)
+        {
+            sorted.push_back(kept[o.second]);
+        }
+        kept.swap(sorted);
+    }
+    for (const CCandidateListItem &item : kept)
+    {
+        CCandidateListItem *pItem = pCandidateList->Append();
+        if (pItem)
+        {
+            *pItem = item;
+        }
+    }
+
+    // 3. 逐码提示
+    if (settings.codeHints && codeLen < 4)
+    {
+        WCHAR next[5] = {};
+        for (DWORD_PTR i = 0; i < codeLen; i++)
+        {
+            next[i] = lower[i];
+        }
+        for (const WCHAR *p = kZoneOrder; *p; p++)
+        {
+            next[codeLen] = *p;
+            CSampleImeArray<CCandidateListItem> sub;
+            _hfwbTable.Lookup(next, codeLen + 1, &sub);
+            for (UINT i = 0; i < sub.Count(); i++)
+            {
+                CCandidateListItem *pSub = sub.GetAt(i);
+                const WCHAR *text = pSub->_ItemString.Get();
+                DWORD_PTR len = pSub->_ItemString.GetLength();
+                if (!Hfwb::CharsetAllows(settings.charset, text, len))
+                {
+                    continue;
+                }
+                if (!ListContains(pCandidateList, text, len))
+                {
+                    CCandidateListItem *pItem = pCandidateList->Append();
+                    if (pItem)
+                    {
+                        pItem->_ItemString.Set(text, len);
+                        pItem->_FindKeyCode.Set(kLetters + (*p - L'a'), 1);
+                    }
+                }
+                break;
+            }
+        }
+    }
+}
+
+void CCompositionProcessorEngine::RecordCommit(_In_reads_(len) const WCHAR *word, DWORD_PTR len, _In_reads_opt_(hintLen) const WCHAR *hint, DWORD_PTR hintLen)
+{
+    HfwbSettings settings;
+    HfwbSettingsGet(&settings);
+    if (!settings.adjustFrequency || !word || len == 0 || !IsDictionaryAvailable())
+    {
+        return;
+    }
+    std::wstring code = LowerCode(_keystrokeBuffer.Get(), _keystrokeBuffer.GetLength()) + LowerCode(hint, hint ? hintLen : 0);
+    if (code.size() < 3 || code.size() > 4)
+    {
+        return;
+    }
+    // 只记码表里有、且同码候选不止一个的字词（自定义短语不记）
+    CSampleImeArray<CCandidateListItem> found;
+    _hfwbTable.Lookup(code.c_str(), code.size(), &found);
+    if (found.Count() < 2 || !ListContains(&found, word, len))
+    {
+        return;
+    }
+    Hfwb::FrequencyRecord(Version(), code, word, len);
 }
 
 //+---------------------------------------------------------------------------
@@ -396,9 +565,40 @@ void CCompositionProcessorEngine::GetCandidateList(_Inout_ CSampleImeArray<CCand
 
 void CCompositionProcessorEngine::GetCandidateStringInConverted(CStringRange &searchString, _In_ CSampleImeArray<CCandidateListItem> *pCandidateList)
 {
-    // 海峰五笔不做联想词。
-    searchString;
-    pCandidateList;
+    // 海峰五笔：联想词语——以刚上屏的字词开头的常用词，按词频从高到低，至多三页。
+    HfwbSettings settings;
+    HfwbSettingsGet(&settings);
+    if (!settings.associations || searchString.GetLength() == 0 || searchString.GetLength() > 8)
+    {
+        return;
+    }
+    std::vector<Hfwb::WordRef> words;
+    Hfwb::LookupAssociations(searchString.Get(), searchString.GetLength(), settings.pageSize * 6, &words);
+    UINT limit = settings.pageSize * 3;
+    for (const Hfwb::WordRef &w : words)
+    {
+        if (pCandidateList->Count() >= limit)
+        {
+            break;
+        }
+        if (!Hfwb::CharsetAllows(settings.charset, w.text, w.length))
+        {
+            continue;
+        }
+        CCandidateListItem *pItem = pCandidateList->Append();
+        if (pItem)
+        {
+            pItem->_ItemString.Set(w.text, w.length);
+            pItem->_FindKeyCode.Set(nullptr, 0);
+        }
+    }
+}
+
+BOOL CCompositionProcessorEngine::IsMakePhraseFromText()
+{
+    HfwbSettings settings;
+    HfwbSettingsGet(&settings);
+    return settings.associations != 0;
 }
 
 //+---------------------------------------------------------------------------
@@ -579,7 +779,14 @@ void CCompositionProcessorEngine::SetupPreserved(_In_ ITfThreadMgr *pThreadMgr, 
     preservedKeyPunctuation.uModifiers = TF_MOD_CONTROL;
     SetPreservedKey(Global::SampleIMEGuidPunctuationPreserveKey, preservedKeyPunctuation, Global::PunctuationDescription, &_PreservedKey_Punctuation);
 
+    // 海峰五笔：单按 Ctrl 也注册上，用哪个由设置决定
+    TF_PRESERVEDKEY preservedKeyImeModeCtrl;
+    preservedKeyImeModeCtrl.uVKey = VK_CONTROL;
+    preservedKeyImeModeCtrl.uModifiers = _TF_MOD_ON_KEYUP_CONTROL_ONLY;
+    SetPreservedKey(Global::SampleIMEGuidImeModeCtrlPreserveKey, preservedKeyImeModeCtrl, Global::ImeModeDescription, &_PreservedKey_IMEModeCtrl);
+
     InitPreservedKey(&_PreservedKey_IMEMode, pThreadMgr, tfClientId);
+    InitPreservedKey(&_PreservedKey_IMEModeCtrl, pThreadMgr, tfClientId);
     InitPreservedKey(&_PreservedKey_DoubleSingleByte, pThreadMgr, tfClientId);
     InitPreservedKey(&_PreservedKey_Punctuation, pThreadMgr, tfClientId);
 
@@ -687,27 +894,40 @@ BOOL CCompositionProcessorEngine::CheckShiftKeyOnly(_In_ CSampleImeArray<TF_PRES
 //
 //----------------------------------------------------------------------------
 
-void CCompositionProcessorEngine::OnPreservedKey(REFGUID rguid, _Out_ BOOL *pIsEaten, _In_ ITfThreadMgr *pThreadMgr, TfClientId tfClientId)
+BOOL CCompositionProcessorEngine::IsImeModeToggleKey(REFGUID rguid)
 {
+    HfwbSettings settings;
+    HfwbSettingsGet(&settings);
     if (IsEqualGUID(rguid, _PreservedKey_IMEMode.Guid))
     {
-        if (!CheckShiftKeyOnly(&_PreservedKey_IMEMode.TSFPreservedKeyTable))
+        return settings.switchKey == HFWB_SWITCH_SHIFT && CheckShiftKeyOnly(&_PreservedKey_IMEMode.TSFPreservedKeyTable);
+    }
+    if (IsEqualGUID(rguid, _PreservedKey_IMEModeCtrl.Guid))
+    {
+        return settings.switchKey == HFWB_SWITCH_CONTROL && CheckShiftKeyOnly(&_PreservedKey_IMEModeCtrl.TSFPreservedKeyTable);
+    }
+    return FALSE;
+}
+
+void CCompositionProcessorEngine::OnPreservedKey(REFGUID rguid, _Out_ BOOL *pIsEaten, _In_ ITfThreadMgr *pThreadMgr, TfClientId tfClientId)
+{
+    *pIsEaten = FALSE;
+    if (IsEqualGUID(rguid, _PreservedKey_IMEMode.Guid) || IsEqualGUID(rguid, _PreservedKey_IMEModeCtrl.Guid))
+    {
+        if (!IsImeModeToggleKey(rguid))
         {
-            *pIsEaten = FALSE;
             return;
         }
         BOOL isOpen = FALSE;
         CCompartment CompartmentKeyboardOpen(pThreadMgr, tfClientId, GUID_COMPARTMENT_KEYBOARD_OPENCLOSE);
         CompartmentKeyboardOpen._GetCompartmentBOOL(isOpen);
         CompartmentKeyboardOpen._SetCompartmentBOOL(isOpen ? FALSE : TRUE);
-
         *pIsEaten = TRUE;
     }
     else if (IsEqualGUID(rguid, _PreservedKey_DoubleSingleByte.Guid))
     {
         if (!CheckShiftKeyOnly(&_PreservedKey_DoubleSingleByte.TSFPreservedKeyTable))
         {
-            *pIsEaten = FALSE;
             return;
         }
         BOOL isDouble = FALSE;
@@ -720,20 +940,17 @@ void CCompositionProcessorEngine::OnPreservedKey(REFGUID rguid, _Out_ BOOL *pIsE
     {
         if (!CheckShiftKeyOnly(&_PreservedKey_Punctuation.TSFPreservedKeyTable))
         {
-            *pIsEaten = FALSE;
             return;
         }
-        BOOL isPunctuation = FALSE;
+        // 海峰五笔：Ctrl+. 切换中英文标点，改的是设置里的“半角标点”，所有程序一致
+        HfwbSettings settings;
+        HfwbSettingsGet(&settings);
+        BOOL chinese = settings.halfWidthPunctuation ? TRUE : FALSE;   // 切换后的状态
+        HfwbSettingsSetDWORD(HFWB_S_HALFPUNCT, chinese ? 0 : 1);
         CCompartment CompartmentPunctuation(pThreadMgr, tfClientId, Global::SampleIMEGuidCompartmentPunctuation);
-        CompartmentPunctuation._GetCompartmentBOOL(isPunctuation);
-        CompartmentPunctuation._SetCompartmentBOOL(isPunctuation ? FALSE : TRUE);
+        CompartmentPunctuation._SetCompartmentBOOL(chinese);
         *pIsEaten = TRUE;
     }
-    else
-    {
-        *pIsEaten = FALSE;
-    }
-    *pIsEaten = TRUE;
 }
 
 //+---------------------------------------------------------------------------
@@ -955,8 +1172,10 @@ void CCompositionProcessorEngine::InitializeSampleIMECompartment(_In_ ITfThreadM
     CCompartment CompartmentDoubleSingleByte(pThreadMgr, tfClientId, Global::SampleIMEGuidCompartmentDoubleSingleByte);
     CompartmentDoubleSingleByte._SetCompartmentBOOL(FALSE);
 
+    HfwbSettings settings;
+    HfwbSettingsGet(&settings);
     CCompartment CompartmentPunctuation(pThreadMgr, tfClientId, Global::SampleIMEGuidCompartmentPunctuation);
-    CompartmentPunctuation._SetCompartmentBOOL(TRUE);
+    CompartmentPunctuation._SetCompartmentBOOL(settings.halfWidthPunctuation ? FALSE : TRUE);
 
     PrivateCompartmentsUpdated(pThreadMgr);
 }
@@ -1382,14 +1601,27 @@ void CCompositionProcessorEngine::HideAllLanguageBarIcons()
 
 void CCompositionProcessorEngine::SetInitialCandidateListRange()
 {
-    // 海峰五笔：每页 5 个候选，用数字 1–5 选重。
-    for (DWORD i = 1; i <= 5; i++)
+    // 海峰五笔：每页候选个数取自设置（默认 5），用数字 1 起选重。
+    HfwbSettings settings;
+    HfwbSettingsGet(&settings);
+    _candidateListIndexRange.Clear();
+    for (DWORD i = 1; i <= settings.pageSize; i++)
     {
         DWORD* pNewIndexRange = _candidateListIndexRange.Append();
         if (pNewIndexRange != nullptr)
         {
             *pNewIndexRange = i;
         }
+    }
+}
+
+void CCompositionProcessorEngine::RefreshCandidateListRange()
+{
+    HfwbSettings settings;
+    HfwbSettingsGet(&settings);
+    if (static_cast<DWORD>(_candidateListIndexRange.Count()) != settings.pageSize)
+    {
+        SetInitialCandidateListRange();
     }
 }
 
@@ -1431,6 +1663,22 @@ void CCompositionProcessorEngine::SetDefaultCandidateTextFont()
 // returns
 //     If engine need this virtual key code, returns true. Otherwise returns false.
 //----------------------------------------------------------------------------
+
+// 海峰五笔：方向键的作用随候选窗方向而定
+static KEYSTROKE_FUNCTION ArrowFunction(UINT uCode)
+{
+    HfwbSettings settings;
+    HfwbSettingsGet(&settings);
+    BOOL vertical = settings.vertical != 0;
+    switch (uCode)
+    {
+    case VK_LEFT:  return vertical ? FUNCTION_MOVE_PAGE_UP : FUNCTION_MOVE_UP;
+    case VK_RIGHT: return vertical ? FUNCTION_MOVE_PAGE_DOWN : FUNCTION_MOVE_DOWN;
+    case VK_UP:    return vertical ? FUNCTION_MOVE_UP : FUNCTION_MOVE_PAGE_UP;
+    case VK_DOWN:  return vertical ? FUNCTION_MOVE_DOWN : FUNCTION_MOVE_PAGE_DOWN;
+    }
+    return FUNCTION_NONE;
+}
 
 BOOL CCompositionProcessorEngine::IsVirtualKeyNeed(UINT uCode, _In_reads_(1) WCHAR *pwch, BOOL fComposing, CANDIDATE_MODE candidateMode, BOOL hasCandidateWithWildcard, _Out_opt_ _KEYSTROKE_STATE *pKeyState)
 {
@@ -1546,18 +1794,27 @@ BOOL CCompositionProcessorEngine::IsVirtualKeyNeed(UINT uCode, _In_reads_(1) WCH
             {
                 // VK_LEFT, VK_RIGHT - set *pIsEaten = FALSE for application could move caret left or right.
                 // and for CUAS, invoke _HandleCompositionCancel() edit session due to ignore CUAS default key handler for send out terminate composition
+            // 海峰五笔：横排时 ← → 移动高亮、↑ ↓ 翻页；竖排时 ↑ ↓ 移动高亮、← → 翻页
             case VK_LEFT:
             case VK_RIGHT:
+            case VK_UP:
+            case VK_DOWN:
+                if (pKeyState)
                 {
-                    if (pKeyState)
-                    {
-                        pKeyState->Category = CATEGORY_INVOKE_COMPOSITION_EDIT_SESSION;
-                        pKeyState->Function = FUNCTION_CANCEL;
-                    }
+                    pKeyState->Category = CATEGORY_CANDIDATE;
+                    pKeyState->Function = ArrowFunction(uCode);
                 }
-                return FALSE;
+                return TRUE;
 
-            case VK_RETURN: if (pKeyState) { pKeyState->Category = CATEGORY_COMPOSING; pKeyState->Function = FUNCTION_FINALIZE_TEXTSTORE; } return TRUE;   // 海峰五笔：回车上屏所打的编码字母
+            case VK_RETURN:   // 海峰五笔：回车上屏所打的编码字母，或按设置清除编码
+                if (pKeyState)
+                {
+                    HfwbSettings settings;
+                    HfwbSettingsGet(&settings);
+                    pKeyState->Category = CATEGORY_COMPOSING;
+                    pKeyState->Function = settings.enterClears ? FUNCTION_CANCEL : FUNCTION_FINALIZE_TEXTSTORE;
+                }
+                return TRUE;
             case VK_ESCAPE: if (pKeyState) { pKeyState->Category = CATEGORY_CANDIDATE; pKeyState->Function = FUNCTION_CANCEL; } return TRUE;
             case VK_OEM_MINUS: if (pKeyState) { pKeyState->Category = CATEGORY_CANDIDATE; pKeyState->Function = FUNCTION_MOVE_PAGE_UP; } return TRUE;      // 海峰五笔：- 上一页
             case VK_OEM_PLUS:  if (pKeyState) { pKeyState->Category = CATEGORY_CANDIDATE; pKeyState->Function = FUNCTION_MOVE_PAGE_DOWN; } return TRUE;    // 海峰五笔：= 下一页
@@ -1565,8 +1822,6 @@ BOOL CCompositionProcessorEngine::IsVirtualKeyNeed(UINT uCode, _In_reads_(1) WCH
                 // VK_BACK - remove one char from reading string.
             case VK_BACK:   if (pKeyState) { pKeyState->Category = CATEGORY_COMPOSING; pKeyState->Function = FUNCTION_BACKSPACE; } return TRUE;
 
-            case VK_UP:     if (pKeyState) { pKeyState->Category = CATEGORY_CANDIDATE; pKeyState->Function = FUNCTION_MOVE_UP; } return TRUE;
-            case VK_DOWN:   if (pKeyState) { pKeyState->Category = CATEGORY_CANDIDATE; pKeyState->Function = FUNCTION_MOVE_DOWN; } return TRUE;
             case VK_PRIOR:  if (pKeyState) { pKeyState->Category = CATEGORY_CANDIDATE; pKeyState->Function = FUNCTION_MOVE_PAGE_UP; } return TRUE;
             case VK_NEXT:   if (pKeyState) { pKeyState->Category = CATEGORY_CANDIDATE; pKeyState->Function = FUNCTION_MOVE_PAGE_DOWN; } return TRUE;
 
@@ -1585,6 +1840,26 @@ BOOL CCompositionProcessorEngine::IsVirtualKeyNeed(UINT uCode, _In_reads_(1) WCH
                     }
                 }
             }
+        }
+    }
+
+    if (candidateMode == CANDIDATE_WITH_NEXT_COMPOSITION)
+    {
+        // 海峰五笔：列着联想词语时，空格、Esc 收起联想（刚选的字词保留）；回车收起联想后照常换行
+        switch (uCode)
+        {
+        case VK_SPACE:
+            if (pKeyState) { pKeyState->Category = CATEGORY_COMPOSING; pKeyState->Function = FUNCTION_FINALIZE_TEXTSTORE; }
+            return TRUE;
+        case VK_RETURN:
+            if (pKeyState) { pKeyState->Category = CATEGORY_INVOKE_COMPOSITION_EDIT_SESSION; pKeyState->Function = FUNCTION_FINALIZE_TEXTSTORE; }
+            return FALSE;
+        case VK_LEFT:
+        case VK_RIGHT:
+        case VK_UP:
+        case VK_DOWN:
+            if (pKeyState) { pKeyState->Category = CATEGORY_CANDIDATE; pKeyState->Function = ArrowFunction(uCode); }
+            return TRUE;
         }
     }
 

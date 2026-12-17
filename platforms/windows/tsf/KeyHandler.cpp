@@ -6,6 +6,7 @@
 // Copyright (c) Microsoft Corporation. All rights reserved
 
 #include "Private.h"
+#include "HfwbSettings.h"
 #include "Globals.h"
 #include "EditSession.h"
 #include "SampleIME.h"
@@ -119,6 +120,9 @@ HRESULT CSampleIME::_HandleCompositionInput(TfEditCookie ec, _In_ ITfContext *pC
     CCompositionProcessorEngine* pCompositionProcessorEngine = nullptr;
     pCompositionProcessorEngine = _pCompositionProcessorEngine;
 
+    HfwbSettings settings;
+    HfwbSettingsGet(&settings);
+
     // 海峰五笔：开始新的编码前核对当前选的是 86 还是 98，码表不对就换。
     if (!_IsComposing())
     {
@@ -126,7 +130,12 @@ HRESULT CSampleIME::_HandleCompositionInput(TfEditCookie ec, _In_ ITfContext *pC
         pCompositionProcessorEngine = _pCompositionProcessorEngine;
     }
 
-    // 海峰五笔：已打满四码时，第五码先把首选顶上屏（空码则清除），再开始新的编码。
+    // 海峰五笔：已打满四码时，第五码先把首选顶上屏（空码则清除），再开始新的编码；
+    // 设置里关掉“第五码顶字”时，四码之后的字母不收。
+    if (_IsComposing() && _candidateMode == CANDIDATE_INCREMENTAL && pCompositionProcessorEngine->GetVirtualKeyLength() >= 4 && !settings.topCommit)
+    {
+        return S_OK;
+    }
     if (_IsComposing() && pCompositionProcessorEngine->GetVirtualKeyLength() >= 4)
     {
         const WCHAR *pwchSelected = nullptr;
@@ -147,7 +156,20 @@ HRESULT CSampleIME::_HandleCompositionInput(TfEditCookie ec, _In_ ITfContext *pC
 
     if ((_pCandidateListUIPresenter != nullptr) && (_candidateMode != CANDIDATE_INCREMENTAL))
     {
-        _HandleCompositionFinalize(ec, pContext, FALSE);
+        if (_candidateMode == CANDIDATE_WITH_NEXT_COMPOSITION && _IsComposing())
+        {
+            _HandleComplete(ec, pContext);   // 海峰五笔：列着联想词语时打字，刚选的字词照原样上屏
+        }
+        else
+        {
+            _HandleCompositionFinalize(ec, pContext, FALSE);
+        }
+    }
+
+    // 海峰五笔：每页候选个数改了，开始新编码时换选重键范围
+    if (!_IsComposing())
+    {
+        pCompositionProcessorEngine->RefreshCandidateListRange();
     }
 
     // Start the new (std::nothrow) compositon if there is no composition.
@@ -180,10 +202,25 @@ HRESULT CSampleIME::_HandleCompositionInput(TfEditCookie ec, _In_ ITfContext *pC
 
     _HandleCompositionInputWorker(pCompositionProcessorEngine, ec, pContext);
 
-    // 海峰五笔：四码唯一，自动上屏。
-    if (pCompositionProcessorEngine->GetVirtualKeyLength() == 4 && _incrementalCandidateCount == 1 && _pCandidateListUIPresenter)
+    if (pCompositionProcessorEngine->GetVirtualKeyLength() == 4)
     {
-        _HandleCandidateFinalize(ec, pContext);
+        if (_incrementalCandidateCount == 0)
+        {
+            // 海峰五笔：四码空码，按设置提示音、自动清除
+            if (settings.emptyBeep)
+            {
+                MessageBeep(MB_OK);
+            }
+            if (settings.emptyAutoClear)
+            {
+                _HandleCancel(ec, pContext);
+            }
+        }
+        else if (_incrementalCandidateCount == 1 && _pCandidateListUIPresenter && settings.autoCommit)
+        {
+            // 海峰五笔：四码唯一，自动上屏（打开联想词语时接着列出联想）
+            _HandleCandidateWorker(ec, pContext);
+        }
     }
 
 Exit:
@@ -509,7 +546,12 @@ Exit:
 HRESULT CSampleIME::_HandleCompositionPunctuation(TfEditCookie ec, _In_ ITfContext *pContext, WCHAR wch)
 {
     // 海峰五笔：正在打编码时，先上屏首选（空码则清除编码），结束输入状态，再出标点。
-    if (_IsComposing())
+    // 列着联想词语时，刚选的字词照原样上屏。
+    if (_IsComposing() && _candidateMode == CANDIDATE_WITH_NEXT_COMPOSITION)
+    {
+        _HandleComplete(ec, pContext);
+    }
+    else if (_IsComposing())
     {
         const WCHAR *pwchSelected = nullptr;
         DWORD_PTR selectedLen = 0;

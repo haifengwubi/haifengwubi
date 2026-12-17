@@ -6,6 +6,7 @@
 // Copyright (c) Microsoft Corporation. All rights reserved
 
 #include "Private.h"
+#include "HfwbSettings.h"
 #include "Globals.h"
 #include "SampleIME.h"
 #include "CandidateListUIPresenter.h"
@@ -72,9 +73,10 @@ BOOL CSampleIME::_IsKeyEaten(_In_ ITfContext *pContext, UINT codeIn, _Out_ UINT 
     CCompartment CompartmentDoubleSingleByte(_pThreadMgr, _tfClientId, Global::SampleIMEGuidCompartmentDoubleSingleByte);
     CompartmentDoubleSingleByte._GetCompartmentBOOL(isDoubleSingleByte);
 
-    BOOL isPunctuation = FALSE;
-    CCompartment CompartmentPunctuation(_pThreadMgr, _tfClientId, Global::SampleIMEGuidCompartmentPunctuation);
-    CompartmentPunctuation._GetCompartmentBOOL(isPunctuation);
+    // 海峰五笔：中文标点与否取自设置（Ctrl+. 和语言栏菜单改的也是这一项），所有程序一致
+    HfwbSettings settings;
+    HfwbSettingsGet(&settings);
+    BOOL isPunctuation = settings.halfWidthPunctuation ? FALSE : TRUE;
 
     if (pKeyState)
     {
@@ -140,13 +142,28 @@ BOOL CSampleIME::_IsKeyEaten(_In_ ITfContext *pContext, UINT codeIn, _Out_ UINT 
     }
 
     //
+    // 海峰五笔：分号、引号选第二、三个候选（设置里打开时；本页候选不够时由处理函数照常出标点）
+    //
+    if (settings.semicolonQuoteSelect && (wch == L';' || wch == L'\'') && _IsComposing()
+        && _candidateMode == CANDIDATE_INCREMENTAL && Global::ModifiersValue == 0)
+    {
+        if (pKeyState)
+        {
+            pKeyState->Category = CATEGORY_CANDIDATE;
+            pKeyState->Function = FUNCTION_SELECT_BY_NUMBER;
+        }
+        return TRUE;
+    }
+
+    //
     // Punctuation
     //
     if (pCompositionProcessorEngine->IsPunctuation(wch))
     {
         // 海峰五笔：打编码时按标点，先上屏首选再出标点；数字后的句号、逗号、冒号保持英文。
         BOOL isAfterDigit = _lastKeyWasDigit && !_IsComposing() && (wch == L'.' || wch == L',' || wch == L':');
-        if ((_candidateMode == CANDIDATE_NONE || _candidateMode == CANDIDATE_INCREMENTAL) && isPunctuation && !isAfterDigit)
+        if ((_candidateMode == CANDIDATE_NONE || _candidateMode == CANDIDATE_INCREMENTAL || _candidateMode == CANDIDATE_WITH_NEXT_COMPOSITION)
+            && isPunctuation && !isAfterDigit)
         {
             if (pKeyState)
             {
@@ -410,10 +427,19 @@ STDAPI CSampleIME::OnKeyUp(ITfContext *pContext, WPARAM wParam, LPARAM lParam, B
 
 STDAPI CSampleIME::OnPreservedKey(ITfContext *pContext, REFGUID rguid, BOOL *pIsEaten)
 {
-	pContext;
-
     CCompositionProcessorEngine *pCompositionProcessorEngine;
     pCompositionProcessorEngine = _pCompositionProcessorEngine;
+
+    // 海峰五笔：切换中英文时，已打的编码按设置作为字母上屏或清除；列着联想词语时刚选的字词照原样上屏
+    if (pContext && _IsComposing() && pCompositionProcessorEngine->IsImeModeToggleKey(rguid))
+    {
+        HfwbSettings settings;
+        HfwbSettingsGet(&settings);
+        _KEYSTROKE_STATE keyState;
+        keyState.Category = CATEGORY_COMPOSING;
+        keyState.Function = (settings.switchCommitsCode || _candidateMode == CANDIDATE_WITH_NEXT_COMPOSITION) ? FUNCTION_FINALIZE_TEXTSTORE : FUNCTION_CANCEL;
+        _InvokeKeyHandler(pContext, 0, 0, 0, keyState);
+    }
 
     pCompositionProcessorEngine->OnPreservedKey(rguid, pIsEaten, _GetThreadMgr(), _GetClientId());
 

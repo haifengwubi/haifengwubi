@@ -1,0 +1,112 @@
+// 海峰五笔设置程序的资源
+#pragma code_page(65001)
+
+#include <winres.h>
+#include "settings_resource.h"
+#include "hfwb_version.h"
+
+LANGUAGE LANG_CHINESE, SUBLANG_CHINESE_SIMPLIFIED
+
+IDI_APP ICON "..\\image\\hf86.ico"
+
+IDD_PAGE_APPEARANCE DIALOGEX 0, 0, 252, 190
+STYLE DS_SETFONT | DS_FIXEDSYS | WS_CHILD | WS_DISABLED | WS_CAPTION
+CAPTION "外观"
+FONT 9, "Microsoft YaHei UI", 400, 0, 0x86
+BEGIN
+    GROUPBOX        "候选窗口", IDC_STATIC, 7, 7, 238, 114
+    LTEXT           "排列方向：", IDC_STATIC, 18, 24, 72, 10
+    COMBOBOX        IDC_ORIENTATION, 94, 22, 140, 80, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "字体：", IDC_STATIC, 18, 43, 72, 10
+    COMBOBOX        IDC_FONT, 94, 41, 140, 220, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "字号：", IDC_STATIC, 18, 62, 72, 10
+    COMBOBOX        IDC_FONTSIZE, 94, 60, 140, 140, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "每页候选个数：", IDC_STATIC, 18, 81, 72, 10
+    COMBOBOX        IDC_PAGESIZE, 94, 79, 140, 140, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "深浅色：", IDC_STATIC, 18, 100, 72, 10
+    COMBOBOX        IDC_THEME, 94, 98, 140, 80, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "所选字体里没有的字，系统会自动换用别的字体显示。生僻字显示成方框时，可以装一种收字多的字体（例如收有扩展区汉字的宋体、明体），再在这里选用。", IDC_STATIC, 7, 130, 238, 40
+END
+
+IDD_PAGE_INPUT DIALOGEX 0, 0, 252, 190
+STYLE DS_SETFONT | DS_FIXEDSYS | WS_CHILD | WS_DISABLED | WS_CAPTION
+CAPTION "输入"
+FONT 9, "Microsoft YaHei UI", 400, 0, 0x86
+BEGIN
+    GROUPBOX        "中英文切换", IDC_STATIC, 7, 7, 238, 60
+    LTEXT           "切换键：", IDC_STATIC, 18, 24, 84, 10
+    COMBOBOX        IDC_SWITCHKEY, 104, 22, 130, 80, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "切换时已打的编码：", IDC_STATIC, 18, 43, 84, 10
+    COMBOBOX        IDC_SWITCHCODE, 104, 41, 130, 80, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    GROUPBOX        "按键", IDC_STATIC, 7, 74, 238, 92
+    LTEXT           "回车键：", IDC_STATIC, 18, 91, 84, 10
+    COMBOBOX        IDC_ENTER, 104, 89, 130, 80, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    AUTOCHECKBOX    "使用半角标点符号", IDC_HALFPUNCT, 18, 110, 216, 10
+    LTEXT           "Ctrl+. 或右键单击任务栏的“中/英”图标也能切换中英文标点。", IDC_STATIC, 30, 122, 204, 18
+    AUTOCHECKBOX    "用分号、引号选第二、三个候选", IDC_SEMIQUOTE, 18, 144, 216, 10
+END
+
+IDD_PAGE_WUBI DIALOGEX 0, 0, 252, 190
+STYLE DS_SETFONT | DS_FIXEDSYS | WS_CHILD | WS_DISABLED | WS_CAPTION
+CAPTION "五笔"
+FONT 9, "Microsoft YaHei UI", 400, 0, 0x86
+BEGIN
+    GROUPBOX        "上屏", IDC_STATIC, 7, 7, 238, 78
+    AUTOCHECKBOX    "四码唯一时自动上屏", IDC_AUTOCOMMIT, 18, 22, 216, 10
+    AUTOCHECKBOX    "打第五码时把首选顶上屏", IDC_TOPCOMMIT, 18, 37, 216, 10
+    AUTOCHECKBOX    "四码空码时自动清除", IDC_EMPTYCLEAR, 18, 52, 216, 10
+    AUTOCHECKBOX    "四码空码时提示音", IDC_EMPTYBEEP, 18, 67, 216, 10
+    GROUPBOX        "候选", IDC_STATIC, 7, 92, 238, 92
+    AUTOCHECKBOX    "逐码提示", IDC_CODEHINTS, 18, 107, 216, 10
+    LTEXT           "打一至三码时，接着列出再打一码能出的字词，并用小字标出还差的那一码。", IDC_STATIC, 30, 120, 204, 18
+    LTEXT           "字符集：", IDC_STATIC, 18, 146, 48, 10
+    COMBOBOX        IDC_CHARSET, 68, 144, 166, 80, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "只限制汉字，标点和符号不受影响。", IDC_STATIC, 68, 162, 166, 10
+END
+
+IDD_PAGE_LEXICON DIALOGEX 0, 0, 252, 190
+STYLE DS_SETFONT | DS_FIXEDSYS | WS_CHILD | WS_DISABLED | WS_CAPTION
+CAPTION "词库"
+FONT 9, "Microsoft YaHei UI", 400, 0, 0x86
+BEGIN
+    GROUPBOX        "调整词频", IDC_STATIC, 7, 7, 238, 52
+    AUTOCHECKBOX    "常用的候选自动往前排（一码、二码简码不变）", IDC_ADJUSTFREQ, 18, 22, 216, 10
+    PUSHBUTTON      "清除调频记录", IDC_CLEARFREQ, 18, 37, 84, 15
+    GROUPBOX        "联想词语", IDC_STATIC, 7, 65, 238, 44
+    AUTOCHECKBOX    "上屏后列出以它开头的常用词", IDC_ASSOC, 18, 80, 216, 10
+    LTEXT           "按数字键选用；按空格、Esc 或接着打字就收起。", IDC_STATIC, 30, 93, 204, 10
+    GROUPBOX        "自定义短语", IDC_STATIC, 7, 115, 238, 56
+    AUTOCHECKBOX    "使用自定义短语", IDC_PHRASES, 18, 131, 120, 10
+    PUSHBUTTON      "编辑自定义短语…", IDC_EDITPHRASES, 146, 128, 88, 15
+    LTEXT           "给常用的字词、地址等定个编码，排在候选最前面；保存后马上生效。", IDC_STATIC, 18, 148, 216, 18
+    CONTROL         "", IDC_ABOUT, "SysLink", WS_TABSTOP, 7, 176, 238, 10
+END
+
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION HFWB_VERSION_COMMA
+ PRODUCTVERSION HFWB_VERSION_COMMA
+ FILEFLAGSMASK 0x3fL
+ FILEFLAGS 0x0L
+ FILEOS VOS_NT_WINDOWS32
+ FILETYPE VFT_APP
+ FILESUBTYPE VFT2_UNKNOWN
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "080404b0"
+        BEGIN
+            VALUE "CompanyName", "孙海峰"
+            VALUE "FileDescription", "海峰五笔设置"
+            VALUE "FileVersion", HFWB_VERSION_STR
+            VALUE "InternalName", "hfwb-settings"
+            VALUE "LegalCopyright", "Copyright (C) 孙海峰. 0BSD License."
+            VALUE "OriginalFilename", "hfwb-settings.exe"
+            VALUE "ProductName", "海峰五笔"
+            VALUE "ProductVersion", HFWB_VERSION_STR
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x804, 1200
+    END
+END

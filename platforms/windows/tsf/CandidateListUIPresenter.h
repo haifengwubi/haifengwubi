@@ -79,6 +79,7 @@ public:
     VOID _SetFillColor(HBRUSH hBrush);
 
     DWORD_PTR _GetSelectedCandidateString(_Outptr_result_maybenull_ const WCHAR **ppwchCandidateString);
+    DWORD_PTR _GetSelectedCandidateHint(_Outptr_result_maybenull_ const WCHAR **ppwchHint);
     BOOL _SetSelectionInPage(int nPos) { return _pCandidateWnd->_SetSelectionInPage(nPos); }
 
     BOOL _MoveSelection(_In_ int offSet);

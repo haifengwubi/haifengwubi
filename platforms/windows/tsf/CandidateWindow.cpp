@@ -4,701 +4,433 @@
 // PARTICULAR PURPOSE.
 //
 // Copyright (c) Microsoft Corporation. All rights reserved
+//
+// 海峰五笔：候选窗，见 CandidateWindow.h。
 
 #include "Private.h"
 #include "Globals.h"
 #include "BaseWindow.h"
 #include "CandidateWindow.h"
 
+#include <dwmapi.h>
+
+namespace
+{
+    const DWORD kDwmCornerPreference = 33;   // DWMWA_WINDOW_CORNER_PREFERENCE（Windows 11）
+    const DWORD kDwmBorderColor = 34;        // DWMWA_BORDER_COLOR（Windows 11）
+    const int kDwmRound = 2;                 // DWMWCP_ROUND
+
+    UINT WindowDpi(HWND hwnd)
+    {
+        typedef UINT (WINAPI *GetDpiForWindowFn)(HWND);
+        static GetDpiForWindowFn getDpiForWindow = reinterpret_cast<GetDpiForWindowFn>(
+            GetProcAddress(GetModuleHandleW(L"user32.dll"), "GetDpiForWindow"));
+        if (getDpiForWindow && hwnd)
+        {
+            UINT dpi = getDpiForWindow(hwnd);
+            if (dpi)
+            {
+                return dpi;
+            }
+        }
+        HDC dc = GetDC(hwnd);
+        UINT dpi = dc ? static_cast<UINT>(GetDeviceCaps(dc, LOGPIXELSY)) : 96;
+        if (dc)
+        {
+            ReleaseDC(hwnd, dc);
+        }
+        return dpi ? dpi : 96;
+    }
+}
+
 //+---------------------------------------------------------------------------
 //
-// ctor
+// ctor / dtor
 //
 //----------------------------------------------------------------------------
 
 CCandidateWindow::CCandidateWindow(_In_ CANDWNDCALLBACK pfnCallback, _In_ void *pv, _In_ CCandidateRange *pIndexRange, _In_ BOOL isStoreAppMode)
 {
     _currentSelection = 0;
-
-    _SetTextColor(CANDWND_ITEM_COLOR, GetSysColor(COLOR_WINDOW));    // text color is black
-    _SetFillColor((HBRUSH)(COLOR_WINDOW+1));
-
     _pIndexRange = pIndexRange;
-
     _pfnCallback = pfnCallback;
     _pObj = pv;
-
-    _pShadowWnd = nullptr;
-
-    _cyRow = CANDWND_ROW_WIDTH;
-    _cxTitle = 0;
-
-    _pVScrollBarWnd = nullptr;
-
-    _wndWidth = 0;
-
-    _dontAdjustOnEmptyItemPage = FALSE;
-
     _isStoreAppMode = isStoreAppMode;
+    _size.cx = _size.cy = 0;
+    SetRectEmpty(&_anchor);
+    _hasAnchor = FALSE;
+    _wantShow = FALSE;
+    _shown = FALSE;
+    _roundedByDwm = FALSE;
+    _hover = CANDIDATE_HIT_NONE;
+    _trackingMouse = FALSE;
 }
-
-//+---------------------------------------------------------------------------
-//
-// dtor
-//
-//----------------------------------------------------------------------------
 
 CCandidateWindow::~CCandidateWindow()
 {
     _ClearList();
-    _DeleteShadowWnd();
-    _DeleteVScrollBarWnd();
 }
 
 //+---------------------------------------------------------------------------
 //
 // _Create
 //
-// CandidateWinow is the top window
 //----------------------------------------------------------------------------
 
 BOOL CCandidateWindow::_Create(ATOM atom, _In_ UINT wndWidth, _In_opt_ HWND parentWndHandle)
 {
-    BOOL ret = FALSE;
-    _wndWidth = wndWidth;
-
-    ret = _CreateMainWindow(atom, parentWndHandle);
-    if (FALSE == ret)
-    {
-        goto Exit;
-    }
-
-    ret = _CreateBackGroundShadowWindow();
-    if (FALSE == ret)
-    {
-        goto Exit;
-    }
-
-    ret = _CreateVScrollWindow();
-    if (FALSE == ret)
-    {
-        goto Exit;
-    }
-
-    _ResizeWindow();
-
-Exit:
-    return TRUE;
-}
-
-BOOL CCandidateWindow::_CreateMainWindow(ATOM atom, _In_opt_ HWND parentWndHandle)
-{
+    wndWidth;
     _SetUIWnd(this);
-
-    if (!CBaseWindow::_Create(atom,
-        WS_EX_TOPMOST | WS_EX_TOOLWINDOW,
-        WS_BORDER | WS_POPUP,
-        NULL, 0, 0, parentWndHandle))
+    if (!CBaseWindow::_Create(atom, WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE, WS_POPUP,
+                              NULL, 0, 0, parentWndHandle))
     {
         return FALSE;
     }
-
+    // Windows 11：系统画圆角、细边框和阴影；Windows 10 不认这一项，改由自己画边框。
+    int preference = kDwmRound;
+    _roundedByDwm = SUCCEEDED(DwmSetWindowAttribute(_GetWnd(), kDwmCornerPreference, &preference, sizeof(preference)));
     return TRUE;
 }
-
-BOOL CCandidateWindow::_CreateBackGroundShadowWindow()
-{
-    _pShadowWnd = new (std::nothrow) CShadowWindow(this);
-    if (_pShadowWnd == nullptr)
-    {
-        return FALSE;
-    }
-
-    if (!_pShadowWnd->_Create(Global::AtomShadowWindow,
-        WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_LAYERED,
-        WS_DISABLED | WS_POPUP, this))
-    {
-        _DeleteShadowWnd();
-        return FALSE;
-    }
-
-    return TRUE;
-}
-
-BOOL CCandidateWindow::_CreateVScrollWindow()
-{
-    BOOL ret = FALSE;
-
-    SHELL_MODE shellMode = _isStoreAppMode ? STOREAPP : DESKTOP;
-    CScrollBarWindowFactory* pFactory = CScrollBarWindowFactory::Instance();
-    _pVScrollBarWnd = pFactory->MakeScrollBarWindow(shellMode);
-
-    if (_pVScrollBarWnd == nullptr)
-    {
-        _DeleteShadowWnd();
-        goto Exit;
-    }
-
-    _pVScrollBarWnd->_SetUIWnd(this);
-
-    if (!_pVScrollBarWnd->_Create(Global::AtomScrollBarWindow, WS_EX_TOPMOST | WS_EX_TOOLWINDOW, WS_CHILD, this))
-    {
-        _DeleteVScrollBarWnd();
-        _DeleteShadowWnd();
-        goto Exit;
-    }
-    
-    ret = TRUE;
-
-Exit:
-    pFactory->Release();
-    return ret;
-}
-
-void CCandidateWindow::_ResizeWindow()
-{
-    SIZE size = {0, 0};
-
-    _cxTitle = max(_cxTitle, size.cx + 2 * GetSystemMetrics(SM_CXFRAME));
-
-    int candidateListPageCnt = _pIndexRange->Count();
-    CBaseWindow::_Resize(0, 0, _cxTitle, _cyRow * candidateListPageCnt);
-
-    RECT rcCandRect = {0, 0, 0, 0};
-    _GetClientRect(&rcCandRect);
-
-    int letf = rcCandRect.right - GetSystemMetrics(SM_CXVSCROLL) * 2 - CANDWND_BORDER_WIDTH;
-    int top = rcCandRect.top + CANDWND_BORDER_WIDTH;
-    int width = GetSystemMetrics(SM_CXVSCROLL) * 2;
-    int height = rcCandRect.bottom - rcCandRect.top - CANDWND_BORDER_WIDTH * 2;
-
-    _pVScrollBarWnd->_Resize(letf, top, width, height);
-}
-
-//+---------------------------------------------------------------------------
-//
-// _Move
-//
-//----------------------------------------------------------------------------
 
 void CCandidateWindow::_Move(int x, int y)
 {
     CBaseWindow::_Move(x, y);
 }
 
-//+---------------------------------------------------------------------------
-//
-// _Show
-//
-//----------------------------------------------------------------------------
-
 void CCandidateWindow::_Show(BOOL isShowWnd)
 {
-    if (_pShadowWnd)
+    _wantShow = isShowWnd;
+    _ApplyVisibility();
+}
+
+void CCandidateWindow::_SetAnchorRect(_In_ const RECT *prcTextExtent)
+{
+    if (!prcTextExtent)
     {
-        _pShadowWnd->_Show(isShowWnd);
+        return;
     }
-    CBaseWindow::_Show(isShowWnd);
+    _anchor = *prcTextExtent;
+    _hasAnchor = TRUE;
+    _Relayout();
+}
+
+void CCandidateWindow::_InvalidateRect()
+{
+    _Relayout();
+    CBaseWindow::_InvalidateRect();
 }
 
 //+---------------------------------------------------------------------------
 //
-// _SetTextColor
-// _SetFillColor
+// 排版与位置
 //
 //----------------------------------------------------------------------------
 
-VOID CCandidateWindow::_SetTextColor(_In_ COLORREF crColor, _In_ COLORREF crBkColor)
+UINT CCandidateWindow::_PageSize()
 {
-    _crTextColor = _AdjustTextColor(crColor, crBkColor);
-    _crBkColor = crBkColor;
+    UINT size = _pIndexRange ? _pIndexRange->Count() : 0;
+    return size ? size : 5;
 }
 
-VOID CCandidateWindow::_SetFillColor(_In_ HBRUSH hBrush)
+void CCandidateWindow::_RebuildPageIndex()
 {
-    _brshBkColor = hBrush;
+    _PageIndex.Clear();
+    UINT pageSize = _PageSize();
+    UINT count = _candidateList.Count();
+    UINT pages = count ? (count + pageSize - 1) / pageSize : 1;
+    for (UINT i = 0; i < pages; i++)
+    {
+        UINT *p = _PageIndex.Append();
+        if (p)
+        {
+            *p = i * pageSize;
+        }
+    }
+}
+
+UINT CCandidateWindow::_PageStart(UINT page)
+{
+    if (page < _PageIndex.Count())
+    {
+        return *_PageIndex.GetAt(page);
+    }
+    return page * _PageSize();
+}
+
+void CCandidateWindow::_BuildView(_Out_ CandidateView *pView)
+{
+    pView->items.clear();
+    pView->selected = -1;
+    pView->hasPrevious = FALSE;
+    pView->hasNext = FALSE;
+    UINT page = 0;
+    if (FAILED(_GetCurrentPage(&page)))
+    {
+        return;
+    }
+    UINT start = _PageStart(page);
+    UINT end = page + 1 < _PageIndex.Count() ? _PageStart(page + 1) : _candidateList.Count();
+    UINT pageSize = _PageSize();
+    if (end > start + pageSize)
+    {
+        end = start + pageSize;
+    }
+    for (UINT i = start; i < end && i < _candidateList.Count(); i++)
+    {
+        CCandidateListItem *pItem = _candidateList.GetAt(i);
+        CandidateViewItem item = {};
+        item.text = pItem->_ItemString.Get();
+        item.textLength = static_cast<UINT32>(pItem->_ItemString.GetLength());
+        item.hint = pItem->_FindKeyCode.Get();
+        item.hintLength = static_cast<UINT32>(pItem->_FindKeyCode.GetLength());
+        UINT label = (i - start) < _pIndexRange->Count() ? *_pIndexRange->GetAt(i - start) : (i - start + 1);
+        StringCchPrintf(item.index, ARRAYSIZE(item.index), L"%u", label % 10);
+        pView->items.push_back(item);
+    }
+    if (_currentSelection >= start && _currentSelection < end)
+    {
+        pView->selected = static_cast<int>(_currentSelection - start);
+    }
+    pView->hasPrevious = page > 0;
+    pView->hasNext = page + 1 < _PageIndex.Count();
+}
+
+void CCandidateWindow::_Relayout()
+{
+    HWND hwnd = _GetWnd();
+    if (!hwnd)
+    {
+        return;
+    }
+    HfwbSettings settings;
+    HfwbSettingsGet(&settings);
+    _BuildView(&_view);
+    if (_view.items.empty())
+    {
+        _ApplyVisibility();
+        return;
+    }
+    // 先按窗口当前所在显示器的 DPI 排一次；挪到编码处后若 DPI 变了（换了显示器），再排一次。
+    for (int pass = 0; pass < 2; pass++)
+    {
+        UINT dpi = WindowDpi(hwnd);
+        _renderer.Prepare(settings, dpi);
+        _renderer.SetDrawBorder(!_roundedByDwm);
+        _size = _renderer.Layout(_view);
+        _PlaceWindow(dpi);
+        if (WindowDpi(hwnd) == dpi)
+        {
+            break;
+        }
+    }
+    if (_roundedByDwm)
+    {
+        COLORREF border = _renderer.BorderColor();
+        DwmSetWindowAttribute(hwnd, kDwmBorderColor, &border, sizeof(border));
+    }
+    _hover = CANDIDATE_HIT_NONE;
+    _ApplyVisibility();
+}
+
+void CCandidateWindow::_PlaceWindow(UINT dpi)
+{
+    HWND hwnd = _GetWnd();
+    if (!hwnd || _size.cx <= 0 || _size.cy <= 0)
+    {
+        return;
+    }
+    int x = 0, y = 0;
+    if (_hasAnchor)
+    {
+        int gap = MulDiv(2, dpi, 96);
+        RECT work = {};
+        MONITORINFO mi = { sizeof(mi) };
+        if (GetMonitorInfo(MonitorFromRect(&_anchor, MONITOR_DEFAULTTONEAREST), &mi))
+        {
+            work = mi.rcWork;
+        }
+        else
+        {
+            SystemParametersInfo(SPI_GETWORKAREA, 0, &work, 0);
+        }
+        x = _anchor.left;
+        y = _anchor.bottom + gap;
+        if (y + _size.cy > work.bottom)
+        {
+            int above = _anchor.top - gap - _size.cy;
+            y = above >= work.top ? above : max(static_cast<int>(work.top), static_cast<int>(work.bottom) - _size.cy);
+        }
+        if (x + _size.cx > work.right)
+        {
+            x = work.right - _size.cx;
+        }
+        if (x < work.left)
+        {
+            x = work.left;
+        }
+    }
+    else
+    {
+        RECT rc;
+        GetWindowRect(hwnd, &rc);
+        x = rc.left;
+        y = rc.top;
+    }
+    SetWindowPos(hwnd, HWND_TOPMOST, x, y, _size.cx, _size.cy, SWP_NOACTIVATE | SWP_NOOWNERZORDER);
+}
+
+void CCandidateWindow::_ApplyVisibility()
+{
+    HWND hwnd = _GetWnd();
+    if (!hwnd)
+    {
+        return;
+    }
+    BOOL show = _wantShow && _hasAnchor && _candidateList.Count() > 0 && _size.cx > 0;
+    if (show != _shown)
+    {
+        _shown = show;
+        ShowWindow(hwnd, show ? SW_SHOWNA : SW_HIDE);
+    }
 }
 
 //+---------------------------------------------------------------------------
 //
 // _WindowProcCallback
 //
-// Cand window proc.
 //----------------------------------------------------------------------------
-
-const int PageCountPosition = 1;
-const int StringPosition = 4;
 
 LRESULT CALLBACK CCandidateWindow::_WindowProcCallback(_In_ HWND wndHandle, UINT uMsg, _In_ WPARAM wParam, _In_ LPARAM lParam)
 {
     switch (uMsg)
     {
     case WM_CREATE:
-        {
-            HDC dcHandle = nullptr;
-
-            dcHandle = GetDC(wndHandle);
-            if (dcHandle)
-            {
-                HFONT hFontOld = (HFONT)SelectObject(dcHandle, Global::defaultlFontHandle);
-                GetTextMetrics(dcHandle, &_TextMetric);
-
-                _cxTitle = _TextMetric.tmMaxCharWidth * _wndWidth;
-                SelectObject(dcHandle, hFontOld);
-                ReleaseDC(wndHandle, dcHandle);
-            }
-        }
         return 0;
 
-    case WM_DESTROY:
-        _DeleteShadowWnd();
-        return 0;
+    case WM_ERASEBKGND:
+        return 1;   // 整个客户区由 _OnPaint 画，免得闪
 
     case WM_WINDOWPOSCHANGED:
-        {
-            WINDOWPOS* pWndPos = (WINDOWPOS*)lParam;
-
-            // move shadow
-            if (_pShadowWnd)
-            {
-                _pShadowWnd->_OnOwnerWndMoved((pWndPos->flags & SWP_NOSIZE) == 0);
-            }
-
-            // move v-scroll
-            if (_pVScrollBarWnd)
-            {
-                _pVScrollBarWnd->_OnOwnerWndMoved((pWndPos->flags & SWP_NOSIZE) == 0);
-            }
-
-            _FireMessageToLightDismiss(wndHandle, pWndPos);
-        }
-        break;
-
-    case WM_WINDOWPOSCHANGING:
-        {
-            WINDOWPOS* pWndPos = (WINDOWPOS*)lParam;
-
-            // show/hide shadow
-            if (_pShadowWnd)
-            {
-                if ((pWndPos->flags & SWP_HIDEWINDOW) != 0)
-                {
-                    _pShadowWnd->_Show(FALSE);
-                }
-
-                // don't go behaind of shadow
-                if (((pWndPos->flags & SWP_NOZORDER) == 0) && (pWndPos->hwndInsertAfter == _pShadowWnd->_GetWnd()))
-                {
-                    pWndPos->flags |= SWP_NOZORDER;
-                }
-
-                _pShadowWnd->_OnOwnerWndMoved((pWndPos->flags & SWP_NOSIZE) == 0);
-            }
-
-            // show/hide v-scroll
-            if (_pVScrollBarWnd)
-            {
-                if ((pWndPos->flags & SWP_HIDEWINDOW) != 0)
-                {
-                    _pVScrollBarWnd->_Show(FALSE);
-                }
-
-                _pVScrollBarWnd->_OnOwnerWndMoved((pWndPos->flags & SWP_NOSIZE) == 0);
-            }
-        }
-        break;
-
-    case WM_SHOWWINDOW:
-        // show/hide shadow
-        if (_pShadowWnd)
-        {
-            _pShadowWnd->_Show((BOOL)wParam);
-        }
-
-        // show/hide v-scroll
-        if (_pVScrollBarWnd)
-        {
-            _pVScrollBarWnd->_Show((BOOL)wParam);
-        }
+        _FireMessageToLightDismiss(wndHandle, (WINDOWPOS*)lParam);
         break;
 
     case WM_PAINT:
         {
-            HDC dcHandle = nullptr;
             PAINTSTRUCT ps;
-
-            dcHandle = BeginPaint(wndHandle, &ps);
+            HDC dcHandle = BeginPaint(wndHandle, &ps);
             _OnPaint(dcHandle, &ps);
-            _DrawBorder(wndHandle, CANDWND_BORDER_WIDTH*2);
             EndPaint(wndHandle, &ps);
         }
         return 0;
 
     case WM_SETCURSOR:
         {
-            POINT cursorPoint;
-
-            GetCursorPos(&cursorPoint);
-            MapWindowPoints(NULL, wndHandle, &cursorPoint, 1);
-
-            // handle mouse message
-            _HandleMouseMsg(HIWORD(lParam), cursorPoint);
+            POINT pt;
+            GetCursorPos(&pt);
+            ScreenToClient(wndHandle, &pt);
+            int hit = _renderer.HitTest(pt);
+            BOOL clickable = hit >= 0 || (hit == CANDIDATE_HIT_PREVIOUS && _view.hasPrevious) || (hit == CANDIDATE_HIT_NEXT && _view.hasNext);
+            SetCursor(LoadCursor(NULL, clickable ? IDC_HAND : IDC_ARROW));
         }
         return 1;
 
     case WM_MOUSEMOVE:
-    case WM_LBUTTONDOWN:
-    case WM_MBUTTONDOWN:
-    case WM_RBUTTONDOWN:
-    case WM_LBUTTONUP:
-    case WM_MBUTTONUP:
-    case WM_RBUTTONUP:
         {
             POINT point;
-
             POINTSTOPOINT(point, MAKEPOINTS(lParam));
-
-            // handle mouse message
-            _HandleMouseMsg(uMsg, point);
+            _OnMouseMove(point);
         }
-		// we processes this message, it should return zero. 
+        return 0;
+
+    case WM_MOUSELEAVE:
+        _trackingMouse = FALSE;
+        if (_hover != CANDIDATE_HIT_NONE)
+        {
+            _hover = CANDIDATE_HIT_NONE;
+            InvalidateRect(wndHandle, NULL, FALSE);
+        }
+        return 0;
+
+    case WM_LBUTTONDOWN:
+        {
+            POINT point;
+            POINTSTOPOINT(point, MAKEPOINTS(lParam));
+            _OnLButtonDown(point);
+        }
+        return 0;
+
+    case WM_LBUTTONUP:
+    case WM_MBUTTONDOWN:
+    case WM_MBUTTONUP:
+    case WM_RBUTTONDOWN:
+    case WM_RBUTTONUP:
         return 0;
 
     case WM_MOUSEACTIVATE:
-        {
-            WORD mouseEvent = HIWORD(lParam);
-            if (mouseEvent == WM_LBUTTONDOWN || 
-                mouseEvent == WM_RBUTTONDOWN || 
-                mouseEvent == WM_MBUTTONDOWN) 
-            {
-                return MA_NOACTIVATE;
-            }
-        }
-        break;
+        return MA_NOACTIVATE;
 
     case WM_POINTERACTIVATE:
         return PA_NOACTIVATE;
-
-    case WM_VSCROLL:
-        _OnVScroll(LOWORD(wParam), HIWORD(wParam));
-        return 0;
     }
 
     return DefWindowProc(wndHandle, uMsg, wParam, lParam);
 }
 
-//+---------------------------------------------------------------------------
-//
-// _HandleMouseMsg
-//
-//----------------------------------------------------------------------------
-
-void CCandidateWindow::_HandleMouseMsg(_In_ UINT mouseMsg, _In_ POINT point)
-{
-    switch (mouseMsg)
-    {
-    case WM_MOUSEMOVE:
-        _OnMouseMove(point);
-        break;
-    case WM_LBUTTONDOWN:
-        _OnLButtonDown(point);
-        break;
-    case WM_LBUTTONUP:
-        _OnLButtonUp(point);
-        break;
-    }
-}
-
-//+---------------------------------------------------------------------------
-//
-// _OnPaint
-//
-//----------------------------------------------------------------------------
-
 void CCandidateWindow::_OnPaint(_In_ HDC dcHandle, _In_ PAINTSTRUCT *pPaintStruct)
 {
-    SetBkMode(dcHandle, TRANSPARENT);
-
-    HFONT hFontOld = (HFONT)SelectObject(dcHandle, Global::defaultlFontHandle);
-
-    FillRect(dcHandle, &pPaintStruct->rcPaint, _brshBkColor);
-
-    UINT currentPageIndex = 0;
-    UINT currentPage = 0;
-
-    if (FAILED(_GetCurrentPage(&currentPage)))
-    {
-        goto cleanup;
-    }
-    
-    _AdjustPageIndex(currentPage, currentPageIndex);
-
-    _DrawList(dcHandle, currentPageIndex, &pPaintStruct->rcPaint);
-
-cleanup:
-    SelectObject(dcHandle, hFontOld);
+    pPaintStruct;
+    RECT client = {};
+    GetClientRect(_GetWnd(), &client);
+    _renderer.Paint(dcHandle, client, _view, _hover);
 }
-
-//+---------------------------------------------------------------------------
-//
-// _OnLButtonDown
-//
-//----------------------------------------------------------------------------
-
-void CCandidateWindow::_OnLButtonDown(POINT pt)
-{
-    RECT rcWindow = {0, 0, 0, 0};;
-    _GetClientRect(&rcWindow);
-
-    int cyLine = _cyRow;
-    
-    UINT candidateListPageCnt = _pIndexRange->Count();
-    UINT index = 0;
-    int currentPage = 0;
-
-    if (FAILED(_GetCurrentPage(&currentPage)))
-    {
-        return;
-    }
-
-    // Hit test on list items
-    index = *_PageIndex.GetAt(currentPage);
-
-    for (UINT pageCount = 0; (index < _candidateList.Count()) && (pageCount < candidateListPageCnt); index++, pageCount++)
-    {
-        RECT rc = {0, 0, 0, 0};
-
-        rc.left = rcWindow.left;
-        rc.right = rcWindow.right - GetSystemMetrics(SM_CXVSCROLL) * 2;
-        rc.top = rcWindow.top + (pageCount * cyLine);
-        rc.bottom = rcWindow.top + ((pageCount + 1) * cyLine);
-
-        if (PtInRect(&rc, pt) && _pfnCallback)
-        {
-            SetCursor(LoadCursor(NULL, IDC_HAND));
-            _currentSelection = index;
-            _pfnCallback(_pObj, CAND_ITEM_SELECT);
-            return;
-        }
-    }
-
-    SetCursor(LoadCursor(NULL, IDC_ARROW));
-
-    if (_pVScrollBarWnd)
-    {
-        RECT rc = {0, 0, 0, 0};
-
-        _pVScrollBarWnd->_GetClientRect(&rc);
-        MapWindowPoints(_GetWnd(), _pVScrollBarWnd->_GetWnd(), &pt, 1);
-
-        if (PtInRect(&rc, pt))
-        {
-            _pVScrollBarWnd->_OnLButtonDown(pt);
-        }
-    }
-}
-
-//+---------------------------------------------------------------------------
-//
-// _OnLButtonUp
-//
-//----------------------------------------------------------------------------
-
-void CCandidateWindow::_OnLButtonUp(POINT pt)
-{
-    if (nullptr == _pVScrollBarWnd)
-    {
-        return;
-    }
-
-    RECT rc = {0, 0, 0, 0};
-    _pVScrollBarWnd->_GetClientRect(&rc);
-    MapWindowPoints(_GetWnd(), _pVScrollBarWnd->_GetWnd(), &pt, 1);
-
-    if (_IsCapture())
-    {
-        _pVScrollBarWnd->_OnLButtonUp(pt);
-    }
-    else if (PtInRect(&rc, pt))
-    {
-        _pVScrollBarWnd->_OnLButtonUp(pt);
-    }
-}
-
-//+---------------------------------------------------------------------------
-//
-// _OnMouseMove
-//
-//----------------------------------------------------------------------------
 
 void CCandidateWindow::_OnMouseMove(POINT pt)
 {
-    RECT rcWindow = {0, 0, 0, 0};
-
-    _GetClientRect(&rcWindow);
-
-    RECT rc = {0, 0, 0, 0};
-
-    rc.left   = rcWindow.left;
-    rc.right  = rcWindow.right - GetSystemMetrics(SM_CXVSCROLL) * 2;
-
-    rc.top    = rcWindow.top;
-    rc.bottom = rcWindow.bottom;
-
-    if (PtInRect(&rc, pt))
+    HWND hwnd = _GetWnd();
+    if (!_trackingMouse)
     {
-        SetCursor(LoadCursor(NULL, IDC_HAND));
+        TRACKMOUSEEVENT tme = { sizeof(tme), TME_LEAVE, hwnd, 0 };
+        _trackingMouse = TrackMouseEvent(&tme);
+    }
+    int hit = _renderer.HitTest(pt);
+    if (hit != _hover)
+    {
+        _hover = hit;
+        InvalidateRect(hwnd, NULL, FALSE);
+    }
+}
+
+void CCandidateWindow::_OnLButtonDown(POINT pt)
+{
+    int hit = _renderer.HitTest(pt);
+    if (hit >= 0)
+    {
+        UINT page = 0;
+        if (FAILED(_GetCurrentPage(&page)))
+        {
+            return;
+        }
+        UINT index = _PageStart(page) + static_cast<UINT>(hit);
+        if (index < _candidateList.Count() && _pfnCallback)
+        {
+            _currentSelection = index;
+            // 回调会上屏并可能销毁本窗口，之后不能再碰成员。
+            _pfnCallback(_pObj, CAND_ITEM_SELECT);
+        }
         return;
     }
-
-    SetCursor(LoadCursor(NULL, IDC_ARROW));
-
-    if (_pVScrollBarWnd)
+    if ((hit == CANDIDATE_HIT_PREVIOUS && _view.hasPrevious) || (hit == CANDIDATE_HIT_NEXT && _view.hasNext))
     {
-        _pVScrollBarWnd->_GetClientRect(&rc);
-        MapWindowPoints(_GetWnd(), _pVScrollBarWnd->_GetWnd(), &pt, 1);
-
-        if (PtInRect(&rc, pt))
+        if (_MovePage(hit == CANDIDATE_HIT_PREVIOUS ? -1 : 1, FALSE))
         {
-            _pVScrollBarWnd->_OnMouseMove(pt);
+            _InvalidateRect();
         }
     }
 }
 
 //+---------------------------------------------------------------------------
 //
-// _OnVScroll
-//
-//----------------------------------------------------------------------------
-
-void CCandidateWindow::_OnVScroll(DWORD dwSB, _In_ DWORD nPos)
-{
-    switch (dwSB)
-    {
-    case SB_LINEDOWN:
-        _SetSelectionOffset(+1);
-        _InvalidateRect();
-        break;
-    case SB_LINEUP:
-        _SetSelectionOffset(-1);
-        _InvalidateRect();
-        break;
-    case SB_PAGEDOWN:
-        _MovePage(+1, FALSE);
-        _InvalidateRect();
-        break;
-    case SB_PAGEUP:
-        _MovePage(-1, FALSE);
-        _InvalidateRect();
-        break;
-    case SB_THUMBPOSITION:
-        _SetSelection(nPos, FALSE);
-        _InvalidateRect();
-        break;
-    }
-}
-
-//+---------------------------------------------------------------------------
-//
-// _DrawList
-//
-//----------------------------------------------------------------------------
-
-void CCandidateWindow::_DrawList(_In_ HDC dcHandle, _In_ UINT iIndex, _In_ RECT *prc)
-{
-    int pageCount = 0;
-    int candidateListPageCnt = _pIndexRange->Count();
-
-    int cxLine = _TextMetric.tmAveCharWidth;
-    int cyLine = max(_cyRow, _TextMetric.tmHeight);
-    int cyOffset = (cyLine == _cyRow ? (cyLine-_TextMetric.tmHeight)/2 : 0);
-
-    RECT rc;
-
-	const size_t lenOfPageCount = 16;
-    for (;
-        (iIndex < _candidateList.Count()) && (pageCount < candidateListPageCnt);
-        iIndex++, pageCount++)
-    {
-        WCHAR pageCountString[lenOfPageCount] = {'\0'};
-        CCandidateListItem* pItemList = nullptr;
-
-        rc.top = prc->top + pageCount * cyLine;
-        rc.bottom = rc.top + cyLine;
-
-        rc.left = prc->left + PageCountPosition * cxLine;
-        rc.right = prc->left + StringPosition * cxLine;
-
-        // Number Font Color And BK
-        SetTextColor(dcHandle, CANDWND_NUM_COLOR);
-        SetBkColor(dcHandle, GetSysColor(COLOR_3DHIGHLIGHT));
-
-        StringCchPrintf(pageCountString, ARRAYSIZE(pageCountString), L"%d", (LONG)*_pIndexRange->GetAt(pageCount));
-        ExtTextOut(dcHandle, PageCountPosition * cxLine, pageCount * cyLine + cyOffset, ETO_OPAQUE, &rc, pageCountString, lenOfPageCount, NULL);
-
-        rc.left = prc->left + StringPosition * cxLine;
-        rc.right = prc->right;
-
-        // Candidate Font Color And BK
-        if (_currentSelection != iIndex)
-        {
-            SetTextColor(dcHandle, _crTextColor);
-            SetBkColor(dcHandle, GetSysColor(COLOR_3DHIGHLIGHT));
-        }
-        else
-        {
-            SetTextColor(dcHandle, CANDWND_SELECTED_ITEM_COLOR);
-            SetBkColor(dcHandle, CANDWND_SELECTED_BK_COLOR);
-        }
-
-        pItemList = _candidateList.GetAt(iIndex);
-        ExtTextOut(dcHandle, StringPosition * cxLine, pageCount * cyLine + cyOffset, ETO_OPAQUE, &rc, pItemList->_ItemString.Get(), (DWORD)pItemList->_ItemString.GetLength(), NULL);
-    }
-    for (; (pageCount < candidateListPageCnt); pageCount++)
-    {
-        rc.top    = prc->top + pageCount * cyLine;
-        rc.bottom = rc.top + cyLine;
-
-        rc.left   = prc->left + PageCountPosition * cxLine;
-        rc.right  = prc->left + StringPosition * cxLine;
-
-        FillRect(dcHandle, &rc, (HBRUSH)(COLOR_3DHIGHLIGHT+1));
-    }
-}
-
-//+---------------------------------------------------------------------------
-//
-// _DrawBorder
-//
-//----------------------------------------------------------------------------
-void CCandidateWindow::_DrawBorder(_In_ HWND wndHandle, _In_ int cx)
-{
-    RECT rcWnd;
-
-    HDC dcHandle = GetWindowDC(wndHandle);
-
-    GetWindowRect(wndHandle, &rcWnd);
-    // zero based
-    OffsetRect(&rcWnd, -rcWnd.left, -rcWnd.top); 
-
-    HPEN hPen = CreatePen(PS_DOT, cx, CANDWND_BORDER_COLOR);
-    HPEN hPenOld = (HPEN)SelectObject(dcHandle, hPen);
-    HBRUSH hBorderBrush = (HBRUSH)GetStockObject(NULL_BRUSH);
-    HBRUSH hBorderBrushOld = (HBRUSH)SelectObject(dcHandle, hBorderBrush);
-
-    Rectangle(dcHandle, rcWnd.left, rcWnd.top, rcWnd.right, rcWnd.bottom);
-
-    SelectObject(dcHandle, hPenOld);
-    SelectObject(dcHandle, hBorderBrushOld);
-    DeleteObject(hPen);
-    DeleteObject(hBorderBrush);
-    ReleaseDC(wndHandle, dcHandle);
-
-}
-
-//+---------------------------------------------------------------------------
-//
-// _AddString
+// 候选列表
 //
 //----------------------------------------------------------------------------
 
@@ -732,344 +464,163 @@ void CCandidateWindow::_AddString(_Inout_ CCandidateListItem *pCandidateItem, _I
         memcpy((void*)pwchWildcard, pCandidateItem->_FindKeyCode.Get(), itemWildcard * sizeof(WCHAR));
     }
 
-    CCandidateListItem* pLI = nullptr;
-    pLI = _candidateList.Append();
+    CCandidateListItem* pLI = _candidateList.Append();
     if (!pLI)
     {
-        if (pwchString)
-        {
-            delete [] pwchString;
-            pwchString = nullptr;
-        }
-        if (pwchWildcard)
-        {
-            delete [] pwchWildcard;
-            pwchWildcard = nullptr;
-        }
+        delete [] pwchString;
+        delete [] pwchWildcard;
         return;
     }
 
-    if (pwchString)
-    {
-        pLI->_ItemString.Set(pwchString, dwItemString);
-    }
-    if (pwchWildcard)
-    {
-        pLI->_FindKeyCode.Set(pwchWildcard, itemWildcard);
-    }
-
-    return;
+    pLI->_ItemString.Set(pwchString, pwchString ? dwItemString : 0);
+    pLI->_FindKeyCode.Set(pwchWildcard, pwchWildcard ? itemWildcard : 0);
+    _RebuildPageIndex();
 }
-
-//+---------------------------------------------------------------------------
-//
-// _ClearList
-//
-//----------------------------------------------------------------------------
 
 void CCandidateWindow::_ClearList()
 {
     for (UINT index = 0; index < _candidateList.Count(); index++)
     {
-        CCandidateListItem* pItemList = nullptr;
-        pItemList = _candidateList.GetAt(index);
+        CCandidateListItem* pItemList = _candidateList.GetAt(index);
         delete [] pItemList->_ItemString.Get();
         delete [] pItemList->_FindKeyCode.Get();
     }
     _currentSelection = 0;
     _candidateList.Clear();
     _PageIndex.Clear();
+    _view.items.clear();
+    _hover = CANDIDATE_HIT_NONE;
 }
-
-//+---------------------------------------------------------------------------
-//
-// _SetScrollInfo
-//
-//----------------------------------------------------------------------------
 
 void CCandidateWindow::_SetScrollInfo(_In_ int nMax, _In_ int nPage)
 {
-    CScrollInfo si;
-    si.nMax = nMax;
-    si.nPage = nPage;
-    si.nPos = 0;
-
-    if (_pVScrollBarWnd)
-    {
-        _pVScrollBarWnd->_SetScrollInfo(&si);
-    }
+    nMax;
+    nPage;
+    _RebuildPageIndex();
 }
-
-//+---------------------------------------------------------------------------
-//
-// _GetCandidateString
-//
-//----------------------------------------------------------------------------
 
 DWORD CCandidateWindow::_GetCandidateString(_In_ int iIndex, _Outptr_result_maybenull_z_ const WCHAR **ppwchCandidateString)
 {
-    CCandidateListItem* pItemList = nullptr;
-
-    if (iIndex < 0 )
+    if (iIndex < 0 || static_cast<UINT>(iIndex) >= _candidateList.Count())
     {
         *ppwchCandidateString = nullptr;
         return 0;
     }
-
-    UINT index = static_cast<UINT>(iIndex);
-	
-	if (index >= _candidateList.Count())
-    {
-        *ppwchCandidateString = nullptr;
-        return 0;
-    }
-
-    pItemList = _candidateList.GetAt(iIndex);
-    if (ppwchCandidateString)
-    {
-        *ppwchCandidateString = pItemList->_ItemString.Get();
-    }
+    CCandidateListItem* pItemList = _candidateList.GetAt(iIndex);
+    *ppwchCandidateString = pItemList->_ItemString.Get();
     return (DWORD)pItemList->_ItemString.GetLength();
 }
 
-//+---------------------------------------------------------------------------
-//
-// _GetSelectedCandidateString
-//
-//----------------------------------------------------------------------------
-
 DWORD CCandidateWindow::_GetSelectedCandidateString(_Outptr_result_maybenull_ const WCHAR **ppwchCandidateString)
 {
-    CCandidateListItem* pItemList = nullptr;
-
     if (_currentSelection >= _candidateList.Count())
     {
         *ppwchCandidateString = nullptr;
         return 0;
     }
-
-    pItemList = _candidateList.GetAt(_currentSelection);
-    if (ppwchCandidateString)
-    {
-        *ppwchCandidateString = pItemList->_ItemString.Get();
-    }
+    CCandidateListItem* pItemList = _candidateList.GetAt(_currentSelection);
+    *ppwchCandidateString = pItemList->_ItemString.Get();
     return (DWORD)pItemList->_ItemString.GetLength();
+}
+
+DWORD CCandidateWindow::_GetSelectedCandidateHint(_Outptr_result_maybenull_ const WCHAR **ppwchHint)
+{
+    if (_currentSelection >= _candidateList.Count())
+    {
+        *ppwchHint = nullptr;
+        return 0;
+    }
+    CCandidateListItem* pItemList = _candidateList.GetAt(_currentSelection);
+    *ppwchHint = pItemList->_FindKeyCode.Get();
+    return (DWORD)pItemList->_FindKeyCode.GetLength();
 }
 
 //+---------------------------------------------------------------------------
 //
-// _SetSelectionInPage
+// 选择与翻页：固定页长，翻页后高亮本页第一个候选。
 //
 //----------------------------------------------------------------------------
 
 BOOL CCandidateWindow::_SetSelectionInPage(int nPos)
-{	
+{
     if (nPos < 0)
     {
         return FALSE;
     }
-
-    UINT pos = static_cast<UINT>(nPos);
-
-    if (pos >= _candidateList.Count())
+    UINT page = 0;
+    if (FAILED(_GetCurrentPage(&page)))
     {
         return FALSE;
     }
-
-    int currentPage = 0;
-    if (FAILED(_GetCurrentPage(&currentPage)))
+    UINT index = _PageStart(page) + static_cast<UINT>(nPos);
+    UINT end = page + 1 < _PageIndex.Count() ? _PageStart(page + 1) : _candidateList.Count();
+    if (index >= end || index >= _candidateList.Count())
     {
         return FALSE;
     }
-
-    _currentSelection = *_PageIndex.GetAt(currentPage) + nPos;
-
+    _currentSelection = index;
     return TRUE;
 }
-
-//+---------------------------------------------------------------------------
-//
-// _MoveSelection
-//
-//----------------------------------------------------------------------------
 
 BOOL CCandidateWindow::_MoveSelection(_In_ int offSet, _In_ BOOL isNotify)
 {
-    if (_currentSelection + offSet >= _candidateList.Count())
+    isNotify;
+    LONGLONG target = static_cast<LONGLONG>(_currentSelection) + offSet;
+    if (target < 0 || target >= static_cast<LONGLONG>(_candidateList.Count()))
     {
         return FALSE;
     }
-
-    _currentSelection += offSet;
-
-    _dontAdjustOnEmptyItemPage = TRUE;
-
-    if (_pVScrollBarWnd && isNotify)
-    {
-        _pVScrollBarWnd->_ShiftLine(offSet, isNotify);
-    }
-
+    _currentSelection = static_cast<UINT>(target);
     return TRUE;
 }
 
-//+---------------------------------------------------------------------------
-//
-// _SetSelection
-//
-//----------------------------------------------------------------------------
-
 BOOL CCandidateWindow::_SetSelection(_In_ int selectedIndex, _In_ BOOL isNotify)
 {
+    isNotify;
     if (selectedIndex == -1)
     {
-        selectedIndex = _candidateList.Count() - 1;
+        selectedIndex = static_cast<int>(_candidateList.Count()) - 1;
     }
-
-    if (selectedIndex < 0)
+    if (selectedIndex < 0 || static_cast<UINT>(selectedIndex) >= _candidateList.Count())
     {
         return FALSE;
     }
-
-    int candCnt = static_cast<int>(_candidateList.Count());
-    if (selectedIndex >= candCnt)
-    {
-        return FALSE;
-    }
-
     _currentSelection = static_cast<UINT>(selectedIndex);
-
-    BOOL ret = _AdjustPageIndexForSelection();
-
-    if (_pVScrollBarWnd && isNotify)
-    {
-        _pVScrollBarWnd->_ShiftPosition(selectedIndex, isNotify);
-    }
-
-    return ret;
+    return TRUE;
 }
 
-//+---------------------------------------------------------------------------
-//
-// _SetSelection
-//
-//----------------------------------------------------------------------------
 void CCandidateWindow::_SetSelection(_In_ int nIndex)
 {
-    _currentSelection = nIndex;
+    if (nIndex >= 0 && static_cast<UINT>(nIndex) < _candidateList.Count())
+    {
+        _currentSelection = static_cast<UINT>(nIndex);
+    }
 }
-
-//+---------------------------------------------------------------------------
-//
-// _MovePage
-//
-//----------------------------------------------------------------------------
 
 BOOL CCandidateWindow::_MovePage(_In_ int offSet, _In_ BOOL isNotify)
 {
+    isNotify;
     if (offSet == 0)
     {
         return TRUE;
     }
-
     int currentPage = 0;
-    int selectionOffset = 0;
-    int newPage = 0;
-
     if (FAILED(_GetCurrentPage(&currentPage)))
     {
         return FALSE;
     }
-
-    newPage = currentPage + offSet;
-    if ((newPage < 0) || (newPage >= static_cast<int>(_PageIndex.Count())))
+    int newPage = currentPage + offSet;
+    if (newPage < 0 || newPage >= static_cast<int>(_PageIndex.Count()))
     {
         return FALSE;
     }
-
-    // If current selection is at the top of the page AND 
-    // we are on the "default" page border, then we don't
-    // want adjustment to eliminate empty entries.
-    //
-    // We do this for keeping behavior inline with downlevel.
-    if (_currentSelection % _pIndexRange->Count() == 0 && 
-        _currentSelection == *_PageIndex.GetAt(currentPage)) 
-    {
-        _dontAdjustOnEmptyItemPage = TRUE;
-    }
-
-    selectionOffset = _currentSelection - *_PageIndex.GetAt(currentPage);
-    _currentSelection = *_PageIndex.GetAt(newPage) + selectionOffset;
-    _currentSelection = _candidateList.Count() > _currentSelection ? _currentSelection : _candidateList.Count() - 1;
-
-    // adjust scrollbar position
-    if (_pVScrollBarWnd && isNotify)
-    {
-        _pVScrollBarWnd->_ShiftPage(offSet, isNotify);
-    }
-
+    _currentSelection = _PageStart(static_cast<UINT>(newPage));
     return TRUE;
 }
-
-//+---------------------------------------------------------------------------
-//
-// _SetSelectionOffset
-//
-//----------------------------------------------------------------------------
-
-BOOL CCandidateWindow::_SetSelectionOffset(_In_ int offSet)
-{
-	if (_currentSelection + offSet >= _candidateList.Count())
-    {
-        return FALSE;
-    }
-
-    BOOL fCurrentPageHasEmptyItems = FALSE;
-    BOOL fAdjustPageIndex = TRUE;
-
-    _CurrentPageHasEmptyItems(&fCurrentPageHasEmptyItems);
-
-    int newOffset = _currentSelection + offSet;
-
-    // For SB_LINEUP and SB_LINEDOWN, we need to special case if CurrentPageHasEmptyItems.
-    // CurrentPageHasEmptyItems if we are on the last page.
-    if ((offSet == 1 || offSet == -1) &&
-        fCurrentPageHasEmptyItems && _PageIndex.Count() > 1)
-    {
-        int iPageIndex = *_PageIndex.GetAt(_PageIndex.Count() - 1);
-        // Moving on the last page and last page has empty items.
-        if (newOffset >= iPageIndex)
-        {
-            fAdjustPageIndex = FALSE;
-        }
-        // Moving across page border.
-        else if (newOffset < iPageIndex)
-        {
-            fAdjustPageIndex = TRUE;
-        }
-
-        _dontAdjustOnEmptyItemPage = TRUE;
-    }
-
-    _currentSelection = newOffset;
-
-    if (fAdjustPageIndex)
-    {
-        return _AdjustPageIndexForSelection();
-    }
-
-    return TRUE;
-}
-
-//+---------------------------------------------------------------------------
-//
-// _GetPageIndex
-//
-//----------------------------------------------------------------------------
 
 HRESULT CCandidateWindow::_GetPageIndex(UINT *pIndex, _In_ UINT uSize, _Inout_ UINT *puPageCnt)
 {
     HRESULT hr = S_OK;
-
     if (uSize > _PageIndex.Count())
     {
         uSize = _PageIndex.Count();
@@ -1078,7 +629,6 @@ HRESULT CCandidateWindow::_GetPageIndex(UINT *pIndex, _In_ UINT uSize, _Inout_ U
     {
         hr = S_FALSE;
     }
-
     if (pIndex)
     {
         for (UINT i = 0; i < uSize; i++)
@@ -1087,24 +637,13 @@ HRESULT CCandidateWindow::_GetPageIndex(UINT *pIndex, _In_ UINT uSize, _Inout_ U
             pIndex++;
         }
     }
-
     *puPageCnt = _PageIndex.Count();
-
     return hr;
 }
 
-//+---------------------------------------------------------------------------
-//
-// _SetPageIndex
-//
-//----------------------------------------------------------------------------
-
 HRESULT CCandidateWindow::_SetPageIndex(UINT *pIndex, _In_ UINT uPageCnt)
 {
-    uPageCnt;
-
     _PageIndex.Clear();
-
     for (UINT i = 0; i < uPageCnt; i++)
     {
         UINT *pLastNewPageIndex = _PageIndex.Append();
@@ -1114,218 +653,52 @@ HRESULT CCandidateWindow::_SetPageIndex(UINT *pIndex, _In_ UINT uPageCnt)
             pIndex++;
         }
     }
-
     return S_OK;
 }
 
-//+---------------------------------------------------------------------------
-//
-// _GetCurrentPage
-//
-//----------------------------------------------------------------------------
-
 HRESULT CCandidateWindow::_GetCurrentPage(_Inout_ UINT *pCurrentPage)
 {
-    HRESULT hr = S_OK;
-
     if (pCurrentPage == nullptr)
     {
-        hr = E_INVALIDARG;
-        goto Exit;
+        return E_INVALIDARG;
     }
-
     *pCurrentPage = 0;
-
     if (_PageIndex.Count() == 0)
     {
-        hr = E_UNEXPECTED;
-        goto Exit;
+        return E_UNEXPECTED;
     }
-
-    if (_PageIndex.Count() == 1)
+    UINT i = 1;
+    for (; i < _PageIndex.Count(); i++)
     {
-        *pCurrentPage = 0;
-         goto Exit;
-    }
-
-    UINT i = 0;
-    for (i = 1; i < _PageIndex.Count(); i++)
-    {
-        UINT uPageIndex = *_PageIndex.GetAt(i);
-
-        if (uPageIndex > _currentSelection)
+        if (*_PageIndex.GetAt(i) > _currentSelection)
         {
             break;
         }
     }
-
     *pCurrentPage = i - 1;
-
-Exit:
-    return hr;
-}
-
-//+---------------------------------------------------------------------------
-//
-// _GetCurrentPage
-//
-//----------------------------------------------------------------------------
-
-HRESULT CCandidateWindow::_GetCurrentPage(_Inout_ int *pCurrentPage)
-{
-    HRESULT hr = E_FAIL;
-    UINT needCastCurrentPage = 0;
-    
-    if (nullptr == pCurrentPage)
-    {
-        goto Exit;
-    }
-
-    *pCurrentPage = 0;
-
-    hr = _GetCurrentPage(&needCastCurrentPage);
-    if (FAILED(hr))
-    {
-       goto Exit;
-    }
-
-    hr = UIntToInt(needCastCurrentPage, pCurrentPage);
-    if (FAILED(hr))
-    {
-        goto Exit;
-    }
-
-Exit:
-    return hr;
-}
-
-//+---------------------------------------------------------------------------
-//
-// _AdjustPageIndexForSelection
-//
-//----------------------------------------------------------------------------
-
-BOOL CCandidateWindow::_AdjustPageIndexForSelection()
-{
-    UINT candidateListPageCnt = _pIndexRange->Count();
-    UINT* pNewPageIndex = nullptr;
-    UINT newPageCnt = 0;
-
-    if (_candidateList.Count() < candidateListPageCnt)
-    {
-        // no needed to restruct page index
-        return TRUE;
-    }
-
-    // B is number of pages before the current page
-    // A is number of pages after the current page
-    // uNewPageCount is A + B + 1;
-    // A is (uItemsAfter - 1) / candidateListPageCnt + 1 -> 
-    //      (_CandidateListCount - _currentSelection - CandidateListPageCount - 1) / candidateListPageCnt + 1->
-    //      (_CandidateListCount - _currentSelection - 1) / candidateListPageCnt
-    // B is (uItemsBefore - 1) / candidateListPageCnt + 1 ->
-    //      (_currentSelection - 1) / candidateListPageCnt + 1
-    // A + B is (_CandidateListCount - 2) / candidateListPageCnt + 1
-
-    BOOL isBefore = _currentSelection;
-    BOOL isAfter = _candidateList.Count() > _currentSelection + candidateListPageCnt;
-
-    // only have current page
-    if (!isBefore && !isAfter) 
-    {
-        newPageCnt = 1;
-    }
-    // only have after pages; just count the total number of pages
-    else if (!isBefore && isAfter)
-    {
-        newPageCnt = (_candidateList.Count() - 1) / candidateListPageCnt + 1;
-    }
-    // we are at the last page
-    else if (isBefore && !isAfter)
-    {
-        newPageCnt = 2 + (_currentSelection - 1) / candidateListPageCnt;
-    }
-    else if (isBefore && isAfter)
-    {
-        newPageCnt = (_candidateList.Count() - 2) / candidateListPageCnt + 2;
-    }
-
-    pNewPageIndex = new (std::nothrow) UINT[ newPageCnt ];
-    if (pNewPageIndex == nullptr)
-    {
-        return FALSE;
-    }
-    pNewPageIndex[0] = 0;
-    UINT firstPage = _currentSelection % candidateListPageCnt;
-    if (firstPage && newPageCnt > 1) 
-    {
-        pNewPageIndex[1] = firstPage;
-    }
-
-    for (UINT i = firstPage ? 2 : 1; i < newPageCnt; ++i)
-    {
-        pNewPageIndex[i] = pNewPageIndex[i - 1] + candidateListPageCnt;
-    }
-
-    _SetPageIndex(pNewPageIndex, newPageCnt);
-
-    delete [] pNewPageIndex;
-
-    return TRUE;
-}
-
-//+---------------------------------------------------------------------------
-//
-// _AdjustTextColor
-//
-//----------------------------------------------------------------------------
-
-COLORREF _AdjustTextColor(_In_ COLORREF crColor, _In_ COLORREF crBkColor)
-{
-    if (!Global::IsTooSimilar(crColor, crBkColor))
-    {
-        return crColor;
-    }
-    else
-    {
-        return crColor ^ RGB(255, 255, 255);
-    }
-}
-
-//+---------------------------------------------------------------------------
-//
-// _CurrentPageHasEmptyItems
-//
-//----------------------------------------------------------------------------
-
-HRESULT CCandidateWindow::_CurrentPageHasEmptyItems(_Inout_ BOOL *hasEmptyItems)
-{
-    int candidateListPageCnt = _pIndexRange->Count();
-    UINT currentPage = 0;
-
-    if (FAILED(_GetCurrentPage(&currentPage)))
-    {
-        return S_FALSE;
-    }
-
-    if ((currentPage == 0 || currentPage == _PageIndex.Count()-1) &&
-        (_PageIndex.Count() > 0) &&
-        (*_PageIndex.GetAt(currentPage) > (UINT)(_candidateList.Count() - candidateListPageCnt)))
-    {
-        *hasEmptyItems = TRUE;
-    }
-    else 
-    {
-        *hasEmptyItems = FALSE;
-    }
-
     return S_OK;
 }
 
+HRESULT CCandidateWindow::_GetCurrentPage(_Inout_ int *pCurrentPage)
+{
+    if (nullptr == pCurrentPage)
+    {
+        return E_FAIL;
+    }
+    *pCurrentPage = 0;
+    UINT page = 0;
+    HRESULT hr = _GetCurrentPage(&page);
+    if (FAILED(hr))
+    {
+        return hr;
+    }
+    return UIntToInt(page, pCurrentPage);
+}
+
 //+---------------------------------------------------------------------------
 //
-// _FireMessageToLightDismiss
-//      fire EVENT_OBJECT_IME_xxx to let LightDismiss know about IME window.
+// _FireMessageToLightDismiss：通知辅助技术候选窗的显示、隐藏和变化
+//
 //----------------------------------------------------------------------------
 
 void CCandidateWindow::_FireMessageToLightDismiss(_In_ HWND wndHandle, _In_ WINDOWPOS *pWndPos)
@@ -1334,7 +707,6 @@ void CCandidateWindow::_FireMessageToLightDismiss(_In_ HWND wndHandle, _In_ WIND
     {
         return;
     }
-
     BOOL isShowWnd = ((pWndPos->flags & SWP_SHOWWINDOW) != 0);
     BOOL isHide = ((pWndPos->flags & SWP_HIDEWINDOW) != 0);
     BOOL needResize = ((pWndPos->flags & SWP_NOSIZE) == 0);
@@ -1355,84 +727,5 @@ void CCandidateWindow::_FireMessageToLightDismiss(_In_ HWND wndHandle, _In_ WIND
         {
             NotifyWinEvent(EVENT_OBJECT_IME_CHANGE, wndHandle, OBJID_CLIENT, CHILDID_SELF);
         }
-    }
-
-}
-
-HRESULT CCandidateWindow::_AdjustPageIndex(_Inout_ UINT & currentPage, _Inout_ UINT & currentPageIndex)
-{
-    HRESULT hr = E_FAIL;
-    UINT candidateListPageCnt = _pIndexRange->Count();
-
-    currentPageIndex = *_PageIndex.GetAt(currentPage);
-
-    BOOL hasEmptyItems = FALSE;
-    if (FAILED(_CurrentPageHasEmptyItems(&hasEmptyItems)))
-    {
-        goto Exit; 
-    }
-
-    if (FALSE == hasEmptyItems)
-    {
-        goto Exit;
-    }
-
-    if (TRUE == _dontAdjustOnEmptyItemPage)
-    {
-        goto Exit;
-    }
-
-    UINT tempSelection = _currentSelection;
-
-    // Last page
-    UINT candNum = _candidateList.Count();
-    UINT pageNum = _PageIndex.Count();
-
-    if ((currentPageIndex > candNum - candidateListPageCnt) && (pageNum > 0) && (currentPage == (pageNum - 1)))
-    {
-        _currentSelection = candNum - candidateListPageCnt;
-
-        _AdjustPageIndexForSelection();
-
-        _currentSelection = tempSelection;
-
-        if (FAILED(_GetCurrentPage(&currentPage)))
-        {
-            goto Exit;
-        }
-
-        currentPageIndex = *_PageIndex.GetAt(currentPage);
-    }
-    // First page
-    else if ((currentPageIndex < candidateListPageCnt) && (currentPage == 0))
-    {
-        _currentSelection = 0;
-
-        _AdjustPageIndexForSelection();
-
-        _currentSelection = tempSelection;
-    }
-
-    _dontAdjustOnEmptyItemPage = FALSE;
-    hr = S_OK;
-
-Exit:
-    return hr;
-}
-void CCandidateWindow::_DeleteShadowWnd()
-{
-    if (nullptr != _pShadowWnd)
-    {
-        delete _pShadowWnd;
-        _pShadowWnd = nullptr;
-    }
-}
-
-void CCandidateWindow::_DeleteVScrollBarWnd()
-{
-    if (nullptr != _pVScrollBarWnd)
-    {
-        delete _pVScrollBarWnd;
-        _pVScrollBarWnd = nullptr;
     }
 }

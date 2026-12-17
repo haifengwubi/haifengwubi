@@ -52,18 +52,18 @@ CBaseWindow::~CBaseWindow()
 //----------------------------------------------------------------------------
 
 /* static */
-BOOL CBaseWindow::_InitWindowClass(_In_ LPCWSTR lpwszClassName, _Out_ ATOM *patom)
+BOOL CBaseWindow::_InitWindowClass(_In_ LPCWSTR lpwszClassName, _Out_ ATOM *patom, UINT extraStyle)
 {
     WNDCLASS wc;
 
-    wc.style         = CS_DBLCLKS | CS_HREDRAW | CS_VREDRAW | CS_IME;
+    wc.style         = CS_DBLCLKS | CS_HREDRAW | CS_VREDRAW | CS_IME | extraStyle;
     wc.lpfnWndProc   = CBaseWindow::_WindowProc;
     wc.cbClsExtra    = 0;
     wc.cbWndExtra    = 0;
     wc.hInstance     = Global::dllInstanceHandle;
     wc.hIcon         = nullptr;
     wc.hCursor       = LoadCursor(nullptr, IDC_ARROW);
-    wc.hbrBackground = (HBRUSH)GetStockObject(LTGRAY_BRUSH);
+    wc.hbrBackground = extraStyle ? nullptr : (HBRUSH)GetStockObject(LTGRAY_BRUSH);
     wc.lpszMenuName  = nullptr;
     wc.lpszClassName = lpwszClassName;
 

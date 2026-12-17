@@ -64,6 +64,8 @@ private:
     DWORD _status;
 
     CCompartment* _pCompartment;
+    ITfThreadMgr* _pThreadMgr;      // 海峰五笔：右键菜单要用
+    TfClientId _tfClientId;
     CCompartmentEventSink* _pCompartmentEventSink;
     static HRESULT _CompartmentCallback(_In_ void *pv, REFGUID guidCompartment);
 

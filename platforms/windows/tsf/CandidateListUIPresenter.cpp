@@ -44,6 +44,14 @@ HRESULT CSampleIME::_HandleCandidateFinalize(TfEditCookie ec, _In_ ITfContext *p
 
     candidateString.Set(pCandidateString, candidateLen);
 
+    if (candidateLen && _candidateMode == CANDIDATE_INCREMENTAL)
+    {
+        // 海峰五笔：调整词频（逐码提示的候选按它的完整编码记）
+        const WCHAR *pHint = nullptr;
+        DWORD_PTR hintLen = _pCandidateListUIPresenter->_GetSelectedCandidateHint(&pHint);
+        _pCompositionProcessorEngine->RecordCommit(pCandidateString, candidateLen, pHint, hintLen);
+    }
+
     if (candidateLen)
     {
         hr = _AddComposingAndChar(ec, pContext, &candidateString);
@@ -118,6 +126,14 @@ HRESULT CSampleIME::_HandleCandidateWorker(TfEditCookie ec, _In_ ITfContext *pCo
     CCandidateListUIPresenter* pTempCandListUIPresenter = nullptr;
     if (candidatePhraseList.Count())
     {
+        // 海峰五笔：列联想词语前先记下这次上屏（调频），编码随即清空
+        if (_candidateMode == CANDIDATE_INCREMENTAL)
+        {
+            const WCHAR *pHint = nullptr;
+            DWORD_PTR hintLen = _pCandidateListUIPresenter->_GetSelectedCandidateHint(&pHint);
+            _pCompositionProcessorEngine->RecordCommit(pCandidateString, candidateLen, pHint, hintLen);
+        }
+        _pCompositionProcessorEngine->PurgeVirtualKey();
         tempCandMode = CANDIDATE_WITH_NEXT_COMPOSITION;
 
         pTempCandListUIPresenter = new (std::nothrow) CCandidateListUIPresenter(this, Global::AtomCandidateWindow,
@@ -216,9 +232,12 @@ HRESULT CSampleIME::_HandleCandidateArrowKey(TfEditCookie ec, _In_ ITfContext *p
 //
 //----------------------------------------------------------------------------
 
-HRESULT CSampleIME::_HandleCandidateSelectByNumber(TfEditCookie ec, _In_ ITfContext *pContext, _In_ UINT uCode)
+HRESULT CSampleIME::_HandleCandidateSelectByNumber(TfEditCookie ec, _In_ ITfContext *pContext, _In_ UINT uCode, WCHAR wch)
 {
-    int iSelectAsNumber = _pCompositionProcessorEngine->GetCandidateListIndexRange()->GetIndex(uCode);
+    // 海峰五笔：分号选第二个候选、引号选第三个；本页没有那么多候选时照常出标点
+    BOOL isSemicolonQuote = (wch == L';' || wch == L'\'');
+    int iSelectAsNumber = isSemicolonQuote ? (wch == L';' ? 1 : 2)
+                                           : _pCompositionProcessorEngine->GetCandidateListIndexRange()->GetIndex(uCode);
     if (iSelectAsNumber == -1)
     {
         return S_FALSE;
@@ -232,6 +251,10 @@ HRESULT CSampleIME::_HandleCandidateSelectByNumber(TfEditCookie ec, _In_ ITfCont
         }
     }
 
+    if (isSemicolonQuote)
+    {
+        return _HandleCompositionPunctuation(ec, pContext, wch);
+    }
     return S_FALSE;
 }
 
@@ -851,7 +874,8 @@ void CCandidateListUIPresenter::AddCandidateToCandidateListUI(_In_ CSampleImeArr
 void CCandidateListUIPresenter::SetPageIndexWithScrollInfo(_In_ CSampleImeArray<CCandidateListItem> *pCandidateList)
 {
     UINT candCntInPage = _pIndexRange->Count();
-    UINT bufferSize = pCandidateList->Count() / candCntInPage + 1;
+    // 海峰五笔：页数按向上取整计，避免候选数正好是页长整数倍时多出一个空页
+    UINT bufferSize = max(1u, (pCandidateList->Count() + candCntInPage - 1) / candCntInPage);
     UINT* puPageIndex = new (std::nothrow) UINT[ bufferSize ];
     if (puPageIndex != nullptr)
     {
@@ -904,6 +928,11 @@ void CCandidateListUIPresenter::_SetFillColor(HBRUSH hBrush)
 DWORD_PTR CCandidateListUIPresenter::_GetSelectedCandidateString(_Outptr_result_maybenull_ const WCHAR **ppwchCandidateString)
 {
     return _pCandidateWnd->_GetSelectedCandidateString(ppwchCandidateString);
+}
+
+DWORD_PTR CCandidateListUIPresenter::_GetSelectedCandidateHint(_Outptr_result_maybenull_ const WCHAR **ppwchHint)
+{
+    return _pCandidateWnd->_GetSelectedCandidateHint(ppwchHint);
 }
 
 //+---------------------------------------------------------------------------
@@ -995,7 +1024,7 @@ void CCandidateListUIPresenter::_MoveWindowToTextExt()
         return;
     }
 
-    _pCandidateWnd->_Move(rc.left, rc.bottom);
+    _pCandidateWnd->_SetAnchorRect(&rc);
 }
 //+---------------------------------------------------------------------------
 //
@@ -1005,12 +1034,11 @@ void CCandidateListUIPresenter::_MoveWindowToTextExt()
 
 VOID CCandidateListUIPresenter::_LayoutChangeNotification(_In_ RECT *lpRect)
 {
-    RECT rectCandidate = {0, 0, 0, 0};
-    POINT ptCandidate = {0, 0};
-
-    _pCandidateWnd->_GetClientRect(&rectCandidate);
-    _pCandidateWnd->_GetWindowExtent(lpRect, &rectCandidate, &ptCandidate);
-    _pCandidateWnd->_Move(ptCandidate.x, ptCandidate.y);
+    // 海峰五笔：候选窗自己按编码位置和屏幕边缘决定放在上方还是下方
+    if (_pCandidateWnd)
+    {
+        _pCandidateWnd->_SetAnchorRect(lpRect);
+    }
 }
 
 //+---------------------------------------------------------------------------

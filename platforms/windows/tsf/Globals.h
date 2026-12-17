@@ -100,10 +100,9 @@ inline BOOL IsTooSimilar(COLORREF cr1, COLORREF cr2)
 extern HINSTANCE dllInstanceHandle;
 
 extern ATOM AtomCandidateWindow;
-extern ATOM AtomShadowWindow;
-extern ATOM AtomScrollBarWindow;
 
 BOOL RegisterWindowClass();
+void UnregisterWindowClass();
 
 extern LONG dllRefCount;
 
@@ -114,6 +113,7 @@ extern const CLSID SampleIMECLSID;
 extern const CLSID SampleIMEGuidProfile;
 extern const GUID SampleIMEGuidProfile98;
 extern const CLSID SampleIMEGuidImeModePreserveKey;
+extern const CLSID SampleIMEGuidImeModeCtrlPreserveKey;
 extern const CLSID SampleIMEGuidDoubleSingleBytePreserveKey;
 extern const CLSID SampleIMEGuidPunctuationPreserveKey;
 

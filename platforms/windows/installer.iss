@@ -41,18 +41,27 @@ VersionInfoCopyright=© 孙海峰，以 0BSD 许可发布
 Name: "chs"; MessagesFile: "ChineseSimplified.isl"
 
 [Messages]
-FinishedLabel=海峰五笔已经装好。按 Win+空格 切换输入法，选“海峰五笔86”或“海峰五笔98”。%n%n如果列表里没有，请到“设置 → 时间和语言 → 语言和区域 → 中文（简体）→ 语言选项 → 键盘 → 添加键盘”里添加。
+FinishedLabel=海峰五笔已经装好。按 Win+空格 切换输入法，选“海峰五笔86”或“海峰五笔98”。%n%n要改设置，右键单击任务栏上的“中/英”图标，或在开始菜单里打开“海峰五笔设置”。%n%n如果输入法列表里没有，请到“设置 → 时间和语言 → 语言和区域 → 中文（简体）→ 语言选项 → 键盘 → 添加键盘”里添加。
 
 [Files]
 Source: "{#Root}\build\windows\x64\Release\HaifengWubi.dll"; DestDir: "{app}\x64"; Flags: ignoreversion regserver restartreplace uninsrestartdelete 64bit; Check: Is64BitInstallMode
 Source: "{#Root}\build\windows\x86\Release\HaifengWubi.dll"; DestDir: "{app}\x86"; Flags: ignoreversion regserver restartreplace uninsrestartdelete 32bit
 Source: "{#Root}\build\windows\x64\Release\hfwb-setup.exe"; DestDir: "{app}"; Flags: ignoreversion; Check: Is64BitInstallMode
 Source: "{#Root}\build\windows\x86\Release\hfwb-setup.exe"; DestDir: "{app}"; Flags: ignoreversion; Check: not Is64BitInstallMode
-Source: "{#Root}\dist\windows\haifengwubi86.hfwb"; DestDir: "{app}"; Flags: ignoreversion
-Source: "{#Root}\dist\windows\haifengwubi98.hfwb"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#Root}\build\windows\x64\Release\hfwb-settings.exe"; DestDir: "{app}"; Flags: ignoreversion; Check: Is64BitInstallMode
+Source: "{#Root}\build\windows\x86\Release\hfwb-settings.exe"; DestDir: "{app}"; Flags: ignoreversion; Check: not Is64BitInstallMode
+; 码表和联想词表由正在打字的程序以内存映射打开，升级时可能占用，届时重启后替换
+Source: "{#Root}\dist\windows\haifengwubi86.hfwb"; DestDir: "{app}"; Flags: ignoreversion restartreplace uninsrestartdelete
+Source: "{#Root}\dist\windows\haifengwubi98.hfwb"; DestDir: "{app}"; Flags: ignoreversion restartreplace uninsrestartdelete
+Source: "{#Root}\dist\windows\haifengwubi.hfwa"; DestDir: "{app}"; Flags: ignoreversion restartreplace uninsrestartdelete
+Source: "{#Root}\dist\windows\tghz2013.txt"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#Root}\dist\windows\gbk.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "tsf\image\hf86.ico"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#Root}\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion
 Source: "tsf\LICENSE-SampleIME.txt"; DestDir: "{app}"; Flags: ignoreversion
+
+[Icons]
+Name: "{autoprograms}\海峰五笔设置"; Filename: "{app}\hfwb-settings.exe"; IconFilename: "{app}\hf86.ico"; Comment: "候选窗、切换键、字符集、词库等设置"
 
 [Run]
 Filename: "{app}\hfwb-setup.exe"; Parameters: "/install"; Flags: runhidden runasoriginaluser waituntilterminated; StatusMsg: "正在把海峰五笔加入键盘列表……"

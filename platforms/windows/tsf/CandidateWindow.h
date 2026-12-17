@@ -4,14 +4,15 @@
 // PARTICULAR PURPOSE.
 //
 // Copyright (c) Microsoft Corporation. All rights reserved
-
+//
+// 海峰五笔：候选窗重写为系统输入法样式（横排为主，可竖排），排版绘制见 CandidateRenderer。
+// 翻页按固定页长分页；没有候选时自动隐藏；位置跟随编码所在处，贴近屏幕边缘时改到上方。
 
 #pragma once
 
 #include "private.h"
 #include "BaseWindow.h"
-#include "ShadowWindow.h"
-#include "ScrollBarWindow.h"
+#include "CandidateRenderer.h"
 #include "SampleIMEBaseStructure.h"
 
 enum CANDWND_ACTION
@@ -31,16 +32,19 @@ public:
 
     void _Move(int x, int y);
     void _Show(BOOL isShowWnd);
+    virtual void _InvalidateRect();
 
-    VOID _SetTextColor(_In_ COLORREF crColor, _In_ COLORREF crBkColor);
-    VOID _SetFillColor(_In_ HBRUSH hBrush);
+    // 编码在屏幕上的位置（屏幕坐标），候选窗放在它下方。
+    void _SetAnchorRect(_In_ const RECT *prcTextExtent);
+
+    VOID _SetTextColor(_In_ COLORREF crColor, _In_ COLORREF crBkColor) { crColor; crBkColor; }
+    VOID _SetFillColor(_In_ HBRUSH hBrush) { hBrush; }
 
     LRESULT CALLBACK _WindowProcCallback(_In_ HWND wndHandle, UINT uMsg, _In_ WPARAM wParam, _In_ LPARAM lParam);
     void _OnPaint(_In_ HDC dcHandle, _In_ PAINTSTRUCT *pps);
     void _OnLButtonDown(POINT pt);
-    void _OnLButtonUp(POINT pt);
+    void _OnLButtonUp(POINT pt) { pt; }
     void _OnMouseMove(POINT pt);
-    void _OnVScroll(DWORD dwSB, _In_ DWORD nPos);
 
     void _AddString(_Inout_ CCandidateListItem *pCandidateItem, _In_ BOOL isAddFindKeyCode);
     void _ClearList();
@@ -56,6 +60,8 @@ public:
 
     DWORD _GetCandidateString(_In_ int iIndex, _Outptr_result_maybenull_z_ const WCHAR **ppwchCandidateString);
     DWORD _GetSelectedCandidateString(_Outptr_result_maybenull_ const WCHAR **ppwchCandidateString);
+    // 逐码提示时高亮的候选还差的编码；不是提示项时返回 0。
+    DWORD _GetSelectedCandidateHint(_Outptr_result_maybenull_ const WCHAR **ppwchHint);
 
     BOOL _MoveSelection(_In_ int offSet, _In_ BOOL isNotify);
     BOOL _SetSelection(_In_ int iPage, _In_ BOOL isNotify);
@@ -69,50 +75,33 @@ public:
     HRESULT _GetCurrentPage(_Inout_ int *pCurrentPage);
 
 private:
-    void _HandleMouseMsg(_In_ UINT mouseMsg, _In_ POINT point);
-    void _DrawList(_In_ HDC dcHandle, _In_ UINT iIndex, _In_ RECT *prc);
-    void _DrawBorder(_In_ HWND wndHandle, _In_ int cx);
-    BOOL _SetSelectionOffset(_In_ int offSet);
-    BOOL _AdjustPageIndexForSelection();
-    HRESULT _CurrentPageHasEmptyItems(_Inout_ BOOL *pfHasEmptyItems);
-
-	// LightDismiss feature support, it will fire messages lightdismiss-related to the light dismiss layout.
+    UINT _PageSize();
+    void _RebuildPageIndex();
+    UINT _PageStart(UINT page);
+    void _BuildView(_Out_ CandidateView *pView);
+    void _Relayout();
+    void _PlaceWindow(UINT dpi);
+    void _ApplyVisibility();
     void _FireMessageToLightDismiss(_In_ HWND wndHandle, _In_ WINDOWPOS *pWndPos);
-
-    BOOL _CreateMainWindow(ATOM atom, _In_opt_ HWND parentWndHandle);
-    BOOL _CreateBackGroundShadowWindow();
-    BOOL _CreateVScrollWindow();
-
-    HRESULT _AdjustPageIndex(_Inout_ UINT & currentPage, _Inout_ UINT & currentPageIndex);
-
-    void _ResizeWindow();
-    void _DeleteShadowWnd();
-    void _DeleteVScrollBarWnd();
-
-    friend COLORREF _AdjustTextColor(_In_ COLORREF crColor, _In_ COLORREF crBkColor);
 
 private:
     UINT _currentSelection;
     CSampleImeArray<CCandidateListItem> _candidateList;
     CSampleImeArray<UINT> _PageIndex;
 
-    COLORREF _crTextColor;
-    COLORREF _crBkColor;
-    HBRUSH _brshBkColor;
-
-    TEXTMETRIC _TextMetric;
-    int _cyRow;
-    int _cxTitle;
-    UINT _wndWidth;
-
     CCandidateRange* _pIndexRange;
-
     CANDWNDCALLBACK _pfnCallback;
     void* _pObj;
-
-    CShadowWindow* _pShadowWnd;
-    CScrollBarWindow* _pVScrollBarWnd;
-
-    BOOL _dontAdjustOnEmptyItemPage;
     BOOL _isStoreAppMode;
+
+    CCandidateRenderer _renderer;
+    CandidateView _view;
+    SIZE _size;
+    RECT _anchor;
+    BOOL _hasAnchor;
+    BOOL _wantShow;
+    BOOL _shown;
+    BOOL _roundedByDwm;
+    int _hover;
+    BOOL _trackingMouse;
 };

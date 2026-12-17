@@ -6,6 +6,7 @@
 // Copyright (c) Microsoft Corporation. All rights reserved
 
 #include "Private.h"
+#include "HfwbData.h"
 #include "globals.h"
 #include "SampleIME.h"
 #include "CandidateListUIPresenter.h"
@@ -170,11 +171,15 @@ STDAPI CSampleIME::QueryInterface(REFIID riid, _Outptr_ void **ppvObj)
     }
     else if (IsEqualIID(riid, IID_ITfFunction))
     {
-        *ppvObj = (ITfFunction *)this;
+        *ppvObj = (ITfFunction *)(ITfFnGetPreferredTouchKeyboardLayout *)this;
     }
     else if (IsEqualIID(riid, IID_ITfFnGetPreferredTouchKeyboardLayout))
     {
         *ppvObj = (ITfFnGetPreferredTouchKeyboardLayout *)this;
+    }
+    else if (IsEqualIID(riid, IID_ITfFnConfigure))
+    {
+        *ppvObj = (ITfFnConfigure *)this;
     }
 
     if (*ppvObj)
@@ -416,13 +421,25 @@ HRESULT CSampleIME::GetFunction(__RPC__in REFGUID rguid, __RPC__in REFIID riid, 
 //----------------------------------------------------------------------------
 HRESULT CSampleIME::GetDisplayName(_Out_ BSTR *pbstrDisplayName)
 {
-    HRESULT hr = E_INVALIDARG;
-    if (pbstrDisplayName != nullptr)
+    if (pbstrDisplayName == nullptr)
     {
-        *pbstrDisplayName = nullptr;
-        hr = E_NOTIMPL;
+        return E_INVALIDARG;
     }
-    return hr;
+    *pbstrDisplayName = SysAllocString(L"海峰五笔");
+    return *pbstrDisplayName ? S_OK : E_OUTOFMEMORY;
+}
+
+//+---------------------------------------------------------------------------
+//
+// ITfFnConfigure::Show —— 海峰五笔：打开设置程序
+//
+//----------------------------------------------------------------------------
+STDAPI CSampleIME::Show(_In_opt_ HWND hwndParent, LANGID langid, _In_ REFGUID rguidProfile)
+{
+    hwndParent;
+    langid;
+    rguidProfile;
+    return Hfwb::LaunchSettings() ? S_OK : E_FAIL;
 }
 
 //+---------------------------------------------------------------------------

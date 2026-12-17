@@ -32,18 +32,20 @@ const WCHAR CDisplayAttributeInfoConverted::_s_szDescription[] = L"Sample IME Te
 
 const TF_DISPLAYATTRIBUTE CDisplayAttributeInfoInput::_s_DisplayAttribute =
 {
-    { TF_CT_COLORREF, RGB(0, 103,206) },    // text color
+    // 海峰五笔：正在打的编码用程序自己的文字颜色，下面加点线，与系统输入法一致
+    { TF_CT_NONE, 0 },                      // text color
     { TF_CT_NONE, 0 },                      // background color (TF_CT_NONE => app default)
-    TF_LS_DOT,								// underline style
+    TF_LS_DOT,                              // underline style
     FALSE,                                  // underline boldness
-    { TF_CT_COLORREF, RGB(0, 103,206) },    // underline color
+    { TF_CT_NONE, 0 },                      // underline color
     TF_ATTR_INPUT                           // attribute info
 };
 
 const TF_DISPLAYATTRIBUTE CDisplayAttributeInfoConverted::_s_DisplayAttribute =
 {
-    { TF_CT_COLORREF, RGB(255, 255, 255) }, // text color
-    { TF_CT_COLORREF, RGB( 0, 255, 255) },  // background color (TF_CT_NONE => app default)
+    // 海峰五笔：选好的字词（联想词语列出时仍在输入状态）不加任何标记，看上去与已上屏的一样
+    { TF_CT_NONE, 0 },                      // text color
+    { TF_CT_NONE, 0 },                      // background color (TF_CT_NONE => app default)
     TF_LS_NONE,                             // underline style
     FALSE,                                  // underline boldness
     { TF_CT_NONE, 0 },                      // underline color

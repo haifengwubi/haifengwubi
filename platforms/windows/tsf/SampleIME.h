@@ -27,7 +27,8 @@ class CSampleIME : public ITfTextInputProcessorEx,
     public ITfInputProcessorProfileActivationSink,   // 海峰五笔：86、98 之间切换时由它通知
     public ITfThreadFocusSink,
     public ITfFunctionProvider,
-    public ITfFnGetPreferredTouchKeyboardLayout
+    public ITfFnGetPreferredTouchKeyboardLayout,
+    public ITfFnConfigure                            // 海峰五笔：系统“键盘选项”里打开设置
 {
 public:
     CSampleIME();
@@ -92,6 +93,9 @@ public:
     // ITfFnGetPreferredTouchKeyboardLayout, it is the Optimized layout feature.
     STDMETHODIMP GetLayout(_Out_ TKBLayoutType *ptkblayoutType, _Out_ WORD *pwPreferredLayoutId);
 
+    // ITfFnConfigure
+    STDMETHODIMP Show(_In_opt_ HWND hwndParent, LANGID langid, _In_ REFGUID rguidProfile);
+
     // CClassFactory factory callback
     static HRESULT CreateInstance(_In_ IUnknown *pUnkOuter, REFIID riid, _Outptr_ void **ppvObj);
 
@@ -121,7 +125,7 @@ public:
     HRESULT _HandleCandidateFinalize(TfEditCookie ec, _In_ ITfContext *pContext);
     HRESULT _HandleCandidateConvert(TfEditCookie ec, _In_ ITfContext *pContext);
     HRESULT _HandleCandidateArrowKey(TfEditCookie ec, _In_ ITfContext *pContext, _In_ KEYSTROKE_FUNCTION keyFunction);
-    HRESULT _HandleCandidateSelectByNumber(TfEditCookie ec, _In_ ITfContext *pContext, _In_ UINT uCode);
+    HRESULT _HandleCandidateSelectByNumber(TfEditCookie ec, _In_ ITfContext *pContext, _In_ UINT uCode, WCHAR wch = 0);
 
     // key event handlers for phrase object.
     HRESULT _HandlePhraseFinalize(TfEditCookie ec, _In_ ITfContext *pContext);

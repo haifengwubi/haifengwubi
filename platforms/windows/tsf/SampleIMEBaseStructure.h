@@ -199,6 +199,10 @@ public:
     { 
         return _CandidateListIndexRange.Append(); 
     }
+    inline void Clear()
+    {
+        _CandidateListIndexRange.Clear();
+    }
 
 private:
     CSampleImeArray<DWORD> _CandidateListIndexRange;

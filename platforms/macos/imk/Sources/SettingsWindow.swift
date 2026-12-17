@@ -9,7 +9,7 @@ final class SettingsWindowController: NSWindowController {
     private let orientation = NSPopUpButton(frame: .zero, pullsDown: false)
     private let fontSize = NSPopUpButton(frame: .zero, pullsDown: false)
     private let pageSize = NSPopUpButton(frame: .zero, pullsDown: false)
-    private let adjustFrequency = NSButton(checkboxWithTitle: "调整词频（同码候选按使用次数排序）", target: nil, action: nil)
+    private let adjustFrequency = NSButton(checkboxWithTitle: "调整词频（常用的候选自动往前排，一二码简码不变）", target: nil, action: nil)
     private let clearFrequency = NSButton(title: "清除调频记录", target: nil, action: nil)
     private let halfWidthPunctuation = NSButton(checkboxWithTitle: "使用半角标点符号", target: nil, action: nil)
     private let autoCommit = NSButton(checkboxWithTitle: "四码唯一时自动上屏", target: nil, action: nil)

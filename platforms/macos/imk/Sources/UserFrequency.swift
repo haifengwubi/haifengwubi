@@ -1,5 +1,5 @@
 // 调整词频：记下用户上屏过的候选及次数，同码候选按次数从多到少排，次数相同的保持码表顺序。
-// 只在设置里打开“调整词频”时使用。记录存放在 ~/Library/Application Support/HaifengWubi/。
+// 一码、二码（简码）不调序。设置里的“调整词频”默认打开。记录存放在 ~/Library/Application Support/HaifengWubi/。
 
 import Foundation
 
@@ -32,7 +32,7 @@ final class UserFrequency {
 
     func reorder(_ words: [String], code: String, version: String) -> [String] {
         let table = self.table(version)
-        if table.isEmpty || words.count < 2 { return words }
+        if table.isEmpty || words.count < 2 || code.count <= 2 { return words }
         return words.enumerated()
             .sorted { a, b in
                 let ca = table["\(code)\t\(a.element)"] ?? 0

@@ -8,13 +8,17 @@
 //   2. 按注册表经 COM 创建文本服务对象（InprocServer32 指向的文件须能载入本进程）；
 //   3. 查键盘配置的注册与启用状态；
 //   4. 像用户按 Win+空格 那样，让 TSF 在本进程切换到海峰五笔（由 TSF 调用文本服务的 ActivateEx），
-//      再核对它确实已激活。
-// Windows Server 上 TSF 的键盘配置管理不可用（GetProfile 返回 E_FAIL），3、4 两项跳过。
+//      再核对它确实已激活；
+//   5. 像用户右键单击任务栏上的“中/英”图标那样调用该按钮的 OnClick，核对菜单弹出、里面有“海峰五笔设置…”；
+//   6. 经 ITfFnConfigure::Show（系统的输入法“选项”按钮用的接口）打开设置程序，核对设置窗口出现后关掉。
+// Windows Server 上 TSF 的键盘配置管理不可用（GetProfile 返回 E_FAIL），3、4、5 项跳过。
 // 全部通过返回 0，否则返回 1。
 
 #include <windows.h>
 #include <msctf.h>
+#include <ctffunc.h>
 #include <stdio.h>
+#include <wchar.h>
 #include <VersionHelpers.h>
 
 static const CLSID kClsid = { 0x88a93c8c, 0x0960, 0x48a2, { 0xa4, 0xff, 0x02, 0x5e, 0xd0, 0x77, 0x58, 0xb0 } };
@@ -122,6 +126,150 @@ static void TestCreate()
     }
 }
 
+// 右键菜单测试：另开一个线程等本线程弹出的菜单窗口，读出菜单项后按 Esc 关掉
+struct MenuWatch
+{
+    DWORD threadId;
+    HWND menuWindow;
+    LONG appeared;
+    LONG hasSettings;
+    LONG items;
+};
+
+static BOOL CALLBACK FindMenuWindow(HWND hwnd, LPARAM param)
+{
+    MenuWatch *watch = reinterpret_cast<MenuWatch *>(param);
+    wchar_t className[16] = {};
+    GetClassNameW(hwnd, className, ARRAYSIZE(className));
+    if (wcscmp(className, L"#32768") == 0 && IsWindowVisible(hwnd) &&
+        GetWindowThreadProcessId(hwnd, nullptr) == watch->threadId)
+    {
+        watch->menuWindow = hwnd;
+        return FALSE;
+    }
+    return TRUE;
+}
+
+static DWORD WINAPI WatchMenu(LPVOID param)
+{
+    MenuWatch *watch = static_cast<MenuWatch *>(param);
+    for (int i = 0; i < 200 && !watch->menuWindow; i++)   // 至多等 10 秒
+    {
+        EnumWindows(FindMenuWindow, reinterpret_cast<LPARAM>(watch));
+        if (!watch->menuWindow)
+        {
+            Sleep(50);
+        }
+    }
+    if (!watch->menuWindow)
+    {
+        return 0;
+    }
+    watch->appeared = 1;
+    HMENU menu = reinterpret_cast<HMENU>(SendMessageW(watch->menuWindow, MN_GETHMENU, 0, 0));
+    int count = menu ? GetMenuItemCount(menu) : 0;
+    watch->items = count;
+    for (int k = 0; k < count; k++)
+    {
+        wchar_t text[128] = {};
+        if (GetMenuStringW(menu, k, text, ARRAYSIZE(text), MF_BYPOSITION) > 0)
+        {
+            char utf8[512] = {};
+            WideCharToMultiByte(CP_UTF8, 0, text, -1, utf8, sizeof(utf8), nullptr, nullptr);
+            printf("       菜单项：%s\n", utf8);
+            if (wcsstr(text, L"海峰五笔设置"))
+            {
+                watch->hasSettings = 1;
+            }
+        }
+    }
+    for (int i = 0; i < 20 && IsWindow(watch->menuWindow) && IsWindowVisible(watch->menuWindow); i++)
+    {
+        PostMessageW(watch->menuWindow, WM_KEYDOWN, VK_ESCAPE, 0);
+        PostMessageW(watch->menuWindow, WM_KEYUP, VK_ESCAPE, 0);
+        Sleep(100);
+    }
+    return 0;
+}
+
+static void TestMenu(ITfThreadMgr *threadMgr)
+{
+    ITfLangBarItemMgr *itemMgr = nullptr;
+    HRESULT hr = threadMgr->QueryInterface(IID_ITfLangBarItemMgr, reinterpret_cast<void **>(&itemMgr));
+    Report(SUCCEEDED(hr) && itemMgr, "取得语言栏项目管理器", hr);
+    if (!itemMgr)
+    {
+        return;
+    }
+    ITfLangBarItem *item = nullptr;
+    hr = itemMgr->GetItem(GUID_LBI_INPUTMODE, &item);
+    Report(SUCCEEDED(hr) && item, "找到任务栏上的“中/英”按钮", hr);
+    ITfLangBarItemButton *button = nullptr;
+    if (item)
+    {
+        item->QueryInterface(IID_ITfLangBarItemButton, reinterpret_cast<void **>(&button));
+    }
+    if (button)
+    {
+        MenuWatch watch = { GetCurrentThreadId(), nullptr, 0, 0, 0 };
+        HANDLE watcher = CreateThread(nullptr, 0, WatchMenu, &watch, 0, nullptr);
+        POINT pt = { 300, 300 };
+        RECT area = { 290, 290, 310, 310 };
+        Step("右键单击“中/英”按钮（OnClick）");
+        hr = button->OnClick(TF_LBI_CLK_RIGHT, pt, &area);
+        if (watcher)
+        {
+            WaitForSingleObject(watcher, 15000);
+            CloseHandle(watcher);
+        }
+        Report(SUCCEEDED(hr) && watch.appeared, "右键菜单弹出", hr);
+        Report(watch.hasSettings != 0, "菜单里有“海峰五笔设置…”");
+        button->Release();
+    }
+    if (item)
+    {
+        item->Release();
+    }
+    itemMgr->Release();
+}
+
+static void TestConfigure()
+{
+    ITfFnConfigure *configure = nullptr;
+    HRESULT hr = CoCreateInstance(kClsid, nullptr, CLSCTX_INPROC_SERVER, IID_ITfFnConfigure, reinterpret_cast<void **>(&configure));
+    Report(SUCCEEDED(hr) && configure, "取得 ITfFnConfigure（系统“选项”按钮用的接口）", hr);
+    if (!configure)
+    {
+        return;
+    }
+    Step("ITfFnConfigure::Show");
+    hr = configure->Show(nullptr, kLangid, kProfile);
+    Report(SUCCEEDED(hr), "ITfFnConfigure::Show", hr);
+    HWND settings = nullptr;
+    for (int i = 0; i < 100 && !settings; i++)   // 至多等 10 秒
+    {
+        settings = FindWindowW(nullptr, L"海峰五笔设置");
+        if (!settings)
+        {
+            Sleep(100);
+        }
+    }
+    Report(settings != nullptr, "设置窗口已打开");
+    if (settings)
+    {
+        DWORD pid = 0;
+        GetWindowThreadProcessId(settings, &pid);
+        HANDLE process = OpenProcess(SYNCHRONIZE, FALSE, pid);
+        PostMessageW(settings, WM_CLOSE, 0, 0);
+        if (process)
+        {
+            Report(WaitForSingleObject(process, 10000) == WAIT_OBJECT_0, "设置窗口能正常关闭");
+            CloseHandle(process);
+        }
+    }
+    configure->Release();
+}
+
 static void TestProfile()
 {
     ITfInputProcessorProfileMgr *profileMgr = nullptr;
@@ -172,6 +320,7 @@ static void TestProfile()
             if (provider)
             {
                 provider->Release();
+                TestMenu(threadMgr);
             }
             threadMgr->Deactivate();
         }
@@ -217,6 +366,7 @@ int wmain(int argc, wchar_t **argv)
     Report(SUCCEEDED(hr), "初始化 COM", hr);
     Guard(TestCreate, "创建");
     Guard(TestProfile, "切换");
+    Guard(TestConfigure, "打开设置");
     CoUninitialize();
     printf(g_failed ? "有 %d 项失败\n" : "全部通过\n", g_failed);
     return g_failed ? 1 : 0;

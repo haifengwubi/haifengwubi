@@ -157,6 +157,7 @@ jobs:
 
       - name: 安装、切换、升级、卸载
         shell: pwsh
+        timeout-minutes: 15
         run: |
           $tip = '0804:{88A93C8C-0960-48A2-A4FF-025ED07758B0}{E7DC6532-96BD-46B8-A0A0-56A28F16FF39}'
           $legacy = '0804:{88A93C8C-0960-48A2-A4FF-025ED07758B0}{4DCCA463-21AE-4CAF-925A-31803140CD24}'
@@ -191,6 +192,8 @@ jobs:
           foreach ($k in $before) { Check ($after -contains $k) "原有键盘 $k 仍在" }
           Check ($after -contains $tip) '海峰五笔已加入键盘列表'
           Check (Test-Path "$app\$(if ($arm) { 'arm64x' } else { 'x64' })\HaifengWubi.dll") '64 位 DLL 装在对应目录'
+          $shortcut = "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\海峰五笔设置.lnk"
+          Check (Test-Path $shortcut) '开始菜单里有“海峰五笔设置”'
 
           # 各类程序里载入、激活、切换
           foreach ($arch in '${{ matrix.arches }}'.Split(' ')) {
@@ -225,5 +228,6 @@ jobs:
           foreach ($k in $before) { Check ($removed -contains $k) "卸载后原有键盘 $k 仍在" }
           Check (-not ($removed -contains $tip)) '卸载后海峰五笔已移出键盘列表'
           Check (-not (Test-Path $clsidKey)) '卸载后注册信息已清除'
+          Check (-not (Test-Path $shortcut)) '卸载后开始菜单项已删除'
           if ($script:failed) { Write-Host "有 $($script:failed) 项失败"; exit 1 }
           Write-Host '全部通过'

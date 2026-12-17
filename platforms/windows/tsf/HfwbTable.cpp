@@ -8,7 +8,7 @@ static_assert(sizeof(UINT32) == 4, "UINT32 must be 4 bytes");
 
 CHfwbTable::CHfwbTable()
     : _hFile(INVALID_HANDLE_VALUE), _hMapping(nullptr), _pView(nullptr),
-      _pCodes(nullptr), _pOffsets(nullptr), _pBlob(nullptr),
+      _pCodes(nullptr), _pOffsets(nullptr), _pLevels(nullptr), _pBlob(nullptr),
       _codeCount(0), _wordCount(0), _blobUnits(0)
 {
 }
@@ -37,6 +37,7 @@ void CHfwbTable::Close()
     }
     _pCodes = nullptr;
     _pOffsets = nullptr;
+    _pLevels = nullptr;
     _pBlob = nullptr;
     _codeCount = _wordCount = _blobUnits = 0;
 }
@@ -72,7 +73,7 @@ BOOL CHfwbTable::Open(_In_z_ LPCWSTR pwszPath)
     }
 
     const UINT32 *header = reinterpret_cast<const UINT32 *>(_pView);
-    if (memcmp(_pView, "HFWB", 4) != 0 || header[1] != 1)
+    if (memcmp(_pView, "HFWB", 4) != 0 || header[1] != 2)
     {
         Close();
         return FALSE;
@@ -83,7 +84,8 @@ BOOL CHfwbTable::Open(_In_z_ LPCWSTR pwszPath)
 
     ULONGLONG codesOffset = 32;
     ULONGLONG offsetsOffset = codesOffset + 12ULL * _codeCount;
-    ULONGLONG blobOffset = offsetsOffset + 4ULL * (static_cast<ULONGLONG>(_wordCount) + 1);
+    ULONGLONG levelsOffset = offsetsOffset + 4ULL * (static_cast<ULONGLONG>(_wordCount) + 1);
+    ULONGLONG blobOffset = levelsOffset + ((static_cast<ULONGLONG>(_wordCount) + 3) & ~3ULL);
     ULONGLONG needed = blobOffset + 2ULL * _blobUnits;
     if (needed > static_cast<ULONGLONG>(size.QuadPart))
     {
@@ -93,11 +95,12 @@ BOOL CHfwbTable::Open(_In_z_ LPCWSTR pwszPath)
 
     _pCodes = reinterpret_cast<const CodeEntry *>(_pView + codesOffset);
     _pOffsets = reinterpret_cast<const UINT32 *>(_pView + offsetsOffset);
+    _pLevels = _pView + levelsOffset;
     _pBlob = reinterpret_cast<const WCHAR *>(_pView + blobOffset);
     return TRUE;
 }
 
-UINT CHfwbTable::Lookup(_In_reads_(cchCode) const WCHAR *pwchCode, DWORD_PTR cchCode, _Inout_ CSampleImeArray<CCandidateListItem> *pItemList) const
+UINT CHfwbTable::Lookup(_In_reads_(cchCode) const WCHAR *pwchCode, DWORD_PTR cchCode, DWORD maxLevel, _Inout_ CSampleImeArray<CCandidateListItem> *pItemList) const
 {
     if (!_pView || !pwchCode || cchCode == 0 || cchCode > 4 || !pItemList)
     {
@@ -143,6 +146,10 @@ UINT CHfwbTable::Lookup(_In_reads_(cchCode) const WCHAR *pwchCode, DWORD_PTR cch
     UINT added = 0;
     for (UINT32 i = entry.first; i < entry.first + entry.count && i < _wordCount; i++)
     {
+        if (_pLevels[i] > maxLevel)
+        {
+            continue;
+        }
         UINT32 start = _pOffsets[i];
         UINT32 end = _pOffsets[i + 1];
         if (end <= start || end > _blobUnits)

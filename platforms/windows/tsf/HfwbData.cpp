@@ -257,7 +257,7 @@ namespace Hfwb
     //   12  uint32    字串区长度 L（UTF-16 码元数）
     //   16  uint32[4] 保留
     //   32  N+1 项 uint32：每个词在字串区的起点，最后一项等于 L
-    //       N 项 uint32：词频名次，越小越常用
+    //       N 项 uint32：词频名次，越小越常用；最高位为 1 表示这个词只在大词库里
     //       L 个 uint16：字串区
     // 词按 UTF-16 码元逐个比较升序排列，供二分查找前缀。
 
@@ -282,7 +282,7 @@ namespace Hfwb
                 if (_file != INVALID_HANDLE_VALUE) CloseHandle(_file);
             }
 
-            void Lookup(const WCHAR *prefix, size_t len, UINT maxCount, std::vector<WordRef> *out) const
+            void Lookup(const WCHAR *prefix, size_t len, UINT maxCount, std::vector<WordRef> *out, BOOL includeLarge) const
             {
                 if (!_view || len == 0 || maxCount == 0)
                 {
@@ -310,9 +310,9 @@ namespace Hfwb
                     {
                         break;
                     }
-                    if (wordLen > len)
+                    if (wordLen > len && (includeLarge || !(_ranks[i] & 0x80000000u)))
                     {
-                        found.emplace_back(_ranks[i], i);
+                        found.emplace_back(_ranks[i] & 0x7FFFFFFFu, i);
                     }
                 }
                 size_t take = std::min<size_t>(maxCount, found.size());
@@ -399,9 +399,10 @@ namespace Hfwb
         }
     }
 
-    void LookupAssociations(_In_reads_(len) const WCHAR *prefix, size_t len, UINT maxCount, _Inout_ std::vector<WordRef> *out)
+    void LookupAssociations(_In_reads_(len) const WCHAR *prefix, size_t len, UINT maxCount, _Inout_ std::vector<WordRef> *out,
+                            BOOL includeLarge)
     {
-        GetAssocTable().Lookup(prefix, len, maxCount, out);
+        GetAssocTable().Lookup(prefix, len, maxCount, out, includeLarge);
     }
 
     // ---------------------------------------------------------------- 自定义短语

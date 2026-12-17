@@ -39,8 +39,10 @@ namespace Hfwb
         UINT32 length;
     };
 
-    // 以 prefix 开头且比它长的词，按词频从高到低，至多 maxCount 个。词串指向内存映射区，进程内一直有效。
-    void LookupAssociations(_In_reads_(len) const WCHAR *prefix, size_t len, UINT maxCount, _Inout_ std::vector<WordRef> *out);
+    // 以 prefix 开头且比它长的词，按词频从高到低，至多 maxCount 个。includeLarge 为假时不列只在大词库里的词。
+    // 词串指向内存映射区，进程内一直有效。
+    void LookupAssociations(_In_reads_(len) const WCHAR *prefix, size_t len, UINT maxCount, _Inout_ std::vector<WordRef> *out,
+                            BOOL includeLarge = FALSE);
 
     // ---------------------------------------------------------------- 自定义短语
 

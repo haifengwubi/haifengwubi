@@ -1,4 +1,5 @@
-// 海峰五笔设置程序（hfwb-settings.exe）：外观、输入、五笔、词库四页，与 macOS 版的选项一致。
+// 海峰五笔设置程序（hfwb-settings.exe）：外观、输入、五笔（含 86、98 方案）、词库（含三档词库）四页，
+// 与 macOS 版的选项一致。
 // 按“确定”或“应用”时只写入改动过的项；正在使用的输入法在一秒内按新设置工作。
 
 #include <windows.h>
@@ -177,6 +178,7 @@ namespace
 
     void InitWubi(HWND dlg)
     {
+        FillCombo(dlg, IDC_SCHEME, { L"86 版", L"98 版" }, g_saved.scheme == HFWB_SCHEME_98 ? 1 : 0);
         Check(dlg, IDC_AUTOCOMMIT, g_saved.autoCommit);
         Check(dlg, IDC_TOPCOMMIT, g_saved.topCommit);
         Check(dlg, IDC_EMPTYCLEAR, g_saved.emptyAutoClear);
@@ -188,6 +190,7 @@ namespace
 
     void ApplyWubi(HWND dlg)
     {
+        SaveIfChanged(HFWB_S_SCHEME, ComboIndex(dlg, IDC_SCHEME) == 1 ? HFWB_SCHEME_98 : HFWB_SCHEME_86, &g_saved.scheme);
         SaveIfChanged(HFWB_S_AUTOCOMMIT, Checked(dlg, IDC_AUTOCOMMIT), &g_saved.autoCommit);
         SaveIfChanged(HFWB_S_TOPCOMMIT, Checked(dlg, IDC_TOPCOMMIT), &g_saved.topCommit);
         SaveIfChanged(HFWB_S_EMPTYCLEAR, Checked(dlg, IDC_EMPTYCLEAR), &g_saved.emptyAutoClear);
@@ -198,6 +201,8 @@ namespace
 
     void InitLexicon(HWND dlg)
     {
+        FillCombo(dlg, IDC_LEXICON, { L"无词库（只出单字）", L"标准词库（7 万词）", L"大词库（近 10 万词）" },
+                  static_cast<int>(g_saved.lexicon));
         Check(dlg, IDC_ADJUSTFREQ, g_saved.adjustFrequency);
         Check(dlg, IDC_ASSOC, g_saved.associations);
         Check(dlg, IDC_PHRASES, g_saved.customPhrases);
@@ -208,6 +213,7 @@ namespace
 
     void ApplyLexicon(HWND dlg)
     {
+        SaveIfChanged(HFWB_S_LEXICON, static_cast<DWORD>(ComboIndex(dlg, IDC_LEXICON)), &g_saved.lexicon);
         SaveIfChanged(HFWB_S_ADJUSTFREQ, Checked(dlg, IDC_ADJUSTFREQ), &g_saved.adjustFrequency);
         SaveIfChanged(HFWB_S_ASSOC, Checked(dlg, IDC_ASSOC), &g_saved.associations);
         SaveIfChanged(HFWB_S_PHRASES, Checked(dlg, IDC_PHRASES), &g_saved.customPhrases);

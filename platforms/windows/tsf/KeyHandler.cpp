@@ -123,10 +123,10 @@ HRESULT CSampleIME::_HandleCompositionInput(TfEditCookie ec, _In_ ITfContext *pC
     HfwbSettings settings;
     HfwbSettingsGet(&settings);
 
-    // 海峰五笔：开始新的编码前核对当前选的是 86 还是 98，码表不对就换。
+    // 海峰五笔：开始新的编码前核对设置里选的是 86 还是 98，码表不对就换。
     if (!_IsComposing())
     {
-        _AddTextProcessorEngine(_GetActiveProfileGuid());
+        _AddTextProcessorEngine(Global::SampleIMEGuidProfile);
         pCompositionProcessorEngine = _pCompositionProcessorEngine;
     }
 

@@ -277,7 +277,7 @@ STDAPI CSampleIME::ActivateEx(ITfThreadMgr *pThreadMgr, TfClientId tfClientId, D
         goto ExitError;
     }
 
-    if (!_AddTextProcessorEngine(_GetActiveProfileGuid()))
+    if (!_AddTextProcessorEngine(Global::SampleIMEGuidProfile))
     {
         goto ExitError;
     }

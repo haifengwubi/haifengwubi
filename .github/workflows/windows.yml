@@ -33,7 +33,7 @@ jobs:
         shell: pwsh
         run: |
           $bin = "build\windows\x64\Release"
-          Copy-Item dist\windows\haifengwubi.hfwa, dist\windows\tghz2013.txt, dist\windows\gbk.txt $bin
+          Copy-Item dist\windows\haifengwubi.hfwa, dist\windows\tghz2013.txt, dist\windows\gbk.txt, dist\windows\haifengwubi86.hfwb, dist\windows\haifengwubi98.hfwb $bin
           New-Item -ItemType Directory -Force build\windows\shots | Out-Null
           & "$bin\hfwb-selftest.exe" build\windows\shots
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

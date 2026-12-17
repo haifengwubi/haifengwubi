@@ -1,91 +1,86 @@
 #!/usr/bin/env python3
-"""生成 macOS 菜单栏用的模板图标（16×16 pt，PDF 矢量）。
+"""生成 macOS 菜单栏用的模板图标 hf.pdf（22×16 pt，PDF 矢量）。
 
-图标是实心圆角方块，数字“86”“98”镂空，作为模板图像由系统按菜单栏配色着色，
-样子与系统自带的“五”“拼”等图标一致。数字的笔画与 icons/ 下彩色图标相同（48 单位坐标系）。
+大小、圆角与系统自带的“A”“五”“拼”等输入法图标一致：实心圆角矩形占满 22×16 pt，
+白色半角字母“HF”镂空，大写高度与系统图标里的字相当。作为模板图像由系统按菜单栏配色着色。
 
-模板图像只看不透明度，所以镂空必须是路径上的真实空洞：先把数字笔画按笔宽
-扩成轮廓并合并，再从圆角方块里减掉，最后用奇偶规则一次填充。不能用“清除”
-混合模式去擦——那会在 PDF 里变成透明度组或软蒙版，macOS 画模板时不认，
-整个图标就成了一块黑方块。
+模板图像只看不透明度，所以镂空必须是路径上的真实空洞：先取字母轮廓并合并，再从圆角矩形里减掉，
+最后用奇偶规则一次填充。不能用“清除”混合模式去擦——那会在 PDF 里变成透明度组或软蒙版，
+macOS 画模板时不认，整个图标就成了一块黑。
 
+字母取自 Inter Bold（SIL 开放字体许可），转成轮廓写进 PDF，不嵌入字体。
 用法：python3 tools/make_mac_icons.py 输出目录
-依赖：pip install cairocffi shapely
+依赖：pip install cairocffi shapely；系统里装有 Inter 字体（fontconfig 能找到）。
 """
-import math
 import sys
 from pathlib import Path
 
 import cairocffi as cairo
-from shapely.geometry import LineString, MultiPolygon, Polygon, box
+from shapely import affinity
+from shapely.geometry import Polygon, box
 from shapely.ops import unary_union
 
-STROKE = 3.6        # 数字笔宽（48 单位）
-SQUARE = (2, 2, 46, 46)
-RADIUS = 10
-SAMPLES = 160       # 每个椭圆、每段曲线取的点数
+WIDTH, HEIGHT, RADIUS = 22.0, 16.0, 4.25   # 与系统图标相同：22×16 pt，圆角约 4 pt
+CAP_HEIGHT = 8.4                            # 字母高度（系统“A”约 8.5 pt）
+TRACKING = 0.6                              # 两个字母之间的空隙
+FONT = 'Inter'
 
 
-def ellipse(cx, cy, rx, ry):
-    pts = [(cx + rx * math.cos(2 * math.pi * i / SAMPLES),
-            cy + ry * math.sin(2 * math.pi * i / SAMPLES)) for i in range(SAMPLES + 1)]
-    return LineString(pts)
-
-
-def bezier(p0, p1, p2, p3):
-    pts = []
-    for i in range(SAMPLES + 1):
-        t = i / SAMPLES
-        u = 1 - t
-        pts.append((u ** 3 * p0[0] + 3 * u * u * t * p1[0] + 3 * u * t * t * p2[0] + t ** 3 * p3[0],
-                    u ** 3 * p0[1] + 3 * u * u * t * p1[1] + 3 * u * t * t * p2[1] + t ** 3 * p3[1]))
-    return LineString(pts)
-
-
-def eight(x):
-    return [ellipse(x, 18.6, 4.9, 4.7), ellipse(x, 29.1, 5.9, 5.6)]
-
-
-def six(x):
-    return [ellipse(x, 29, 5.7, 5.7),
-            bezier((x - 5.7, 29), (x - 5.7, 20), (x - 2.4, 14.2), (x + 4.2, 14.2))]
-
-
-def nine(x):
-    return [ellipse(x, 19.2, 5.7, 5.7),
-            bezier((x + 5.7, 19.2), (x + 5.7, 28.5), (x + 2.4, 34.3), (x - 4.2, 34.3))]
-
-
-def outline(lines):
-    """笔画中线 → 按笔宽扩出的实心轮廓（圆头、圆角），全部合并。"""
-    return unary_union([ln.buffer(STROKE / 2, quad_segs=24, cap_style='round', join_style='round')
-                        for ln in lines])
-
-
-def rounded_square():
-    x0, y0, x1, y1 = SQUARE
-    return box(x0 + RADIUS, y0 + RADIUS, x1 - RADIUS, y1 - RADIUS).buffer(RADIUS, quad_segs=32)
-
-
-def add_ring(ctx, coords):
-    coords = list(coords)
-    ctx.move_to(*coords[0])
-    for pt in coords[1:]:
-        ctx.line_to(*pt)
-    ctx.close_path()
-
-
-def draw(path, lines):
-    shape = rounded_square().difference(outline(lines))
-    polygons = shape.geoms if isinstance(shape, MultiPolygon) else [shape]
-    surface = cairo.PDFSurface(str(path), 16, 16)
+def glyph_outline(text, size=100):
+    """用 cairo 取字形轮廓（拉平成折线），合并成一个多边形。"""
+    surface = cairo.RecordingSurface(cairo.CONTENT_COLOR_ALPHA, None)
     ctx = cairo.Context(surface)
-    ctx.scale(16 / 48, 16 / 48)
-    for poly in polygons:
-        assert isinstance(poly, Polygon)
-        add_ring(ctx, poly.exterior.coords)
-        for hole in poly.interiors:
-            add_ring(ctx, hole.coords)
+    ctx.select_font_face(FONT, cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_BOLD)
+    ctx.set_font_size(size)
+    ctx.set_tolerance(0.01)
+    ctx.move_to(0, 0)
+    ctx.text_path(text)
+    polygons, points = [], []
+    for kind, pt in ctx.copy_path_flat():
+        if kind == cairo.PATH_MOVE_TO:
+            if len(points) >= 3:
+                polygons.append(Polygon(points))
+            points = [pt]
+        elif kind == cairo.PATH_LINE_TO:
+            points.append(pt)
+        elif kind == cairo.PATH_CLOSE_PATH:
+            if len(points) >= 3:
+                polygons.append(Polygon(points))
+            points = []
+    if len(points) >= 3:
+        polygons.append(Polygon(points))
+    # H、F 没有内部空洞，各段轮廓一律当实心合并（变体字体的笔画轮廓可能互相重叠）
+    return unary_union([p.buffer(0) for p in polygons])
+
+
+def letters(text):
+    probe = glyph_outline('H')
+    scale = CAP_HEIGHT / (probe.bounds[3] - probe.bounds[1])
+    parts, x = [], 0.0
+    for ch in text:
+        g = glyph_outline(ch)
+        g = affinity.translate(g, -g.bounds[0], 0)
+        g = affinity.scale(g, scale, scale, origin=(0, 0))
+        g = affinity.translate(g, x, 0)
+        parts.append(g)
+        x = g.bounds[2] + TRACKING
+    shape = unary_union(parts)
+    x0, y0, x1, y1 = shape.bounds
+    return affinity.translate(shape, (WIDTH - (x1 - x0)) / 2 - x0, (HEIGHT - (y1 - y0)) / 2 - y0)
+
+
+def draw(path, text):
+    plate = box(RADIUS, RADIUS, WIDTH - RADIUS, HEIGHT - RADIUS).buffer(RADIUS, quad_segs=32)
+    shape = plate.difference(letters(text))
+    surface = cairo.PDFSurface(str(path), WIDTH, HEIGHT)
+    ctx = cairo.Context(surface)
+    for poly in getattr(shape, 'geoms', [shape]):
+        for ring in [poly.exterior] + list(poly.interiors):
+            coords = list(ring.coords)
+            ctx.move_to(*coords[0])
+            for pt in coords[1:]:
+                ctx.line_to(*pt)
+            ctx.close_path()
     ctx.set_fill_rule(cairo.FILL_RULE_EVEN_ODD)
     ctx.set_source_rgb(0, 0, 0)
     ctx.fill()
@@ -95,8 +90,7 @@ def draw(path, lines):
 def main():
     out = Path(sys.argv[1])
     out.mkdir(parents=True, exist_ok=True)
-    draw(out / 'hf86.pdf', eight(15) + six(33))
-    draw(out / 'hf98.pdf', nine(15) + eight(33))
+    draw(out / 'hf.pdf', 'HF')
 
 
 if __name__ == '__main__':

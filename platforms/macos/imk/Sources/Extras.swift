@@ -62,17 +62,18 @@ final class CharsetFilter {
 
 // MARK: 联想词语
 
-/// 码表里两字以上的词，按词频从高到低；首次用到时读入。
+/// 码表里两字以上的词，按词频从高到低；只在大词库里的词带标记，用标准词库或无词库时不列。首次用到时读入。
 final class Associations {
     static let shared = Associations()
 
-    private var byFirst: [Character: [String]]?
+    private var byFirst: [Character: [(word: String, largeOnly: Bool)]]?
 
-    private func load() -> [Character: [String]] {
-        var map: [Character: [String]] = [:]
+    private func load() -> [Character: [(word: String, largeOnly: Bool)]] {
+        var map: [Character: [(word: String, largeOnly: Bool)]] = [:]
         for line in resourceLines("assoc") {
-            guard let first = line.first else { continue }
-            map[first, default: []].append(String(line))
+            let parts = line.split(separator: "\t")
+            guard let word = parts.first, let first = word.first else { continue }
+            map[first, default: []].append((String(word), parts.count > 1 && parts[1] == "2"))
         }
         return map
     }
@@ -83,13 +84,13 @@ final class Associations {
     }
 
     /// 以 prefix 开头且比它长的词，按词频从高到低，至多 limit 个。
-    func lookup(_ prefix: String, limit: Int, charset: Charset) -> [String] {
+    func lookup(_ prefix: String, limit: Int, charset: Charset, lexicon: Lexicon = .standard) -> [String] {
         guard let first = prefix.first, prefix.count <= 8 else { return [] }
         if byFirst == nil { byFirst = load() }
         var result: [String] = []
-        for word in byFirst?[first] ?? [] where word.count > prefix.count && word.hasPrefix(prefix) {
-            guard CharsetFilter.shared.allows(word, charset) else { continue }
-            result.append(word)
+        for entry in byFirst?[first] ?? [] where entry.word.count > prefix.count && entry.word.hasPrefix(prefix) {
+            guard lexicon == .large || !entry.largeOnly, CharsetFilter.shared.allows(entry.word, charset) else { continue }
+            result.append(entry.word)
             if result.count >= limit { break }
         }
         return result

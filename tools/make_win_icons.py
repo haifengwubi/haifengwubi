@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """生成 Windows 输入法用的图标（.ico，多尺寸）。
 
-- hf86.ico、hf98.ico：键盘配置图标，取自 icons/ 下的彩色图标。
+- hf.ico：键盘配置、设置程序和安装程序的图标，取自 icons/haifengwubi.svg（黑底白字“HF”）。
 - ImeModeOn*.ico、ImeModeOff*.ico：任务栏输入指示器上的“中”“英”，
   浅色任务栏用深色字，深色任务栏用白色字（文件名带 Dark）。
 用法：python3 tools/make_win_icons.py 输出目录
@@ -49,8 +49,7 @@ def glyph_icon(text, color, path):
 def main():
     out = Path(sys.argv[1])
     out.mkdir(parents=True, exist_ok=True)
-    svg_icon(ROOT / 'icons' / 'haifengwubi86.svg', out / 'hf86.ico')
-    svg_icon(ROOT / 'icons' / 'haifengwubi98.svg', out / 'hf98.ico')
+    svg_icon(ROOT / 'icons' / 'haifengwubi.svg', out / 'hf.ico')
     dark, light = (32, 32, 32, 255), (255, 255, 255, 255)
     glyph_icon('中', dark, out / 'ImeModeOn.ico')
     glyph_icon('英', dark, out / 'ImeModeOff.ico')

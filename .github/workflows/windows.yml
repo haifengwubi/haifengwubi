@@ -132,7 +132,7 @@ jobs:
           name: HaifengWubi-Windows
           path: build/windows/HaifengWubi-Setup.exe
 
-  # 在 x64 版和 Arm 版 Windows 上真装一遍：键盘列表原有的键盘一个不少，各类程序都能载入、切换到海峰五笔，
+  # 在 x64 版（Server 2022、2025）和 Arm 版 Windows 11 上真装一遍：键盘列表原有的键盘一个不少，各类程序都能载入、切换到海峰五笔，
   # 升级安装不动键盘列表，卸载干净
   test:
     needs: build
@@ -141,6 +141,8 @@ jobs:
       matrix:
         include:
           - os: windows-2022
+            arches: x64 x86
+          - os: windows-2025
             arches: x64 x86
           - os: windows-11-arm
             arches: arm64 x64 x86

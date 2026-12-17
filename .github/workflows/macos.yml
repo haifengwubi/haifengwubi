@@ -37,3 +37,34 @@ jobs:
         with:
           name: HaifengWubi-macOS
           path: build/macos/HaifengWubi-macOS.zip
+
+  # 同一个包在别的 macOS 版本和 Intel 机上再跑一遍：自检（读码表、核对三档词库条数、查编码）和双击安装（命令行版）。
+  # 编译用的是 macOS 15（Apple 芯片），最低支持 macOS 11；GitHub 现有的 macOS 15、26 两代，Apple 芯片和 Intel 各测一台
+  test:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26, macos-15-intel, macos-26-intel]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: HaifengWubi-macOS
+          path: dist
+
+      - name: 自检、双击安装（命令行版）
+        run: |
+          sw_vers
+          echo "处理器：$(uname -m)"
+          tmp=$(mktemp -d)
+          ditto -x -k dist/HaifengWubi-macOS.zip "$tmp"
+          bin="$tmp/HaifengWubi.app/Contents/MacOS/HaifengWubi"
+          lipo -archs "$bin"
+          "$bin" --selftest
+          "$bin" --self-install || echo "向系统注册未成功（CI 机器上可能不支持），下面只核对复制"
+          installed="$HOME/Library/Input Methods/HaifengWubi.app"
+          test -x "$installed/Contents/MacOS/HaifengWubi"
+          cmp "$installed/Contents/MacOS/HaifengWubi" "$bin"
+          codesign --verify --strict "$installed"
+          "$installed/Contents/MacOS/HaifengWubi" --status || true

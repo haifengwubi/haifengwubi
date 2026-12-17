@@ -65,7 +65,7 @@ func install() -> Int32 {
 
     let sources = modeSources()
     if sources.isEmpty {
-        print("系统暂时还没列出海峰五笔的输入模式。请注销后重新登录，再到“系统设置 → 键盘 → 文字输入 → 编辑 → +”的简体中文下添加。")
+        print("系统暂时还没列出海峰五笔的输入模式。请注销后重新登录，再到“\(inputSourcesSettingsPath)”里点“+”，在简体中文下添加。")
         return 0
     }
     for (id, source) in sources where !boolProperty(source, kTISPropertyInputSourceIsEnabled) {

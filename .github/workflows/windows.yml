@@ -167,7 +167,14 @@ jobs:
           function Check($ok, $what) {
             if ($ok) { Write-Host "[通过] $what" } else { Write-Host "[失败] $what"; $script:failed++ }
           }
-          function Keyboards { @(Get-WinUserLanguageList | ForEach-Object { $_.InputMethodTips }) }
+          # 用户的键盘列表直接从注册表读（Get-WinUserLanguageList 在 PowerShell 7 里时好时坏）：
+          # HKCU\Control Panel\International\User Profile 的 Languages 列出语言，各语言下的值名就是键盘
+          function Keyboards {
+            $root = 'HKCU:\Control Panel\International\User Profile'
+            @(foreach ($lang in (Get-ItemProperty $root).Languages) {
+              (Get-Item "$root\$lang").GetValueNames() | Where-Object { $_ -match '^[0-9A-Fa-f]{4}:' }
+            })
+          }
           function Setup($label) {
             $p = Start-Process setup\HaifengWubi-Setup.exe -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-', "/LOG=$label.log" -Wait -PassThru
             Check ($p.ExitCode -eq 0) "${label}：安装程序退出码 $($p.ExitCode)"
@@ -190,7 +197,8 @@ jobs:
             $dll = if ($arch -eq 'x86') { "$app\x86\HaifengWubi.dll" } elseif ($arm) { "$app\arm64x\HaifengWubi.dll" } else { "$app\x64\HaifengWubi.dll" }
             Write-Host "----- $arch 程序 -----"
             & "tests\hfwb-loadtest-$arch.exe" $dll
-            Check ($LASTEXITCODE -eq 0) "$arch 程序里能载入、切换到海峰五笔"
+            $code = $LASTEXITCODE
+            Check ($code -eq 0) ("$arch 程序里能载入、切换到海峰五笔（退出码 0x{0:X8}）" -f $code)
           }
 
           # 升级安装：模拟用过早期测试版的用户，中文下另有一个已注销的“海峰五笔98”空条目

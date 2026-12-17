@@ -31,7 +31,7 @@ final class Settings {
             Key.orientation: CandidateOrientation.horizontal.rawValue,
             Key.fontSize: 16,
             Key.pageSize: 5,
-            Key.adjustFrequency: false,      // 默认不调频，保住排定的上屏顺序
+            Key.adjustFrequency: true,       // 默认调频：常用的候选往前排，从不改选的词序不受影响
             Key.halfWidthPunctuation: false,
             Key.autoCommitUniqueFourth: true,
             Key.topCommitFifth: true,

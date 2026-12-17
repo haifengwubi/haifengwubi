@@ -19,6 +19,6 @@ Linux 版直接用系统自带的码表引擎：IBus 的 ibus-table 和 Fcitx5 �
 
 ## 默认设置
 
-- 候选按码表顺序排列，不随使用频度自动调序（IBus 的 DYNAMIC_ADJUST、Fcitx5 的 OrderPolicy）。用户可以在输入法设置里改。
+- 默认按使用频度调整词序（IBus 的 DYNAMIC_ADJUST、Fcitx5 的 OrderPolicy=Freq）：常用的候选往前排，从不改选的词序不受影响；Fcitx5 的一码、二码不调序。用户可以在输入法设置里关掉。
 - IBus 的语言过滤设为显示全部字符、不按简繁重排，这样才能保住码表设定的上屏顺序。
 - 自造词按 `tables/zhengma86.txt`、`tables/zhengma98.txt` 里的造词正码取码。

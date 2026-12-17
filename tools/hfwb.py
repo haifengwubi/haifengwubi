@@ -171,8 +171,8 @@ VALID_INPUT_CHARS = {keys}
 USER_CAN_DEFINE_PHRASE = TRUE
 PINYIN_MODE = TRUE
 SUGGESTION_MODE = TRUE
-### 默认不按使用频度自动调序，保持海峰五笔设定的词序；用户可在设置里打开
-DYNAMIC_ADJUST = FALSE
+### 默认按使用频度调序：常用的候选往前排，从不改选的词序不受影响；用户可在设置里关掉
+DYNAMIC_ADJUST = TRUE
 RULES = {rules}
 END_DEFINITION
 '''
@@ -277,8 +277,8 @@ AutoSelectLength=-1
 NoMatchAutoSelectLength=-1
 NoSortInputLength=2
 Hint=True
-# 固定按码表顺序出候选，保持海峰五笔设定的词序；用户可在设置里改为按频度
-OrderPolicy=No
+# 按使用频度调序：常用的候选往前排，从不改选的词序不受影响；一二码不调序（NoSortInputLength=2）
+OrderPolicy=Freq
 UseFullWidth=True
 QuickPhraseKey=semicolon
 AutoPhraseLength=4

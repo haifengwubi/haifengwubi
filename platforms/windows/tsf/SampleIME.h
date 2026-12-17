@@ -24,6 +24,7 @@ class CSampleIME : public ITfTextInputProcessorEx,
     public ITfCompositionSink,
     public ITfDisplayAttributeProvider,
     public ITfActiveLanguageProfileNotifySink,
+    public ITfInputProcessorProfileActivationSink,   // 海峰五笔：86、98 之间切换时由它通知
     public ITfThreadFocusSink,
     public ITfFunctionProvider,
     public ITfFnGetPreferredTouchKeyboardLayout
@@ -72,6 +73,9 @@ public:
 
     // ITfActiveLanguageProfileNotifySink
     STDMETHODIMP OnActivated(_In_ REFCLSID clsid, _In_ REFGUID guidProfile, _In_ BOOL isActivated);
+
+    // ITfInputProcessorProfileActivationSink
+    STDMETHODIMP OnActivated(DWORD dwProfileType, LANGID langid, _In_ REFCLSID clsid, _In_ REFGUID catid, _In_ REFGUID guidProfile, HKL hkl, DWORD dwFlags);
 
     // ITfThreadFocusSink
     STDMETHODIMP OnSetThreadFocus();
@@ -178,6 +182,8 @@ private:
 
     BOOL _InitActiveLanguageProfileNotifySink();
     void _UninitActiveLanguageProfileNotifySink();
+    BOOL _InitProfileActivationSink();
+    void _UninitProfileActivationSink();
 
     BOOL _IsKeyEaten(_In_ ITfContext *pContext, UINT codeIn, _Out_ UINT *pCodeOut, _Out_writes_(1) WCHAR *pwch, _Out_opt_ _KEYSTROKE_STATE *pKeyState);
 
@@ -212,6 +218,7 @@ private:
 
     // The cookie of ActiveLanguageProfileNotifySink
     DWORD _activeLanguageProfileNotifySinkCookie;
+    DWORD _profileActivationSinkCookie;
 
     // The cookie of ThreadFocusSink
     DWORD _dwThreadFocusSinkCookie;

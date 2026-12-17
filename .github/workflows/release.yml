@@ -1,0 +1,52 @@
+name: 发布
+
+# 推送形如 v10.0.0 的标签时运行。标签里带“-”的（如 v10.0.0-beta.1）作为预发布。
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 核对标签与 VERSION 一致
+        run: |
+          want="v$(head -n1 VERSION)"
+          if [ "$want" != "$GITHUB_REF_NAME" ]; then
+            echo "标签 $GITHUB_REF_NAME 与 VERSION 文件里的 $want 不一致" >&2
+            exit 1
+          fi
+
+      - name: 安装编译和打包工具
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ibus-table libime-bin rpm zip
+
+      - name: 生成全部安装包
+        run: tools/package_linux.sh
+
+      - name: 从 CHANGELOG 取出本版说明
+        run: |
+          python3 - <<'EOF' > build/notes.md
+          import re
+          ver = open('VERSION', encoding='utf-8').read().split()[0]
+          text = open('CHANGELOG.md', encoding='utf-8').read()
+          m = re.search(r'^## ' + re.escape(ver) + r'\b.*?$(.*?)(?=^## |\Z)', text, re.S | re.M)
+          print(m.group(1).strip() if m else '')
+          print('\n各文件的 SHA-256 校验值见 SHA256SUMS.txt。')
+          EOF
+
+      - name: 建立 GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          flag=""
+          case "$GITHUB_REF_NAME" in *-*) flag="--prerelease" ;; esac
+          gh release create "$GITHUB_REF_NAME" build/release/* \
+            --title "海峰五笔 ${GITHUB_REF_NAME#v}" \
+            --notes-file build/notes.md $flag

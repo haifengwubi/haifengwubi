@@ -1,0 +1,460 @@
+#!/usr/bin/env python3
+"""海峰五笔码表工具。
+
+主码表（tables/haifengwubi86.txt、tables/haifengwubi98.txt）是唯一的数据源，
+每行“编码<Tab>字词”，同一编码的候选按上屏顺序排列。造词正码表（tables/zhengma86.txt、
+tables/zhengma98.txt）每行“字<Tab>正码”，用户自造词时按它取码。各平台的码表全部由
+本脚本生成，生成物一律不要手改。
+
+用法：
+  python3 tools/hfwb.py check            校验主码表，生成全部文本产物，再逐条反向还原比对
+  python3 tools/hfwb.py build [--out D]  只生成文本产物（默认输出到 dist/）
+
+只用 Python 标准库，Python 3.8 以上即可。
+"""
+import argparse
+import datetime
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+VERSION_LINES = (ROOT / 'VERSION').read_text(encoding='utf-8').split()
+VERSION = VERSION_LINES[0]
+RELEASE_DATE = VERSION_LINES[1] if len(VERSION_LINES) > 1 else datetime.date.today().isoformat()
+SERIAL = RELEASE_DATE.replace('-', '')  # YYYYMMDD，须小于 2^32
+
+VALID_KEYS = 'abcdefghijklmnopqrstuvwxyz'
+MAX_CODE = 4
+CODE_RE = re.compile('^[a-z]{1,%d}$' % MAX_CODE)
+AUTHOR = 'SUN Haifeng <okuc at 163.com>'
+
+# 标识一经发布永不改动：改了用户升级后会多出一个输入法或丢失设置。
+IDS = {
+    # 本项目自己的安装包
+    ('own', '86'): {'name': 'haifengwubi86', 'uuid': '4c999bb5-aa19-47a2-90e9-c7f2432dffe0'},
+    ('own', '98'): {'name': 'haifengwubi98', 'uuid': '2aa1373e-0ee0-431c-b77c-ef21b3ecf66a'},
+    # 提交给 ibus-table-chinese 上游：86 沿用上游现有的表名和 UUID
+    ('upstream', '86'): {'name': 'wubi-haifeng86', 'uuid': 'b9ecb257-6d22-46db-9ad2-7e0cebb69df3'},
+    ('upstream', '98'): {'name': 'wubi-haifeng98', 'uuid': 'e5d878d4-ea85-4076-bd72-0b1cfc78bfdc'},
+}
+
+# 五笔构词规则，86、98 相同
+RULES_IBUS = 'ce2:p11+p12+p21+p22;ce3:p11+p21+p31+p32;ca4:p11+p21+p31+p-11'
+RULES_FCITX = ['e2=p11+p12+p21+p22', 'e3=p11+p21+p31+p32', 'a4=p11+p21+p31+n11']
+
+
+class TableError(Exception):
+    pass
+
+
+def load(variant):
+    """读入主码表，返回 [(编码, 字词), ...]，保持文件顺序。"""
+    path = ROOT / 'tables' / ('haifengwubi%s.txt' % variant)
+    rows = []
+    with open(path, encoding='utf-8') as f:
+        for n, line in enumerate(f, 1):
+            line = line.rstrip('\n')
+            if not line:
+                raise TableError('%s:%d 空行' % (path.name, n))
+            parts = line.split('\t')
+            if len(parts) != 2:
+                raise TableError('%s:%d 应为“编码<Tab>字词”两列' % (path.name, n))
+            code, word = parts
+            if not CODE_RE.match(code):
+                raise TableError('%s:%d 编码不合法：%r' % (path.name, n, code))
+            if not word or word != word.strip(' ') or '\r' in word:
+                raise TableError('%s:%d 字词为空或首尾有空格：%r' % (path.name, n, word))
+            rows.append((code, word))
+    return rows
+
+
+def load_zhengma(variant):
+    """读入造词正码表，返回 {字: 正码}。"""
+    path = ROOT / 'tables' / ('zhengma%s.txt' % variant)
+    zm = {}
+    with open(path, encoding='utf-8') as f:
+        for n, line in enumerate(f, 1):
+            parts = line.rstrip('\n').split('\t')
+            if len(parts) != 2 or len(parts[0]) != 1 or not CODE_RE.match(parts[1]):
+                raise TableError('%s:%d 应为“字<Tab>正码”' % (path.name, n))
+            if parts[0] in zm:
+                raise TableError('%s:%d 字重复：%s' % (path.name, n, parts[0]))
+            zm[parts[0]] = parts[1]
+    return zm
+
+
+def validate_zhengma(rows, zm, v):
+    """词组里出现的每个字都要有造词正码，且该正码确是主码表里这个字的一条编码。"""
+    pairs = set(rows)
+    for ch, code in zm.items():
+        if (code, ch) not in pairs:
+            raise TableError('%s 版造词正码 %s %s 不在主码表里' % (v, ch, code))
+    missing = sorted({ch for _, w in rows if len(w) > 1 for ch in w} - set(zm))
+    if missing:
+        raise TableError('%s 版词组用字缺造词正码：%s' % (v, ' '.join(missing[:20])))
+    return '%s 版：造词正码 %d 字，覆盖全部词组用字' % (v, len(zm))
+
+
+def validate(tables):
+    """主码表校验：无重复条目，同码候选连续排列，86 与 98 单字字集相同。"""
+    report = []
+    singles = {}
+    for v, rows in tables.items():
+        seen = set()
+        last_code, finished = None, set()
+        for code, word in rows:
+            if (code, word) in seen:
+                raise TableError('%s 版重复条目：%s %s' % (v, code, word))
+            seen.add((code, word))
+            if code != last_code:
+                if code in finished:
+                    raise TableError('%s 版编码 %s 的候选没有排在一起' % (v, code))
+                if last_code is not None:
+                    finished.add(last_code)
+                last_code = code
+        singles[v] = {w for _, w in rows if len(w) == 1}
+        words = sum(1 for _, w in rows if len(w) > 1)
+        report.append('%s 版：%d 条，单字 %d 个，词组 %d 条' % (v, len(rows), len(singles[v]), words))
+    if '86' in singles and '98' in singles and singles['86'] != singles['98']:
+        diff = sorted(singles['86'] ^ singles['98'])[:20]
+        raise TableError('86 与 98 单字字集不一致，例如：%s' % ' '.join(diff))
+    return report
+
+
+def grouped(rows):
+    """按编码分组，组内保持上屏顺序。"""
+    out, cur, buf = [], None, []
+    for code, word in rows:
+        if code != cur:
+            if buf:
+                out.append((cur, buf))
+            cur, buf = code, []
+        buf.append(word)
+    if buf:
+        out.append((cur, buf))
+    return out
+
+
+# ---------------------------------------------------------------- IBus
+IBUS_HEAD = '''### 海峰五笔{v} 码表（ibus-table）
+### 由 haifengwubi 项目的 tools/hfwb.py 从主码表生成，请勿手改。
+### https://github.com/haifengwubi/haifengwubi
+###
+### Changelog
+### Ding-Yi Chen <dchen at redhat.com>
+###     - Initial ibus-table-chinese packaging.
+### SUN Haifeng <okuc at 163.com>
+###     - Original Haifeng Wubi author
+###     - Haifeng Wubi v{version}: new code table and mid-size lexicon
+
+BEGIN_DEFINITION
+LICENSE = 0BSD
+AUTHOR = {author}
+UUID = {uuid}
+SERIAL_NUMBER = {serial}
+ICON = {name}.svg
+NAME = {ename}
+NAME.zh_CN = {cname}
+NAME.zh_TW = {tname}
+NAME.zh_HK = {tname}
+LANGUAGES = zh_CN,zh_SG,zh_TW,zh_HK
+### cm4：显示全部字符且不按简繁重排，保持码表设定的上屏顺序
+LANGUAGE_FILTER = cm4
+SYMBOL = {v}
+STATUS_PROMPT = {v}
+DEF_FULL_WIDTH_PUNCT = TRUE
+DEF_FULL_WIDTH_LETTER = FALSE
+MAX_KEY_LENGTH = {maxkey}
+VALID_INPUT_CHARS = {keys}
+USER_CAN_DEFINE_PHRASE = TRUE
+PINYIN_MODE = TRUE
+SUGGESTION_MODE = TRUE
+### 默认不按使用频度自动调序，保持海峰五笔设定的词序；用户可在设置里打开
+DYNAMIC_ADJUST = FALSE
+RULES = {rules}
+END_DEFINITION
+'''
+
+
+def ibus_body(rows):
+    """ibus-table 按 freq 降序排同码候选，用组内名次换算 freq，保住上屏顺序。"""
+    lines = []
+    for code, words in grouped(rows):
+        for rank, word in enumerate(words):
+            lines.append('%s\t%s\t%d' % (code, word, max(1, 100000 - rank)))
+    return lines
+
+
+def ibus_head(kind, v):
+    ids = IDS[(kind, v)]
+    own = kind == 'own'
+    return IBUS_HEAD.format(
+        v=v, version=VERSION, author=AUTHOR, uuid=ids['uuid'], serial=SERIAL,
+        name=ids['name'],
+        ename=('HaifengWubi%s' if own else 'WuBiHaifeng%s') % v,
+        cname='海峰五笔%s' % v + (' v10' if own else ''),
+        tname='海峰五筆%s' % v + (' v10' if own else ''),
+        maxkey=MAX_CODE, keys=VALID_KEYS, rules=RULES_IBUS)
+
+
+def ibus_gouci(zm):
+    """构词码：明确给出每个字的造词正码，避免 ibus-table 自己拿“最长编码”去猜。"""
+    return ['BEGIN_GOUCI'] + ['%s\t%s' % (ch, code) for ch, code in sorted(zm.items(), key=lambda kv: (kv[1], ord(kv[0])))
+                             if not ch.isspace()] + ['END_GOUCI']
+
+
+def build_ibus(rows, zm, v, out):
+    d_own = out / 'linux' / 'ibus'
+    d_own.mkdir(parents=True, exist_ok=True)
+    name = IDS[('own', v)]['name']
+    body = ibus_body(rows)
+    gouci = ibus_gouci(zm)
+    (d_own / (name + '.txt')).write_text(
+        ibus_head('own', v) + 'BEGIN_TABLE\n' + '\n'.join(body) + '\nEND_TABLE\n'
+        + '\n'.join(gouci) + '\n', encoding='utf-8')
+    # 上游 ibus-table-chinese 的三件套：.head / .UTF-8 / .tail
+    d_up = out / 'upstream' / 'ibus-table-chinese' / 'tables' / 'wubi-haifeng'
+    d_up.mkdir(parents=True, exist_ok=True)
+    uname = IDS[('upstream', v)]['name']
+    (d_up / (uname + '.head')).write_text(ibus_head('upstream', v) + 'BEGIN_TABLE\n', encoding='utf-8')
+    (d_up / (uname + '.UTF-8')).write_text('\n'.join(body) + '\n', encoding='utf-8')
+    (d_up / (uname + '.tail')).write_text('END_TABLE\n' + '\n'.join(gouci) + '\n', encoding='utf-8')
+    return [d_own / (name + '.txt')]
+
+
+def parse_ibus_gouci(path):
+    zm, inside = {}, False
+    for line in path.read_text(encoding='utf-8').split('\n'):
+        if line == 'BEGIN_GOUCI':
+            inside = True
+            continue
+        if line == 'END_GOUCI':
+            break
+        if inside and line:
+            ch, code = line.split('\t')
+            zm[ch] = code
+    return zm
+
+
+def parse_ibus(path):
+    rows, inside = [], False
+    for line in path.read_text(encoding='utf-8').split('\n'):
+        if line == 'BEGIN_TABLE':
+            inside = True
+            continue
+        if line == 'END_TABLE':
+            break
+        if inside and line:
+            code, word, freq = line.split('\t')
+            rows.append((code, word, int(freq)))
+    # 按 ibus-table 的排序（freq 降序）还原同码顺序
+    order = {}
+    for i, (code, word, freq) in enumerate(rows):
+        order.setdefault(code, []).append((-freq, i, word))
+    out = []
+    for code in dict.fromkeys(c for c, _, _ in rows):
+        out.extend((code, w) for _, _, w in sorted(order[code]))
+    return out
+
+
+# ---------------------------------------------------------------- Fcitx5
+FCITX_CONF = '''[InputMethod]
+Name=Haifeng Wubi {v}
+Name[zh_CN]=海峰五笔{v}
+Name[zh_TW]=海峰五筆{v}
+Icon=fcitx-{name}
+Label={v}
+LangCode=zh_CN
+Addon=table
+Configurable=True
+
+[Table]
+File=table/{name}.main.dict
+AutoSelect=True
+AutoSelectLength=-1
+NoMatchAutoSelectLength=-1
+NoSortInputLength=2
+Hint=True
+# 固定按码表顺序出候选，保持海峰五笔设定的词序；用户可在设置里改为按频度
+OrderPolicy=No
+UseFullWidth=True
+QuickPhraseKey=semicolon
+AutoPhraseLength=4
+SaveAutoPhraseAfter=3
+UseContextRelatedOrder=False
+QuickPhraseText=ABCDEFGHIJLKLMNOPQRSTUVWXYZ
+HintSeparator=
+
+[Table/PrevPage]
+0=Up
+1=minus
+
+[Table/NextPage]
+0=Down
+1=equal
+
+[Table/PrevCandidate]
+0=Left
+
+[Table/NextCandidate]
+0=Right
+
+[Table/SecondCandidate]
+0=semicolon
+
+[Table/ThirdCandidate]
+0=apostrophe
+'''
+
+
+def build_fcitx5(rows, zm, v, out):
+    d = out / 'linux' / 'fcitx5'
+    d.mkdir(parents=True, exist_ok=True)
+    name = IDS[('own', v)]['name']
+    head = ['KeyCode=' + VALID_KEYS, 'Length=%d' % MAX_CODE, 'ConstructPhrase=^', '[Rule]'] + RULES_FCITX + ['[Data]']
+    construct = ['^%s %s' % (code, ch) for ch, code in sorted(zm.items(), key=lambda kv: (kv[1], ord(kv[0])))]
+    src = d / (name + '.txt')
+    src.write_text('\n'.join(head + ['%s %s' % cw for cw in rows] + construct) + '\n', encoding='utf-8')
+    (d / (name + '.conf')).write_text(FCITX_CONF.format(v=v, name=name), encoding='utf-8')
+    return [src]
+
+
+def parse_fcitx5(path):
+    rows, inside = [], False
+    for line in path.read_text(encoding='utf-8').split('\n'):
+        if line == '[Data]':
+            inside = True
+            continue
+        if inside and line and not line.startswith('^'):
+            code, word = line.split(' ', 1)
+            rows.append((code, word))
+    return rows
+
+
+def parse_fcitx5_construct(path):
+    zm = {}
+    for line in path.read_text(encoding='utf-8').split('\n'):
+        if line.startswith('^'):
+            code, ch = line[1:].split(' ', 1)
+            zm[ch] = code
+    return zm
+
+
+# ---------------------------------------------------------------- macOS 系统码表引擎
+def build_macos(rows, v, out):
+    """.inputplugin：苹果文档规定 UTF-16 编码；同码多个候选用 DELIMITER 分隔。"""
+    d = out / 'macos'
+    d.mkdir(parents=True, exist_ok=True)
+    for _, word in rows:
+        if ',' in word:
+            raise TableError('字词含半角逗号，不能用作 .inputplugin 分隔符：%r' % word)
+    lines = [
+        'METHOD: TABLE',
+        'ENCODE: SC',
+        'PROMPT: 海峰五笔%s' % v,
+        'DELIMITER: ,',
+        'VERSION: %s' % VERSION,
+        'MAXINPUTCODE: %d' % MAX_CODE,
+        'VALIDINPUTKEY: ' + VALID_KEYS,
+        'BEGINCHARACTER',
+    ]
+    lines += ['%s\t%s' % (code, ','.join(words)) for code, words in grouped(rows)]
+    lines.append('ENDCHARACTER')
+    plug = d / ('haifengwubi%s.inputplugin' % v)
+    plug.write_text('\n'.join(lines) + '\n', encoding='utf-16')  # 带 BOM
+    # .cin（UTF-8），macOS 同样支持
+    cin = ['%gen_inp', '%ename HaifengWubi' + v, '%cname 海峰五笔' + v, '%selkey 1234567890',
+           '%keyname begin'] + ['%s %s' % (k, k) for k in VALID_KEYS] + ['%keyname end', '%chardef begin']
+    cin += ['%s %s' % cw for cw in rows] + ['%chardef end']
+    (d / ('haifengwubi%s.cin' % v)).write_text('\n'.join(cin) + '\n', encoding='utf-8')
+    return [plug, d / ('haifengwubi%s.cin' % v)]
+
+
+def parse_inputplugin(path):
+    rows, inside = [], False
+    for line in path.read_text(encoding='utf-16').split('\n'):
+        if line == 'BEGINCHARACTER':
+            inside = True
+            continue
+        if line == 'ENDCHARACTER':
+            break
+        if inside and line:
+            code, words = line.split('\t', 1)
+            rows.extend((code, w) for w in words.split(','))
+    return rows
+
+
+def parse_cin(path):
+    rows, inside = [], False
+    for line in path.read_text(encoding='utf-8').split('\n'):
+        if line == '%chardef begin':
+            inside = True
+            continue
+        if line == '%chardef end':
+            break
+        if inside and line:
+            code, word = line.split(' ', 1)
+            rows.append((code, word))
+    return rows
+
+
+# ---------------------------------------------------------------- 主流程
+def build(out):
+    tables = {v: load(v) for v in ('86', '98')}
+    zms = {v: load_zhengma(v) for v in tables}
+    report = validate(tables)
+    report += [validate_zhengma(tables[v], zms[v], v) for v in tables]
+    made = {}
+    for v, rows in tables.items():
+        made[v] = {
+            'ibus': build_ibus(rows, zms[v], v, out)[0],
+            'fcitx5': build_fcitx5(rows, zms[v], v, out)[0],
+            'macos': build_macos(rows, v, out),
+            'zm': zms[v],
+        }
+    return tables, report, made
+
+
+def roundtrip(tables, made):
+    """把生成物逐条还原，与主码表比对：条目、顺序都必须一致。"""
+    msgs = []
+    for v, rows in tables.items():
+        checks = {
+            'ibus': parse_ibus(made[v]['ibus']),
+            'fcitx5': parse_fcitx5(made[v]['fcitx5']),
+            'inputplugin': parse_inputplugin(made[v]['macos'][0]),
+            'cin': parse_cin(made[v]['macos'][1]),
+        }
+        zm = {ch: c for ch, c in made[v]['zm'].items() if not ch.isspace()}
+        if parse_ibus_gouci(made[v]['ibus']) != zm or parse_fcitx5_construct(made[v]['fcitx5']) != made[v]['zm']:
+            raise TableError('%s 版造词正码还原后不一致' % v)
+        for k, got in checks.items():
+            if got != rows:
+                bad = next((i for i, (a, b) in enumerate(zip(got, rows)) if a != b), min(len(got), len(rows)))
+                raise TableError('%s 版 %s 还原后与主码表不一致，第 %d 条起' % (v, k, bad + 1))
+        msgs.append('%s 版：ibus、Fcitx5、.inputplugin、.cin 逐条还原一致，造词正码一致' % v)
+    return msgs
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('cmd', choices=['check', 'build'])
+    ap.add_argument('--out', default=str(ROOT / 'dist'))
+    a = ap.parse_args()
+    out = Path(a.out)
+    try:
+        tables, report, made = build(out)
+        print('海峰五笔 %s（%s）' % (VERSION, RELEASE_DATE))
+        print('\n'.join(report))
+        if a.cmd == 'check':
+            print('\n'.join(roundtrip(tables, made)))
+        print('输出目录：%s' % out)
+    except TableError as e:
+        print('错误：%s' % e, file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

@@ -1,6 +1,11 @@
 # 海峰五笔 Windows 输入法（TSF 文本服务）
 #   cmake -S platforms/windows/tsf -B build/windows/x64 -A x64
 #   cmake --build build/windows/x64 --config Release
+# Arm 版 Windows 用 Arm64X 文件（Arm64 程序与 x64 程序共用一个 DLL），分两步构建，见 arm64x.cmake：
+#   cmake -S platforms/windows/tsf -B build/windows/arm64 -A ARM64 -DBUILD_AS_ARM64X=ARM64
+#   cmake --build build/windows/arm64 --config Release
+#   cmake -S platforms/windows/tsf -B build/windows/arm64ec -A ARM64EC -DBUILD_AS_ARM64X=ARM64EC
+#   cmake --build build/windows/arm64ec --config Release --target HaifengWubi
 cmake_minimum_required(VERSION 3.20)
 project(HaifengWubi LANGUAGES CXX RC)
 
@@ -36,7 +41,7 @@ target_compile_options(HaifengWubi PRIVATE /utf-8 /W3 /EHsc /GS /wd4996)
 target_link_libraries(HaifengWubi PRIVATE shlwapi advapi32 user32 gdi32 ole32 oleaut32 uuid imm32 shell32 d2d1 dwrite dwmapi)
 set_property(TARGET HaifengWubi APPEND_STRING PROPERTY LINK_FLAGS " /DYNAMICBASE /NXCOMPAT")
 
-# 安装时把两个键盘配置加进用户的键盘列表
+# 安装时把“海峰五笔”加进用户的键盘列表（已在列表里就不动）
 add_executable(hfwb-setup hfwb-setup.cpp)
 target_compile_definitions(hfwb-setup PRIVATE UNICODE _UNICODE)
 target_compile_options(hfwb-setup PRIVATE /utf-8 /W3)
@@ -57,3 +62,14 @@ target_include_directories(hfwb-selftest PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}" "
 target_compile_definitions(hfwb-selftest PRIVATE UNICODE _UNICODE NDEBUG)
 target_compile_options(hfwb-selftest PRIVATE /utf-8 /W3 /EHsc /wd4996)
 target_link_libraries(hfwb-selftest PRIVATE d2d1 dwrite shell32 ole32 advapi32 user32 gdi32)
+
+# 载入测试：装好后分别以 x86、x64、Arm64 版运行，检查各类程序里输入法能否载入、激活（CI 用，不随安装包发布）
+add_executable(hfwb-loadtest test/loadtest.cpp)
+target_compile_definitions(hfwb-loadtest PRIVATE UNICODE _UNICODE NDEBUG)
+target_compile_options(hfwb-loadtest PRIVATE /utf-8 /W3 /EHsc)
+target_link_libraries(hfwb-loadtest PRIVATE ole32 oleaut32 uuid)
+
+if(DEFINED BUILD_AS_ARM64X)
+    set(ARM64X_TARGETS HaifengWubi)
+    include("${CMAKE_CURRENT_SOURCE_DIR}/arm64x.cmake")
+endif()

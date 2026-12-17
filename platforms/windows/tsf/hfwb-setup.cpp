@@ -1,9 +1,14 @@
 // hfwb-setup：把“海峰五笔”加进当前用户的键盘列表，或从列表移除。
 // 安装程序在注册完输入法 DLL 之后以当前用户身份运行它。
-//   hfwb-setup /install     加入键盘列表（并移除早期测试版单独的“海峰五笔98”）
+//   hfwb-setup /install     不在键盘列表里才加入。已经在的（升级安装）不再调用系统的
+//                           InstallLayoutOrTip，以免重新套用键盘列表时惊动别的键盘
+//                           （例如远程桌面会话临时带进来的英文键盘）。
+//                           另外删掉早期测试版留下的“海峰五笔98”条目。
 //   hfwb-setup /uninstall   从键盘列表移除
+//   hfwb-setup /status      只查不改：在键盘列表里返回 0，不在返回 1
 
 #include <windows.h>
+#include <wchar.h>
 
 typedef BOOL (WINAPI *PFN_INSTALL_LAYOUT_OR_TIP)(LPCWSTR psz, DWORD dwFlags);
 #define ILOT_UNINSTALL 0x00000001
@@ -12,9 +17,74 @@ typedef BOOL (WINAPI *PFN_INSTALL_LAYOUT_OR_TIP)(LPCWSTR psz, DWORD dwFlags);
 static const wchar_t kTip[] = L"0804:{88A93C8C-0960-48A2-A4FF-025ED07758B0}{E7DC6532-96BD-46B8-A0A0-56A28F16FF39}";
 static const wchar_t kLegacyTip98[] = L"0804:{88A93C8C-0960-48A2-A4FF-025ED07758B0}{4DCCA463-21AE-4CAF-925A-31803140CD24}";
 
+// 用户的语言和键盘列表存在 HKCU\Control Panel\International\User Profile\<语言>\ 下，
+// 每个键盘一个值，值名形如“0804:{CLSID}{配置 GUID}”。
+static const wchar_t kUserProfile[] = L"Control Panel\\International\\User Profile";
+
+// 在各语言下找名为 tip 的值；remove 为真时顺手删掉。返回是否找到。
+static bool FindInUserList(const wchar_t *tip, bool remove)
+{
+    HKEY root;
+    if (RegOpenKeyExW(HKEY_CURRENT_USER, kUserProfile, 0, KEY_READ, &root) != ERROR_SUCCESS)
+    {
+        return false;
+    }
+    bool found = false;
+    wchar_t lang[128];
+    for (DWORD i = 0; ; i++)
+    {
+        DWORD cchLang = ARRAYSIZE(lang);
+        if (RegEnumKeyExW(root, i, lang, &cchLang, nullptr, nullptr, nullptr, nullptr) != ERROR_SUCCESS)
+        {
+            break;
+        }
+        HKEY key;
+        if (RegOpenKeyExW(root, lang, 0, KEY_READ | (remove ? KEY_SET_VALUE : 0), &key) != ERROR_SUCCESS)
+        {
+            continue;
+        }
+        wchar_t name[256];
+        for (DWORD j = 0; ; j++)
+        {
+            DWORD cchName = ARRAYSIZE(name);
+            if (RegEnumValueW(key, j, name, &cchName, nullptr, nullptr, nullptr, nullptr) != ERROR_SUCCESS)
+            {
+                break;
+            }
+            if (_wcsicmp(name, tip) == 0)
+            {
+                found = true;
+                if (remove)
+                {
+                    RegDeleteValueW(key, name);
+                }
+                break;
+            }
+        }
+        RegCloseKey(key);
+    }
+    RegCloseKey(root);
+    return found;
+}
+
 int wmain(int argc, wchar_t **argv)
 {
-    bool uninstall = argc > 1 && lstrcmpiW(argv[1], L"/uninstall") == 0;
+    const wchar_t *command = argc > 1 ? argv[1] : L"/install";
+    if (_wcsicmp(command, L"/status") == 0)
+    {
+        return FindInUserList(kTip, false) ? 0 : 1;
+    }
+    bool uninstall = _wcsicmp(command, L"/uninstall") == 0;
+    if (!uninstall)
+    {
+        // 早期测试版的 98 键盘配置已在注册 DLL 时注销，系统已不认得它，只剩这个空条目
+        FindInUserList(kLegacyTip98, true);
+        if (FindInUserList(kTip, false))
+        {
+            return 0;
+        }
+    }
+
     HMODULE input = LoadLibraryW(L"input.dll");
     if (!input)
     {
@@ -27,7 +97,6 @@ int wmain(int argc, wchar_t **argv)
         FreeLibrary(input);
         return 3;
     }
-    installLayoutOrTip(kLegacyTip98, ILOT_UNINSTALL);   // 列表里没有时会失败，不必理会
     BOOL ok = installLayoutOrTip(kTip, uninstall ? ILOT_UNINSTALL : 0);
     FreeLibrary(input);
     return ok ? 0 : 1;

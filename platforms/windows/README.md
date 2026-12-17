@@ -36,12 +36,14 @@ cmake --build build\windows\x86 --config Release
 
 `installer.iss`（Inno Setup 6.5 及以上，中文界面文字见 `ChineseSimplified.isl`）：
 
-- 装入 32 位、64 位两套 `HaifengWubi.dll` 并注册，两种程序里都能用；码表、联想词表、字集装在安装目录；
+- 装入并注册输入法 DLL，各类程序里都能用：x64 版 Windows 装 x64 版（`x64\`）和 x86 版（`x86\`）；Arm 版 Windows 装 Arm64X 版（`arm64x\`，一个文件同时供 Arm64 程序和 x64 程序载入）和 x86 版，设置程序等也换成 Arm64 原生版。码表、联想词表、字集装在安装目录；
 - 在开始菜单放“海峰五笔设置”；
-- 以当前用户身份运行 `hfwb-setup.exe /install`，把“海峰五笔”加入用户的键盘列表（顺带移除早期测试版的“海峰五笔98”）；
+- 以当前用户身份运行 `hfwb-setup.exe /install`：“海峰五笔”不在用户的键盘列表里才加入；已经在的（升级安装）不再调用系统的 `InstallLayoutOrTip`，以免重新套用键盘列表时惊动别的键盘（例如远程桌面会话临时带进来的英文键盘）；顺带删掉早期测试版留下的“海峰五笔98”空条目；
 - 卸载时先移出键盘列表，再注销 DLL；正在使用中的文件在重启后删除。
 
-暂不支持 ARM 版 Windows。
+Arm 版 Windows（如 Apple 芯片 Mac 上的 Windows 11 虚拟机、骁龙笔记本）上，系统自带的程序多是 Arm64 原生程序，载入不了 x64 版 DLL，所以用 Arm64X 版：先以 `-A ARM64 -DBUILD_AS_ARM64X=ARM64` 构建，再以 `-A ARM64EC -DBUILD_AS_ARM64X=ARM64EC` 构建，第二次得到的 `HaifengWubi.dll` 即 Arm64X 文件（见 `tsf/arm64x.cmake`，需 Visual Studio 17.11 及以上）。
+
+GitHub Actions 的 `Windows` 流程构建后，在 x64 版和 Arm 版 Windows 上各真装一遍：核对键盘列表原有的键盘一个不少；用 `hfwb-loadtest`（`tsf/test/loadtest.cpp`）分别以 x86、x64、Arm64 程序载入输入法、调用 `ActivateEx` 并像按 Win+空格 那样切换到海峰五笔；再核对升级安装不改动键盘列表，卸载后注册信息清除。
 
 ## 代码签名
 

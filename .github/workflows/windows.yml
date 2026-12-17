@@ -80,6 +80,44 @@ jobs:
           cmake -S platforms/windows/tsf -B build/windows/x86 -A Win32
           cmake --build build/windows/x86 --config Release
 
+      # Arm 版 Windows：先编 Arm64 版（连同设置程序等），再编 Arm64EC 版并合成 Arm64X 版 DLL，
+      # 一个文件同时供 Arm64 程序和 x64 程序载入（见 platforms/windows/tsf/arm64x.cmake）
+      - name: 编译 Arm 版
+        run: |
+          cmake -S platforms/windows/tsf -B build/windows/arm64 -A ARM64 -DBUILD_AS_ARM64X=ARM64
+          cmake --build build/windows/arm64 --config Release
+          cmake -S platforms/windows/tsf -B build/windows/arm64ec -A ARM64EC -DBUILD_AS_ARM64X=ARM64EC
+          cmake --build build/windows/arm64ec --config Release --target HaifengWubi
+
+      - name: 核对 DLL 的机器类型
+        shell: pwsh
+        run: |
+          $vs = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -property installationPath
+          $dumpbin = Get-ChildItem "$vs\VC\Tools\MSVC\*\bin\Hostx64\x64\dumpbin.exe" | Select-Object -First 1
+          $expect = @{ 'x64' = '8664 machine (x64)'; 'x86' = '14C machine (x86)'; 'arm64ec' = 'AA64 machine (ARM64) (ARM64X)' }
+          $bad = $false
+          foreach ($arch in $expect.Keys) {
+            $line = (& $dumpbin.FullName /headers "build\windows\$arch\Release\HaifengWubi.dll" | Select-String 'machine \(').Line.Trim()
+            Write-Host "$arch：$line"
+            if ($line -ne $expect[$arch]) { $bad = $true }
+          }
+          if ($bad) { exit 1 }
+
+      - name: 收集测试程序
+        shell: pwsh
+        run: |
+          $t = New-Item -ItemType Directory -Force build\windows\tests
+          foreach ($arch in 'x86', 'x64', 'arm64') {
+            Copy-Item "build\windows\$arch\Release\hfwb-loadtest.exe" "$t\hfwb-loadtest-$arch.exe"
+          }
+          Copy-Item build\windows\arm64\Release\hfwb-selftest.exe "$t\hfwb-selftest-arm64.exe"
+          Copy-Item dist\windows\haifengwubi.hfwa, dist\windows\tghz2013.txt, dist\windows\gbk.txt, dist\windows\haifengwubi86.hfwb, dist\windows\haifengwubi98.hfwb $t
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tests-windows   # 不以 HaifengWubi- 开头，发布流程不会把它当作安装包
+          path: build/windows/tests
+
       - name: 打安装包
         shell: pwsh
         run: |
@@ -93,3 +131,91 @@ jobs:
         with:
           name: HaifengWubi-Windows
           path: build/windows/HaifengWubi-Setup.exe
+
+  # 在 x64 版和 Arm 版 Windows 上真装一遍：键盘列表原有的键盘一个不少，各类程序都能载入、切换到海峰五笔，
+  # 升级安装不动键盘列表，卸载干净
+  test:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-2022
+            arches: x64 x86
+          - os: windows-11-arm
+            arches: arm64 x64 x86
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: HaifengWubi-Windows
+          path: setup
+      - uses: actions/download-artifact@v4
+        with:
+          name: tests-windows
+          path: tests
+
+      - name: 安装、切换、升级、卸载
+        shell: pwsh
+        run: |
+          $tip = '0804:{88A93C8C-0960-48A2-A4FF-025ED07758B0}{E7DC6532-96BD-46B8-A0A0-56A28F16FF39}'
+          $legacy = '0804:{88A93C8C-0960-48A2-A4FF-025ED07758B0}{4DCCA463-21AE-4CAF-925A-31803140CD24}'
+          $clsidKey = 'Registry::HKEY_LOCAL_MACHINE\SOFTWARE\Classes\CLSID\{88A93C8C-0960-48A2-A4FF-025ED07758B0}'
+          $app = "$env:ProgramFiles\HaifengWubi"
+          $arm = $env:PROCESSOR_ARCHITECTURE -eq 'ARM64'
+          $script:failed = 0
+          function Check($ok, $what) {
+            if ($ok) { Write-Host "[通过] $what" } else { Write-Host "[失败] $what"; $script:failed++ }
+          }
+          function Keyboards { @(Get-WinUserLanguageList | ForEach-Object { $_.InputMethodTips }) }
+          function Setup($label) {
+            $p = Start-Process setup\HaifengWubi-Setup.exe -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-', "/LOG=$label.log" -Wait -PassThru
+            Check ($p.ExitCode -eq 0) "${label}：安装程序退出码 $($p.ExitCode)"
+            Select-String -Path "$label.log" -Pattern 'Windows architecture|64-bit install mode|Registering|Registration|Deleting file' | ForEach-Object { Write-Host "  $($_.Line)" }
+          }
+          Write-Host "系统：$env:PROCESSOR_ARCHITECTURE"
+
+          # 首次安装：只多出海峰五笔，原有的键盘一个不少
+          $before = Keyboards
+          Write-Host "装前的键盘：$($before -join '，')"
+          Setup 'install'
+          $after = Keyboards
+          Write-Host "装后的键盘：$($after -join '，')"
+          foreach ($k in $before) { Check ($after -contains $k) "原有键盘 $k 仍在" }
+          Check ($after -contains $tip) '海峰五笔已加入键盘列表'
+          Check (Test-Path "$app\$(if ($arm) { 'arm64x' } else { 'x64' })\HaifengWubi.dll") '64 位 DLL 装在对应目录'
+
+          # 各类程序里载入、激活、切换
+          foreach ($arch in '${{ matrix.arches }}'.Split(' ')) {
+            $dll = if ($arch -eq 'x86') { "$app\x86\HaifengWubi.dll" } elseif ($arm) { "$app\arm64x\HaifengWubi.dll" } else { "$app\x64\HaifengWubi.dll" }
+            Write-Host "----- $arch 程序 -----"
+            & "tests\hfwb-loadtest-$arch.exe" $dll
+            Check ($LASTEXITCODE -eq 0) "$arch 程序里能载入、切换到海峰五笔"
+          }
+
+          # 升级安装：模拟用过早期测试版的用户，中文下另有一个已注销的“海峰五笔98”空条目
+          New-ItemProperty -Path 'HKCU:\Control Panel\International\User Profile\zh-Hans-CN' -Name $legacy -Value 3 -PropertyType DWord -Force | Out-Null
+          Setup 'upgrade'
+          $upgraded = Keyboards
+          Write-Host "升级后的键盘：$($upgraded -join '，')"
+          Check (($upgraded -join ';') -eq ($after -join ';')) '升级安装不改动键盘列表'
+          Check ($null -eq (Get-ItemProperty 'HKCU:\Control Panel\International\User Profile\zh-Hans-CN').$legacy) '早期测试版的 98 空条目已删除'
+
+          if ($arm) {
+            Write-Host '----- Arm64 原生自检 -----'
+            & tests\hfwb-selftest-arm64.exe tests\shots
+            Check ($LASTEXITCODE -eq 0) 'Arm64 原生自检'
+          }
+
+          # 卸载：海峰五笔移出列表、注册信息清除，原有的键盘一个不少
+          $uninstaller = Get-ChildItem "$app\unins*.exe" | Select-Object -First 1
+          Start-Process $uninstaller.FullName -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait
+          for ($i = 0; $i -lt 60 -and (Test-Path $clsidKey); $i++) { Start-Sleep -Seconds 1 }
+          Start-Sleep -Seconds 3
+          $removed = Keyboards
+          Write-Host "卸载后的键盘：$($removed -join '，')"
+          foreach ($k in $before) { Check ($removed -contains $k) "卸载后原有键盘 $k 仍在" }
+          Check (-not ($removed -contains $tip)) '卸载后海峰五笔已移出键盘列表'
+          Check (-not (Test-Path $clsidKey)) '卸载后注册信息已清除'
+          if ($script:failed) { Write-Host "有 $($script:failed) 项失败"; exit 1 }
+          Write-Host '全部通过'

@@ -184,6 +184,7 @@ namespace
         Check(dlg, IDC_EMPTYCLEAR, g_saved.emptyAutoClear);
         Check(dlg, IDC_EMPTYBEEP, g_saved.emptyBeep);
         Check(dlg, IDC_CODEHINTS, g_saved.codeHints);
+        Check(dlg, IDC_WILDCARDZ, g_saved.wildcardZ);
         FillCombo(dlg, IDC_CHARSET, { L"全部汉字（十万多字）", L"GBK 汉字（两万多字）", L"通用规范汉字（8105 字）" },
                   static_cast<int>(g_saved.charset));
     }
@@ -196,6 +197,7 @@ namespace
         SaveIfChanged(HFWB_S_EMPTYCLEAR, Checked(dlg, IDC_EMPTYCLEAR), &g_saved.emptyAutoClear);
         SaveIfChanged(HFWB_S_EMPTYBEEP, Checked(dlg, IDC_EMPTYBEEP), &g_saved.emptyBeep);
         SaveIfChanged(HFWB_S_CODEHINTS, Checked(dlg, IDC_CODEHINTS), &g_saved.codeHints);
+        SaveIfChanged(HFWB_S_WILDCARDZ, Checked(dlg, IDC_WILDCARDZ), &g_saved.wildcardZ);
         SaveIfChanged(HFWB_S_CHARSET, static_cast<DWORD>(ComboIndex(dlg, IDC_CHARSET)), &g_saved.charset);
     }
 

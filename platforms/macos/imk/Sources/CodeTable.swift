@@ -31,6 +31,42 @@ final class CodeTable {
         return (entries[code] ?? []).filter { $0.level <= maxLevel }.map { $0.word }
     }
 
+    /// 各长度的编码，按字母顺序排好（万能查询用，首次用到时建立）。
+    private var sortedCodes: [[String]]?
+
+    /// Z 键万能查询：pattern 里的 wildcard 字母可代任意一个字母，只配同样长度的编码。
+    /// 按名次排列：先列各编码的首选（编码按字母顺序），再列各编码的第二个候选，依次类推，至多 limit 个。
+    func wildcard(_ pattern: String, wildcard: Character = "z", lexicon: Lexicon = .standard, limit: Int = 300)
+        -> [(word: String, code: String)] {
+        let chars = Array(pattern.lowercased())
+        guard (1...4).contains(chars.count) else { return [] }
+        if sortedCodes == nil {
+            var byLength = [[String]](repeating: [], count: 5)
+            for code in entries.keys where code.count <= 4 { byLength[code.count].append(code) }
+            sortedCodes = byLength.map { $0.sorted() }
+        }
+        let matches = sortedCodes![chars.count].filter { code in
+            zip(chars, code).allSatisfy { pair in pair.0 == wildcard || pair.0 == pair.1 }
+        }
+        let maxLevel = UInt8(lexicon.rawValue)
+        var result: [(word: String, code: String)] = []
+        var rank = 0
+        while result.count < limit {
+            var anyLeft = false
+            for code in matches {
+                guard let list = entries[code], rank < list.count else { continue }
+                anyLeft = true
+                let entry = list[rank]
+                guard entry.level <= maxLevel else { continue }
+                result.append((entry.word, code))
+                if result.count >= limit { break }
+            }
+            if !anyLeft { break }
+            rank += 1
+        }
+        return result
+    }
+
     /// 各档的条数（自检用）。
     func count(lexicon: Lexicon) -> Int {
         let maxLevel = UInt8(lexicon.rawValue)

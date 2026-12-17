@@ -26,6 +26,7 @@
 #define IDC_CODEHINTS           1205
 #define IDC_CHARSET             1206
 #define IDC_SCHEME              1207
+#define IDC_WILDCARDZ           1208
 
 #define IDC_ADJUSTFREQ          1301
 #define IDC_CLEARFREQ           1302

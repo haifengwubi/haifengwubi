@@ -216,9 +216,10 @@ HRESULT CSampleIME::_HandleCompositionInput(TfEditCookie ec, _In_ ITfContext *pC
                 _HandleCancel(ec, pContext);
             }
         }
-        else if (_incrementalCandidateCount == 1 && _pCandidateListUIPresenter && settings.autoCommit)
+        else if (_incrementalCandidateCount == 1 && _pCandidateListUIPresenter && settings.autoCommit &&
+                 !pCompositionProcessorEngine->IsWildcardQuery())
         {
-            // 海峰五笔：四码唯一，自动上屏（打开联想词语时接着列出联想）
+            // 海峰五笔：四码唯一，自动上屏（打开联想词语时接着列出联想）；Z 键万能查询时不自动上屏，留着看编码
             _HandleCandidateWorker(ec, pContext);
         }
     }

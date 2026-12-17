@@ -42,6 +42,7 @@ struct HfwbSettings
     DWORD emptyAutoClear;        // 四码空码时自动清除
     DWORD emptyBeep;             // 四码空码时提示音
     DWORD codeHints;             // 逐码提示
+    DWORD wildcardZ;             // Z 键万能查询（默认开）
     DWORD charset;               // 字符集
     // 词库
     DWORD adjustFrequency;       // 调整词频
@@ -67,6 +68,7 @@ struct HfwbSettings
 #define HFWB_S_EMPTYCLEAR      L"EmptyAutoClear"
 #define HFWB_S_EMPTYBEEP       L"EmptyBeep"
 #define HFWB_S_CODEHINTS       L"CodeHints"
+#define HFWB_S_WILDCARDZ       L"WildcardZ"
 #define HFWB_S_CHARSET         L"Charset"
 #define HFWB_S_ADJUSTFREQ      L"AdjustFrequency"
 #define HFWB_S_ASSOC           L"Associations"

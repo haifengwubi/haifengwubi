@@ -40,6 +40,7 @@ namespace
         { HFWB_S_EMPTYCLEAR,   HFWB_FIELD(emptyAutoClear),       0,  0, 1 },
         { HFWB_S_EMPTYBEEP,    HFWB_FIELD(emptyBeep),            0,  0, 1 },
         { HFWB_S_CODEHINTS,    HFWB_FIELD(codeHints),            0,  0, 1 },
+        { HFWB_S_WILDCARDZ,    HFWB_FIELD(wildcardZ),            1,  0, 1 },
         { HFWB_S_CHARSET,      HFWB_FIELD(charset),              HFWB_CHARSET_ALL, 0, 2 },
         { HFWB_S_ADJUSTFREQ,   HFWB_FIELD(adjustFrequency),      1,  0, 1 },   // 默认调频：常改选的候选往前排
         { HFWB_S_ASSOC,        HFWB_FIELD(associations),         0,  0, 1 },

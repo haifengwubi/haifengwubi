@@ -1,12 +1,12 @@
 # 海峰五笔
 
-海峰五笔 v10 分 86、98 两版，收全 Unicode 汉字，配中档词库，以系统原生输入法的形式装在 Linux、macOS、Windows 上。
+海峰五笔 v10 分 86、98 两版，收录十万多个 Unicode 汉字，配中档词库，以系统原生输入法的形式装在 Linux、macOS、Windows 上。
 
 主页与下载：<https://haifengwubi.github.io>
 
 ## 特点
 
-- **收字全**：按 Unicode 18.0 统计，汉字、部首和笔画所在的 17 个区段全部收齐，共 103,383 字；另收符号 3,611 个，分属 38 个区段。86 与 98 两版字集完全相同。各区段见下文“收字范围”。
+- **收字**：按 Unicode 18.0 统计，收录汉字、部首和笔画 103,383 个，分属 17 个区段；另收符号 3,611 个，分属 38 个区段。86 与 98 两版字集完全相同。各区段见下文“收字范围”。
 - **中档词库**：词组 70,218 条。9.5.1 中档词库原有的 65,494 条词组全部保留，再按现实词频增补 4,724 条通用词和文史哲、计算机写作中的高频词。
 - **上屏顺序**：一至三级简码在前；常用字（3500）与词组同码时按现实频度排；其后依次是其他 GB2312 字、其他 GBK 字、扩展区及部首和兼容字、符号、容错码。
 - **系统原生**：装好后出现在系统自己的输入法列表里，切换方式与系统自带输入法相同。
@@ -15,9 +15,9 @@
 
 按 Unicode 18.0 统计，共收单字和符号 106,994 个，分属 55 个区段。
 
-### 汉字、部首和笔画：17 个区段全部收齐
+### 汉字、部首和笔画：17 个区段
 
-| 区段 | Unicode 名称 | 码位（U+） | 字数 |
+| 区段 | Unicode 名称 | 码位（U+） | 收录 |
 |---|---|---|---:|
 | CJK 统一汉字基本区 | CJK Unified Ideographs | 4E00–9FFF | 20,992 |
 | CJK 统一汉字扩展 A 区 | CJK Unified Ideographs Extension A | 3400–4DBF | 6,592 |
@@ -42,44 +42,44 @@
 
 | 区段 | Unicode 名称 | 码位（U+） | 收录 |
 |---|---|---|---:|
-| 拉丁文补充-1 | Latin-1 Supplement | 0080–00FF | 93 / 96 |
-| 拉丁文扩展-A | Latin Extended-A | 0100–017F | 128（全收） |
-| 拉丁文扩展-B | Latin Extended-B | 0180–024F | 125 / 208 |
-| 国际音标扩展 | IPA Extensions | 0250–02AF | 42 / 96 |
-| 占位修饰符号 | Spacing Modifier Letters | 02B0–02FF | 14 / 80 |
-| 希腊字母及科普特字母 | Greek and Coptic | 0370–03FF | 49 / 135 |
-| 西里尔字母 | Cyrillic | 0400–04FF | 66 / 256 |
-| 常用标点 | General Punctuation | 2000–206F | 35 / 111 |
-| 上标及下标 | Superscripts and Subscripts | 2070–209F | 30 / 46 |
-| 货币符号 | Currency Symbols | 20A0–20CF | 22 / 37 |
-| 类字母符号 | Letterlike Symbols | 2100–214F | 8 / 80 |
-| 数字形式 | Number Forms | 2150–218F | 39 / 60 |
-| 箭头 | Arrows | 2190–21FF | 112（全收） |
-| 数学运算符 | Mathematical Operators | 2200–22FF | 256（全收） |
-| 杂项工业符号 | Miscellaneous Technical | 2300–23FF | 209 / 256 |
-| 带圈或括号的字母数字 | Enclosed Alphanumerics | 2460–24FF | 160（全收） |
-| 制表符 | Box Drawing | 2500–257F | 128（全收） |
-| 方块元素 | Block Elements | 2580–259F | 32（全收） |
-| 几何图形 | Geometric Shapes | 25A0–25FF | 96（全收） |
-| 杂项符号 | Miscellaneous Symbols | 2600–26FF | 146 / 256 |
-| 装饰符号 | Dingbats | 2700–27BF | 174 / 192 |
-| 杂项数学符号-A | Miscellaneous Mathematical Symbols-A | 27C0–27EF | 28 / 48 |
-| 盲文点字模型 | Braille Patterns | 2800–28FF | 256（全收） |
-| 补充箭头-B | Supplemental Arrows-B | 2900–297F | 128（全收） |
-| 杂项数学符号-B | Miscellaneous Mathematical Symbols-B | 2980–29FF | 128（全收） |
-| 补充数学运算符 | Supplemental Mathematical Operators | 2A00–2AFF | 254 / 256 |
-| CJK 符号和标点 | CJK Symbols and Punctuation | 3000–303F | 37 / 64 |
-| 平假名 | Hiragana | 3040–309F | 87 / 93 |
-| 片假名 | Katakana | 30A0–30FF | 89 / 96 |
-| 注音符号 | Bopomofo | 3100–312F | 40 / 43 |
-| 带圈 CJK 字母和月份 | Enclosed CJK Letters and Months | 3200–32FF | 127 / 255 |
-| CJK 兼容字符 | CJK Compatibility | 3300–33FF | 161 / 256 |
-| 易经六十四卦符号 | Yijing Hexagram Symbols | 4DC0–4DFF | 64（全收） |
-| 字母表达形式 | Alphabetic Presentation Forms | FB00–FB4F | 2 / 58 |
-| CJK 兼容形式 | CJK Compatibility Forms | FE30–FE4F | 27 / 32 |
-| 小写变体形式 | Small Form Variants | FE50–FE6F | 25 / 26 |
-| 半角及全角形式 | Halfwidth and Fullwidth Forms | FF00–FFEF | 107 / 225 |
-| 太玄经符号 | Tai Xuan Jing Symbols | 1D300–1D35F | 87（全收） |
+| 拉丁文补充-1 | Latin-1 Supplement | 0080–00FF | 93 |
+| 拉丁文扩展-A | Latin Extended-A | 0100–017F | 128 |
+| 拉丁文扩展-B | Latin Extended-B | 0180–024F | 125 |
+| 国际音标扩展 | IPA Extensions | 0250–02AF | 42 |
+| 占位修饰符号 | Spacing Modifier Letters | 02B0–02FF | 14 |
+| 希腊字母及科普特字母 | Greek and Coptic | 0370–03FF | 49 |
+| 西里尔字母 | Cyrillic | 0400–04FF | 66 |
+| 常用标点 | General Punctuation | 2000–206F | 35 |
+| 上标及下标 | Superscripts and Subscripts | 2070–209F | 30 |
+| 货币符号 | Currency Symbols | 20A0–20CF | 22 |
+| 类字母符号 | Letterlike Symbols | 2100–214F | 8 |
+| 数字形式 | Number Forms | 2150–218F | 39 |
+| 箭头 | Arrows | 2190–21FF | 112 |
+| 数学运算符 | Mathematical Operators | 2200–22FF | 256 |
+| 杂项工业符号 | Miscellaneous Technical | 2300–23FF | 209 |
+| 带圈或括号的字母数字 | Enclosed Alphanumerics | 2460–24FF | 160 |
+| 制表符 | Box Drawing | 2500–257F | 128 |
+| 方块元素 | Block Elements | 2580–259F | 32 |
+| 几何图形 | Geometric Shapes | 25A0–25FF | 96 |
+| 杂项符号 | Miscellaneous Symbols | 2600–26FF | 146 |
+| 装饰符号 | Dingbats | 2700–27BF | 174 |
+| 杂项数学符号-A | Miscellaneous Mathematical Symbols-A | 27C0–27EF | 28 |
+| 盲文点字模型 | Braille Patterns | 2800–28FF | 256 |
+| 补充箭头-B | Supplemental Arrows-B | 2900–297F | 128 |
+| 杂项数学符号-B | Miscellaneous Mathematical Symbols-B | 2980–29FF | 128 |
+| 补充数学运算符 | Supplemental Mathematical Operators | 2A00–2AFF | 254 |
+| CJK 符号和标点 | CJK Symbols and Punctuation | 3000–303F | 37 |
+| 平假名 | Hiragana | 3040–309F | 87 |
+| 片假名 | Katakana | 30A0–30FF | 89 |
+| 注音符号 | Bopomofo | 3100–312F | 40 |
+| 带圈 CJK 字母和月份 | Enclosed CJK Letters and Months | 3200–32FF | 127 |
+| CJK 兼容字符 | CJK Compatibility | 3300–33FF | 161 |
+| 易经六十四卦符号 | Yijing Hexagram Symbols | 4DC0–4DFF | 64 |
+| 字母表达形式 | Alphabetic Presentation Forms | FB00–FB4F | 2 |
+| CJK 兼容形式 | CJK Compatibility Forms | FE30–FE4F | 27 |
+| 小写变体形式 | Small Form Variants | FE50–FE6F | 25 |
+| 半角及全角形式 | Halfwidth and Fullwidth Forms | FF00–FFEF | 107 |
+| 太玄经符号 | Tai Xuan Jing Symbols | 1D300–1D35F | 87 |
 
 ## 安装
 

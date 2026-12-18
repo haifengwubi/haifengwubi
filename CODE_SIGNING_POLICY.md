@@ -1,6 +1,6 @@
 # 代码签名政策（Code signing policy）
 
-海峰五笔的 Windows 安装程序已向 SignPath Foundation 申请开源项目免费代码签名（审核中）。获批之后，签名说明如下：
+本文件规定海峰五笔 Windows 安装程序的代码签名办法。签名署名：
 
 Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
 
@@ -27,4 +27,4 @@ This program will not transfer any information to other networked systems unless
 
 ## 安装与卸载
 
-安装程序会注册输入法组件，并把“海峰五笔86”“海峰五笔98”加入当前用户的键盘列表；在“设置 → 应用”里卸载海峰五笔，会把这些改动全部撤销。
+安装程序会注册输入法组件，并把“海峰五笔”加入当前用户的键盘列表；在“设置 → 应用”里卸载海峰五笔，会把这些改动全部撤销。

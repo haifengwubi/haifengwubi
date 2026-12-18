@@ -49,7 +49,7 @@ GitHub Actions 的 `Windows` 流程构建后，在 x64 版和 Arm 版 Windows �
 
 ## 代码签名
 
-已决定申请 SignPath Foundation 的开源项目免费签名，签名政策见仓库根目录的 `CODE_SIGNING_POLICY.md`。SignPath 要求先有公开发布的版本；获批以前，安装时 SmartScreen 会提示“Windows 已保护你的电脑”，点“更多信息 → 仍要运行”即可。
+安装程序没有代码签名，安装时 SmartScreen 会提示“Windows 已保护你的电脑”，点“更多信息 → 仍要运行”即可。签名办法见仓库根目录的 `CODE_SIGNING_POLICY.md`。
 
 ## 固定标识（不要改动）
 

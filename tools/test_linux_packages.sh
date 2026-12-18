@@ -135,6 +135,47 @@ for v in ('86', '98'):
 PY
 }
 
+expect_ibus_engine_view() {  # 用本机 ibus-table 自己的查询代码：新用户默认显示全部字符（cm4），每个符号都在某个编码的前 100 个候选里
+  [ -d $DIST ] || python3 "$ROOT/tools/hfwb.py" build --out $DIST >/dev/null
+  python3 - "$T" "$DIST/linux/ibus" <<'PY'
+import os, shutil, sys, tempfile
+from pathlib import Path
+sys.path.insert(0, '/usr/share/ibus-table/engine')
+os.environ.setdefault('XDG_DATA_HOME', tempfile.mkdtemp())
+import tabsqlitedb
+HAN = [(0x3400, 0x4DBF), (0x4E00, 0x9FFF), (0xF900, 0xFAFF), (0x20000, 0x3FFFF), (0x2E80, 0x2FDF), (0x31C0, 0x31EF), (0x2FF0, 0x2FFF)]
+for v in ('86', '98'):
+    copy = Path(tempfile.mkdtemp(), 'wubi-haifeng%s.db' % v)       # 用副本，不碰系统里的码表
+    shutil.copy('%s/wubi-haifeng%s.db' % (sys.argv[1], v), copy)
+    db = tabsqlitedb.TabSqliteDb(filename=str(copy), user_db=':memory:')
+    mode = db.get_chinese_mode()
+    if mode != 4:
+        sys.exit('wubi-haifeng%s：ibus-table 取到的默认简繁模式是 %s，应为 4（显示全部字符）' % (v, mode))
+    db.user_can_define_phrase = False
+    groups, part = {}, None
+    for line in Path(sys.argv[2], 'wubi-haifeng%s.txt' % v).read_text(encoding='utf-8').split('\n'):
+        if line in ('BEGIN_TABLE', 'END_TABLE'):
+            part = line
+        elif part == 'BEGIN_TABLE' and line:
+            groups.setdefault(line.split('\t')[0], []).append(line.split('\t')[1])
+    best = {}
+    for code, words in groups.items():
+        for i, w in enumerate(words):
+            if len(w) == 1 and not any(a <= ord(w) <= b for a, b in HAN) and (w not in best or i < best[w][1]):
+                best[w] = (code, i)
+    want = {}
+    for w, (code, i) in best.items():
+        want.setdefault(code, []).append(w)
+    missing = []
+    for code, ws in want.items():
+        got = {r[1] for r in db.select_words(code, chinese_mode=mode)}
+        missing += [w for w in ws if w not in got]
+    if missing:
+        sys.exit('wubi-haifeng%s：%d 个符号在 ibus-table 里打不出，例如 %s' % (v, len(missing), ' '.join(missing[:20])))
+    print('  ✓ wubi-haifeng%s：ibus-table 默认显示全部字符（模式 4）；%d 个符号都能从某个编码的候选里选出' % (v, len(best)))
+PY
+}
+
 expect_fcitx5_content() {  # 用本机的 libime 读出码表，与源文件比对：每个编码下的候选及先后都一致
   [ -d $DIST ] || python3 "$ROOT/tools/hfwb.py" build --out $DIST >/dev/null
   for v in 86 98; do
@@ -194,6 +235,7 @@ test_ibus() {
     expect_our_icons
     expect_our_engines
     expect_ibus_content
+    expect_ibus_engine_view
     [ "$(sha256sum $T/wubi-jidian86.db)" = "$jsum" ] || fail "极点五笔的码表被改动了"
     ok "极点五笔的码表原封未动"
     if [ $PM = apt ]; then
@@ -278,6 +320,7 @@ test_ibus() {
     expect_our_icons
     expect_our_engines
     expect_ibus_content
+    expect_ibus_engine_view
     [ $PM != apt ] || deb_checks_installed
   fi
 

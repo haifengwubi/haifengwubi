@@ -70,10 +70,15 @@ def is_dup_compat(ch):
 
 
 def check_word(word, where):
+    """码表只收 NFC 规范化后保持不变的字符：规范化会变的字符，输入后经系统、网页一过就成了别的字符。"""
     for ch in word:
         if is_dup_compat(ch):
             raise TableError('%s 含重复的兼容汉字 %s（U+%04X），它与 %s（U+%04X）规范等价，码表不收'
                              % (where, ch, ord(ch), unicodedata.normalize('NFC', ch), ord(unicodedata.normalize('NFC', ch))))
+        nfc = unicodedata.normalize('NFC', ch)
+        if nfc != ch:
+            raise TableError('%s 含 %s（U+%04X），它经 NFC 规范化后变成 %s，码表不收'
+                             % (where, ch, ord(ch), ' '.join('U+%04X' % ord(x) for x in nfc)))
 
 
 def load(variant, tier='medium'):
@@ -150,6 +155,23 @@ def validate(tables):
         diff = sorted(singles['86'] ^ singles['98'])[:20]
         raise TableError('86 与 98 单字字集不一致，例如：%s' % ' '.join(diff))
     return report
+
+
+IBUS_MAX_CANDIDATES = 100   # ibus-table 每个编码最多列出这么多候选（best_candidates 的上限）
+
+
+def validate_reach(rows, v):
+    """IBus 只列出同码的前 100 个候选：每个单字（含符号）都要在某个编码的前 100 个里。"""
+    best = {}
+    for code, words in grouped(rows):
+        for i, w in enumerate(words):
+            if len(w) == 1 and (w not in best or i < best[w]):
+                best[w] = i
+    far = sorted((w for w, i in best.items() if i >= IBUS_MAX_CANDIDATES), key=ord)
+    if far:
+        raise TableError('%s 版有 %d 个单字在 IBus 里打不出来（每个编码下都排在第 %d 个之后），例如：%s'
+                         % (v, len(far), IBUS_MAX_CANDIDATES, ' '.join('%s(U+%04X)' % (w, ord(w)) for w in far[:20])))
+    return '%s 版：每个单字（含符号）都在某个编码的前 %d 个候选里，IBus 下都能打出' % (v, IBUS_MAX_CANDIDATES)
 
 
 def nest(inner, outer, v, inner_name, outer_name):
@@ -631,6 +653,7 @@ def build(out):
     zms = {v: load_zhengma(v) for v in tables}
     report = validate(tables)
     report += [validate_zhengma(tables[v], zms[v], v) for v in tables]
+    report += [validate_reach(tables[v], v) for v in tables]
     leveled = {}
     for v in tables:
         leveled[v], line = validate_tiers(tiers[v], v)

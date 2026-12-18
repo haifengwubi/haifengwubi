@@ -22,6 +22,7 @@ import datetime
 import re
 import struct
 import sys
+import unicodedata
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -218,8 +219,8 @@ NAME.zh_HK = {tname}
 LANGUAGES = zh_CN,zh_SG,zh_TW,zh_HK
 ### cm4：显示全部字符且不按简繁重排，保持码表设定的上屏顺序
 LANGUAGE_FILTER = cm4
-SYMBOL = {v}
-STATUS_PROMPT = {v}
+SYMBOL = {symbol}
+STATUS_PROMPT = {symbol}
 DEF_FULL_WIDTH_PUNCT = TRUE
 DEF_FULL_WIDTH_LETTER = FALSE
 MAX_KEY_LENGTH = {maxkey}
@@ -249,10 +250,16 @@ def ibus_head(kind, v):
     return IBUS_HEAD.format(
         v=v, version=VERSION, author=AUTHOR, uuid=ids['uuid'], serial=SERIAL,
         name=ids['name'],
+        symbol=v if own else {'86': '海', '98': '海98'}[v],          # 上游沿用“海”，98 版加“98”以示区别
         ename=('HaifengWubi%s' if own else 'WuBiHaifeng%s') % v,
         cname='海峰五笔%s' % v + (' v10' if own else ''),
         tname='海峰五筆%s' % v + (' v10' if own else ''),
         maxkey=MAX_CODE, keys=VALID_KEYS, rules=RULES_IBUS)
+
+
+def has_compat(word):
+    """含 CJK 兼容表意文字（U+F900–FAFF、U+2F800–2FA1F 等）的条目，上游 ibus-table-chinese 不收。"""
+    return any(unicodedata.name(ch, '').startswith('CJK COMPATIBILITY IDEOGRAPH') for ch in word)
 
 
 def ibus_gouci(zm):
@@ -270,13 +277,16 @@ def build_ibus(rows, zm, v, out):
     (d_own / (name + '.txt')).write_text(
         ibus_head('own', v) + 'BEGIN_TABLE\n' + '\n'.join(body) + '\nEND_TABLE\n'
         + '\n'.join(gouci) + '\n', encoding='utf-8')
-    # 上游 ibus-table-chinese 的三件套：.head / .UTF-8 / .tail
+    # 上游 ibus-table-chinese 的三件套：.head / .UTF-8 / .tail。照上游的规矩去掉含 CJK 兼容表意文字的条目
+    # （见 https://github.com/kaio/ibus-table/issues/76），其余与本项目的中词库逐条相同
     d_up = out / 'upstream' / 'ibus-table-chinese' / 'tables' / 'wubi-haifeng'
     d_up.mkdir(parents=True, exist_ok=True)
     uname = IDS[('upstream', v)]['name']
+    up_rows = [(c, w) for c, w in rows if not has_compat(w)]
+    up_zm = {ch: c for ch, c in zm.items() if not has_compat(ch)}
     (d_up / (uname + '.head')).write_text(ibus_head('upstream', v) + 'BEGIN_TABLE\n', encoding='utf-8')
-    (d_up / (uname + '.UTF-8')).write_text('\n'.join(body) + '\n', encoding='utf-8')
-    (d_up / (uname + '.tail')).write_text('END_TABLE\n' + '\n'.join(gouci) + '\n', encoding='utf-8')
+    (d_up / (uname + '.UTF-8')).write_text('\n'.join(ibus_body(up_rows)) + '\n', encoding='utf-8')
+    (d_up / (uname + '.tail')).write_text('END_TABLE\n' + '\n'.join(ibus_gouci(up_zm)) + '\n', encoding='utf-8')
     return [d_own / (name + '.txt')]
 
 
@@ -653,7 +663,14 @@ def roundtrip(tables, made):
                 raise TableError('%s 版 macOS 码表第 %d 档与主码表不一致' % (v, level))
             if dict(grouped(sorted(filter_level(win, level), key=lambda cw: cw[0]))) != dict(grouped(sorted(want, key=lambda cw: cw[0]))):
                 raise TableError('%s 版 Windows 码表第 %d 档与主码表不一致' % (v, level))
-        msgs.append('%s 版：ibus、Fcitx5、.inputplugin、.cin 逐条还原一致，造词正码一致；macOS、Windows 码表无词库、小词库、中词库、大词库四档逐条还原一致' % v)
+        up = made[v]['ibus'].parent.parent.parent / 'upstream' / 'ibus-table-chinese' / 'tables' / 'wubi-haifeng' / IDS[('upstream', v)]['name']
+        joined = Path(str(up) + '.joined.txt')
+        joined.write_text(''.join(Path(str(up) + ext).read_text(encoding='utf-8') for ext in ('.head', '.UTF-8', '.tail')), encoding='utf-8')
+        if parse_ibus(joined) != [(c, w) for c, w in rows if not has_compat(w)]:
+            raise TableError('%s 版上游 ibus-table-chinese 码表还原后与中词库（去掉兼容表意文字）不一致' % v)
+        joined.unlink()
+        msgs.append('%s 版：ibus、Fcitx5、.inputplugin、.cin 逐条还原一致，造词正码一致；macOS、Windows 码表无词库、小词库、中词库、大词库四档逐条还原一致；'
+                    '上游 ibus-table-chinese 三件套还原一致（去掉兼容表意文字 %d 条）' % (v, sum(1 for _, w in rows if has_compat(w))))
     lines = read_extra_lines('assoc.txt')
     if parse_hfwa(made['extras']) != lines:
         raise TableError('Windows 联想词表还原后与 assoc.txt 不一致')

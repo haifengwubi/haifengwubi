@@ -32,8 +32,19 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ibus-table libime-bin rpm zip
 
+      # libime 1.1.2 起写 zstd 压缩的新格式码表，Debian 12、Ubuntu 22.04 的 libime 读不出；
+      # 用 Ubuntu 22.04 的 libime_tabledict 编旧格式，新旧 libime 都能读
+      - name: 准备旧版 libime（Ubuntu 22.04）
+        run: |
+          docker build -q -t libime-old - <<'EOF'
+          FROM ubuntu:22.04
+          RUN apt-get update && apt-get install -y --no-install-recommends libime-bin && rm -rf /var/lib/apt/lists/*
+          EOF
+
       - name: 编 Linux 安装包
-        run: tools/package_linux.sh
+        run: |
+          export LIBIME_TABLEDICT="docker run --rm -u $(id -u):$(id -g) -v $PWD:$PWD -w $PWD libime-old libime_tabledict"
+          tools/package_linux.sh
 
       - name: 保留本次产物，便于下载试用
         uses: actions/upload-artifact@v4

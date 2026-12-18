@@ -69,8 +69,23 @@ def is_dup_compat(ch):
     return 'CJK COMPATIBILITY IDEOGRAPH' in unicodedata.name(ch, '') and bool(unicodedata.decomposition(ch))
 
 
+def is_han(ch):
+    """中日韩统一表意文字（含扩展区）和兼容表意文字。"""
+    cp = ord(ch)
+    return 0x3400 <= cp <= 0x4DBF or 0x4E00 <= cp <= 0x9FFF or 0xF900 <= cp <= 0xFAFF or 0x20000 <= cp <= 0x3FFFF
+
+
+def is_symbol_phrase(word):
+    """符号词组：两个以上码位、不含汉字的条目，如 ⫝̸（U+2ADD 加组合长斜线 U+0338，U+2ADC 的 NFC 形式）。
+    按词组收（不进无词库），但它的编码是类别码和名称码，不由造词正码推出，也不进联想词表。"""
+    return len(word) > 1 and not any(is_han(ch) for ch in word)
+
+
 def check_word(word, where):
     """码表只收 NFC 规范化后保持不变的字符：规范化会变的字符，输入后经系统、网页一过就成了别的字符。"""
+    if unicodedata.normalize('NFC', word) != word:
+        raise TableError('%s 的 %s 经 NFC 规范化后变成 %s，码表不收' % (where, ' '.join('U+%04X' % ord(x) for x in word),
+                                                          ' '.join('U+%04X' % ord(x) for x in unicodedata.normalize('NFC', word))))
     for ch in word:
         if is_dup_compat(ch):
             raise TableError('%s 含重复的兼容汉字 %s（U+%04X），它与 %s（U+%04X）规范等价，码表不收'
@@ -125,7 +140,7 @@ def validate_zhengma(rows, zm, v):
     for ch, code in zm.items():
         if (code, ch) not in pairs:
             raise TableError('%s 版造词正码 %s %s 不在主码表里' % (v, ch, code))
-    missing = sorted({ch for _, w in rows if len(w) > 1 for ch in w} - set(zm))
+    missing = sorted({ch for _, w in rows if len(w) > 1 and not is_symbol_phrase(w) for ch in w} - set(zm))
     if missing:
         raise TableError('%s 版词组用字缺造词正码：%s' % (v, ' '.join(missing[:20])))
     return '%s 版：造词正码 %d 字，覆盖全部词组用字' % (v, len(zm))
@@ -134,7 +149,7 @@ def validate_zhengma(rows, zm, v):
 def validate(tables):
     """主码表校验：无重复条目，同码候选连续排列，86 与 98 单字字集相同。"""
     report = []
-    singles = {}
+    singles, symbols = {}, {}
     for v, rows in tables.items():
         seen = set()
         last_code, finished = None, set()
@@ -149,11 +164,16 @@ def validate(tables):
                     finished.add(last_code)
                 last_code = code
         singles[v] = {w for _, w in rows if len(w) == 1}
-        words = sum(1 for _, w in rows if len(w) > 1)
-        report.append('%s 版：%d 条，单字 %d 个，词组 %d 条' % (v, len(rows), len(singles[v]), words))
+        symbols[v] = {w for _, w in rows if is_symbol_phrase(w)}
+        words = sum(1 for _, w in rows if len(w) > 1 and not is_symbol_phrase(w))
+        sym = sum(1 for _, w in rows if is_symbol_phrase(w))
+        report.append('%s 版：%d 条，单字 %d 个，词组 %d 条%s' % (v, len(rows), len(singles[v]), words,
+                                                     '，另有符号词组 %d 个 %d 条' % (len(symbols[v]), sym) if sym else ''))
     if '86' in singles and '98' in singles and singles['86'] != singles['98']:
         diff = sorted(singles['86'] ^ singles['98'])[:20]
         raise TableError('86 与 98 单字字集不一致，例如：%s' % ' '.join(diff))
+    if '86' in symbols and '98' in symbols and symbols['86'] != symbols['98']:
+        raise TableError('86 与 98 符号词组不一致：%s' % ' '.join(sorted(symbols['86'] ^ symbols['98'])))
     return report
 
 
@@ -161,17 +181,18 @@ IBUS_MAX_CANDIDATES = 100   # ibus-table 每个编码最多列出这么多候选
 
 
 def validate_reach(rows, v):
-    """IBus 只列出同码的前 100 个候选：每个单字（含符号）都要在某个编码的前 100 个里。"""
+    """IBus 只列出同码的前 100 个候选：每个单字（含符号）和符号词组都要在某个编码的前 100 个里。"""
     best = {}
     for code, words in grouped(rows):
         for i, w in enumerate(words):
-            if len(w) == 1 and (w not in best or i < best[w]):
+            if (len(w) == 1 or is_symbol_phrase(w)) and (w not in best or i < best[w]):
                 best[w] = i
-    far = sorted((w for w, i in best.items() if i >= IBUS_MAX_CANDIDATES), key=ord)
+    far = sorted((w for w, i in best.items() if i >= IBUS_MAX_CANDIDATES), key=lambda w: [ord(x) for x in w])
     if far:
-        raise TableError('%s 版有 %d 个单字在 IBus 里打不出来（每个编码下都排在第 %d 个之后），例如：%s'
-                         % (v, len(far), IBUS_MAX_CANDIDATES, ' '.join('%s(U+%04X)' % (w, ord(w)) for w in far[:20])))
-    return '%s 版：每个单字（含符号）都在某个编码的前 %d 个候选里，IBus 下都能打出' % (v, IBUS_MAX_CANDIDATES)
+        raise TableError('%s 版有 %d 个单字或符号在 IBus 里打不出来（每个编码下都排在第 %d 个之后），例如：%s'
+                         % (v, len(far), IBUS_MAX_CANDIDATES, ' '.join('%s(%s)' % (w, '+'.join('U+%04X' % ord(x) for x in w)) for w in far[:20])))
+    n = sum(1 for w in best if len(w) > 1)
+    return '%s 版：每个单字（含符号）%s都在某个编码的前 %d 个候选里，IBus 下都能打出' % (v, '和符号词组' if n else '', IBUS_MAX_CANDIDATES)
 
 
 def nest(inner, outer, v, inner_name, outer_name):
@@ -210,9 +231,13 @@ def validate_tiers(tiers, v):
         lv = 0 if len(word) == 1 else 1 if (code, word) in in_small else 2 if (code, word) in in_medium else 3
         leveled.append((code, word, lv))
     n = {t: len(tiers[t]) for t in TIERS}
-    w = {t: sum(1 for _, x in tiers[t] if len(x) > 1) for t in TIERS}
+    w = {t: sum(1 for _, x in tiers[t] if len(x) > 1 and not is_symbol_phrase(x)) for t in TIERS}
+    sym = {t: sum(1 for _, x in tiers[t] if is_symbol_phrase(x)) for t in TIERS}
     report = '%s 版四档依次完全包含：无词库 %d 条；小词库 %d 条（词组 %d）；中词库 %d 条（词组 %d）；大词库 %d 条（词组 %d）' % (
         v, n['none'], n['small'], w['small'], n['medium'], w['medium'], n['large'], w['large'])
+    if any(sym.values()):
+        report += '；符号词组小、中、大词库各 %d 条' % sym['small'] if sym['small'] == sym['medium'] == sym['large'] else \
+                  '；符号词组各档 %s 条' % '、'.join(str(sym[t]) for t in TIERS)
     return leveled, report
 
 
@@ -713,7 +738,7 @@ def roundtrip(tables, made):
     lines = read_extra_lines('assoc.txt')
     if parse_hfwa(made['extras']) != lines:
         raise TableError('Windows 联想词表还原后与 assoc.txt 不一致')
-    tier_words = {t: {w for v in tables for _, w in made[v]['tiers'][t] if len(w) >= 2} for t in TIERS}
+    tier_words = {t: {w for v in tables for _, w in made[v]['tiers'][t] if len(w) >= 2 and not is_symbol_phrase(w)} for t in TIERS}
     want = {w: 3 for w in tier_words['large']}
     want.update({w: 2 for w in tier_words['medium']})
     want.update({w: 1 for w in tier_words['small']})

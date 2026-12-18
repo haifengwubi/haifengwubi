@@ -3,7 +3,7 @@
 
   tghz2013.txt  《通用规范汉字表》（2013）8105 字，取自 Unihan 的 kTGHZ2013 字段
   gbk.txt       GBK 能编码的汉字（按 Python 的 gbk 编解码器判断）
-  assoc.txt     联想词语用的词表：码表里两字以上的词，按实测词频从高到低排列；中词库才有的词后面标“<Tab>2”，
+  assoc.txt     联想词语用的词表：码表里两字以上的词（不含 ⫝̸ 这样的符号词组），按实测词频从高到低排列；中词库才有的词后面标“<Tab>2”，
                 大词库才有的标“<Tab>3”，小词库里的不标
 
 这三个文件随源码保存，构建时直接使用；只有更新 Unicode 版本、词频或码表词语时才需要重跑本脚本。
@@ -37,7 +37,7 @@ def table_chars_and_words():
                     continue
                 word = line.split('\t', 1)[1]
                 chars.update(word)
-                if len(word) >= 2:
+                if len(word) >= 2 and any(is_han(ord(ch)) for ch in word):   # 符号词组（如 ⫝̸）不进联想词表
                     level.setdefault(word, lv)
                     if word not in words:
                         words[word] = order

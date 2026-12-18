@@ -135,7 +135,7 @@ for v in ('86', '98'):
 PY
 }
 
-expect_ibus_engine_view() {  # 用本机 ibus-table 自己的查询代码：新用户默认显示全部字符（cm4），每个符号都在某个编码的前 100 个候选里
+expect_ibus_engine_view() {  # 用本机 ibus-table 自己的查询代码：新用户默认显示全部字符（cm4），每个符号（含 ⫝̸ 这样的符号词组）都在某个编码的前 100 个候选里
   [ -d $DIST ] || python3 "$ROOT/tools/hfwb.py" build --out $DIST >/dev/null
   python3 - "$T" "$DIST/linux/ibus" <<'PY'
 import os, shutil, sys, tempfile
@@ -161,7 +161,7 @@ for v in ('86', '98'):
     best = {}
     for code, words in groups.items():
         for i, w in enumerate(words):
-            if len(w) == 1 and not any(a <= ord(w) <= b for a, b in HAN) and (w not in best or i < best[w][1]):
+            if not any(a <= ord(x) <= b for x in w for a, b in HAN) and (w not in best or i < best[w][1]):   # 单个符号或符号词组
                 best[w] = (code, i)
     want = {}
     for w, (code, i) in best.items():
@@ -172,7 +172,8 @@ for v in ('86', '98'):
         missing += [w for w in ws if w not in got]
     if missing:
         sys.exit('wubi-haifeng%s：%d 个符号在 ibus-table 里打不出，例如 %s' % (v, len(missing), ' '.join(missing[:20])))
-    print('  ✓ wubi-haifeng%s：ibus-table 默认显示全部字符（模式 4）；%d 个符号都能从某个编码的候选里选出' % (v, len(best)))
+    n = sum(1 for w in best if len(w) > 1)
+    print('  ✓ wubi-haifeng%s：ibus-table 默认显示全部字符（模式 4）；%d 个符号%s都能从某个编码的候选里选出' % (v, len(best) - n, '和 %d 个符号词组' % n if n else ''))
 PY
 }
 

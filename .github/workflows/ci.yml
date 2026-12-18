@@ -2,7 +2,16 @@ name: 校验
 
 on:
   push:
-    branches: [main]
+    branches: ['**']
+    paths:
+      - 'tables/**'
+      - 'tools/hfwb.py'
+      - 'tools/package_linux.sh'
+      - 'tools/test_linux_packages.sh'
+      - 'icons/**'
+      - 'platforms/linux/**'
+      - 'VERSION'
+      - '.github/workflows/ci.yml'
   pull_request:
   workflow_call:
 
@@ -23,7 +32,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ibus-table libime-bin rpm zip
 
-      - name: 试编 Linux 安装包
+      - name: 编 Linux 安装包
         run: tools/package_linux.sh
 
       - name: 保留本次产物，便于下载试用
@@ -32,3 +41,35 @@ jobs:
           name: HaifengWubi-Linux
           path: build/release/
           retention-days: 14
+
+  # 在各发行版的容器里实测：安装、升级、卸载，以及与发行版里旧版海峰五笔的配合（见 tools/test_linux_packages.sh）
+  install-test:
+    needs: check
+    strategy:
+      fail-fast: false
+      matrix:
+        image:
+          - ubuntu:22.04
+          - ubuntu:24.04
+          - ubuntu:26.04
+          - debian:12
+          - debian:13
+          - debian:sid
+          - fedora:43
+          - fedora:latest
+          - fedora:rawhide
+          - opensuse/leap:16.0
+          - opensuse/tumbleweed
+    runs-on: ubuntu-latest
+    container: ${{ matrix.image }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 取回安装包
+        uses: actions/download-artifact@v4
+        with:
+          name: HaifengWubi-Linux
+          path: pkgs
+
+      - name: 装、升级、卸载
+        run: bash tools/test_linux_packages.sh pkgs

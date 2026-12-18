@@ -7,7 +7,7 @@
 - platforms/macos/imk/Resources/HaifengWubi.icns：Finder 里双击安装时看到的图标。与 Windows 的 hf.ico
   同一画法（字约占底块 65%，笔画与系统“五”同样粗，见 tools/brand_raster.py），字用纯白；按 macOS 图标的版式四周各留约 10%。
 macOS 菜单栏的模板图另由 tools/make_mac_icons.py 生成，Windows 的图标由 tools/make_win_icons.py 生成。
-Linux 的两个码表仍用 icons/haifengwubi86.svg、icons/haifengwubi98.svg 区分。
+Linux 的两个码表用同一画法、不同底色的图标（86 深蓝、98 深红），由 tools/make_linux_icons.py 生成。
 
 用法：python3 tools/make_brand_icon.py
 依赖：pip install shapely pillow cairocffi numpy

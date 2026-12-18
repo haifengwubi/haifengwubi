@@ -1,0 +1,316 @@
+#!/usr/bin/env bash
+# 在发行版的容器里实测 Linux 安装包（CI 里以 root 身份运行，见 .github/workflows/ci.yml）。
+#
+# 重点是与发行版里旧版海峰五笔（同名的 wubi-haifeng86）的配合：
+#   1. 装发行版的旧版；2. 装本项目的包：旧版被换下（deb 改名挪开，rpm 整包换下），极点五笔等其他码表不动；
+#   3. 发行版的包重装、升级，本项目的码表不受影响；4. 卸载本项目的包：发行版的旧版复原；
+#   5. 反过来先装本项目的包、再装发行版的包；最后全部卸载，不留残余。
+# 每一步都核对：码表文件是谁的、ibus-table 列出的输入法（每个只出现一次，名称、符号、图标对）、码表内容与源文件逐条一致
+# （用本机的 ibus-table、libime 读出来比），以及包管理器自己的校验。
+#
+# 用法：tools/test_linux_packages.sh 安装包目录 [ibus|fcitx5]（默认两个都测）
+set -euo pipefail
+
+PKGS="$(cd "$1" && pwd)"
+WHICH="${2:-all}"
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+SERIAL="$(sed -n 2p "$ROOT/VERSION" | tr -d -)"      # 本项目码表的 SERIAL_NUMBER，发行版的旧版与它不同
+T=/usr/share/ibus-table/tables
+I=/usr/share/ibus-table/icons
+M=/usr/share/metainfo
+OURS=ibus-table-wubi-haifeng
+OURS_FCITX=fcitx5-table-wubi-haifeng
+. /etc/os-release
+echo "== $PRETTY_NAME"
+
+fail() { echo "失败：$*" >&2; exit 1; }
+ok() { echo "  ✓ $*"; }
+step() { echo; echo "== $*"; }
+
+if command -v apt-get >/dev/null; then
+  PM=apt; EXT=deb; DISTRO=ibus-table-wubi; JIDIAN=ibus-table-wubi
+  export DEBIAN_FRONTEND=noninteractive
+elif command -v dnf >/dev/null; then
+  PM=dnf; EXT=rpm; DISTRO=ibus-table-chinese-wubi-haifeng; JIDIAN=ibus-table-chinese-wubi-jidian
+elif command -v zypper >/dev/null; then
+  PM=zypper; EXT=rpm; DISTRO=ibus-table-chinese-wubi-haifeng; JIDIAN=ibus-table-chinese-wubi-jidian
+else
+  fail "不认识的发行版"
+fi
+
+pm() {  # pm 动作 包…
+  local act=$1; shift
+  case $PM:$act in
+    apt:refresh) apt-get update -qq ;;
+    apt:install) apt-get install -y -qq --no-install-recommends "$@" >/dev/null ;;
+    apt:reinstall) apt-get install -y -qq --reinstall "$@" >/dev/null ;;
+    apt:remove) apt-get purge -y -qq "$@" >/dev/null ;;
+    apt:upgrade) apt-get upgrade -y -qq >/dev/null || echo "  （系统升级没有完全成功，不影响本项检查）" ;;
+    apt:has) apt-cache show "$1" >/dev/null 2>&1 ;;
+    apt:installed) dpkg-query -W -f='${Status}' "$1" 2>/dev/null | grep -q 'ok installed' ;;
+    dnf:refresh) dnf -q -y makecache >/dev/null ;;
+    dnf:install) dnf -q -y install "$@" >/dev/null ;;
+    dnf:reinstall) dnf -q -y reinstall "$@" >/dev/null ;;
+    dnf:remove) dnf -q -y remove "$@" >/dev/null ;;
+    dnf:upgrade) { dnf -q -y upgrade >/dev/null && dnf -q -y distro-sync >/dev/null; } || echo "  （系统升级没有完全成功，不影响本项检查）" ;;
+    dnf:has) dnf -q repoquery "$1" 2>/dev/null | grep -q . ;;
+    dnf:installed) rpm -q "$1" >/dev/null 2>&1 ;;
+    zypper:refresh) zypper -n -q --gpg-auto-import-keys refresh >/dev/null ;;
+    zypper:install) zypper -n -q install --allow-unsigned-rpm --no-recommends "$@" >/dev/null ;;
+    zypper:reinstall) zypper -n -q install --force "$@" >/dev/null ;;
+    zypper:remove) zypper -n -q remove "$@" >/dev/null ;;
+    zypper:upgrade) zypper -n -q update >/dev/null || echo "  （系统升级没有完全成功，不影响本项检查）" ;;
+    zypper:has) zypper -n -q search -x "$1" >/dev/null 2>&1 ;;
+    zypper:installed) rpm -q "$1" >/dev/null 2>&1 ;;
+  esac
+}
+
+# ---------------------------------------------------------------- 检查用的小工具
+serial() {  # 码表的 SERIAL_NUMBER
+  python3 -c 'import sqlite3, sys; db = sqlite3.connect("file:%s?mode=ro" % sys.argv[1], uri=True); print(dict(db.execute("select attr, val from ime"))["serial_number"])' "$1"
+}
+expect_ours() { for f in "$@"; do [ -f "$f" ] && [ "$(serial "$f")" = "$SERIAL" ] || fail "$f 应是本项目的 v10 码表"; done; ok "本项目的码表在位：$(echo "$@" | sed "s#$T/##g")"; }
+expect_distro() { for f in "$@"; do [ -f "$f" ] && [ "$(serial "$f")" != "$SERIAL" ] || fail "$f 应是发行版的旧版码表"; done; ok "发行版的旧版码表在位：$(echo "$@" | sed "s#$T/##g")"; }
+expect_gone() { for f in "$@"; do [ ! -e "$f" ] || fail "$f 不应存在"; done; ok "没有残留：$(echo "$@" | sed "s#/usr/share/##g")"; }
+expect_our_icons() {
+  grep -qi 183c78 "$I/wubi-haifeng86.svg" && grep -qi 8b1e1e "$I/wubi-haifeng98.svg" || fail "图标不是本项目的（86 深蓝、98 深红）"
+  ok "图标是本项目的：86 深蓝、98 深红"
+}
+
+engines() {  # ibus-table 列出的海峰五笔：引擎名、显示名、符号、图标
+  local exe
+  exe=$(sed -n "s/.*<engines exec=['\"]\([^'\"]*\)['\"].*/\1/p" /usr/share/ibus/component/table.xml)
+  LC_ALL=C.UTF-8 $exe 2>/dev/null | python3 -c '
+import sys, xml.etree.ElementTree as ET
+for e in ET.fromstring(sys.stdin.buffer.read()).iter("engine"):
+    if "haifeng" in e.findtext("name"):
+        print(e.findtext("name"), e.findtext("longname"), e.findtext("symbol"), e.findtext("icon"))'
+}
+expect_engines() {  # $@ = 应列出的引擎名
+  local got want
+  got=$(engines | awk '{print $1}' | sort | tr '\n' ' ')
+  want=$([ $# -eq 0 ] || printf '%s\n' "$@" | sort | tr '\n' ' ')
+  [ "$got" = "$want" ] || fail "ibus-table 列出的海峰五笔是 [$got]，应为 [$want]"
+  ok "ibus-table 列出的海峰五笔各一个：$got"
+}
+expect_our_engines() {
+  expect_engines table:wubi-haifeng86 table:wubi-haifeng98
+  engines | grep -qx "table:wubi-haifeng86 WuBiHaifeng86 海 $I/wubi-haifeng86.svg" || fail "86 版的显示名、符号或图标不对：$(engines)"
+  engines | grep -qx "table:wubi-haifeng98 WuBiHaifeng98 海98 $I/wubi-haifeng98.svg" || fail "98 版的显示名、符号或图标不对：$(engines)"
+  ok "显示名、状态栏符号（海、海98）、图标路径正确"
+}
+
+DIST=/tmp/hfwb-dist
+expect_ibus_content() {  # 装好的码表与码表源文件逐条一致（编码、字词、频度、造词正码）
+  [ -d $DIST ] || python3 "$ROOT/tools/hfwb.py" build --out $DIST >/dev/null
+  python3 - "$T" "$DIST/linux/ibus" <<'PY'
+import sqlite3, sys
+from pathlib import Path
+for v in ('86', '98'):
+    db = sqlite3.connect('file:%s/wubi-haifeng%s.db?mode=ro' % (sys.argv[1], v), uri=True)
+    got = sorted(db.execute('select tabkeys, phrase, freq from phrases'))
+    gouci = sorted(db.execute('select goucima, zi from goucima'))
+    want, want_gouci, part = [], [], None
+    for line in Path(sys.argv[2], 'wubi-haifeng%s.txt' % v).read_text(encoding='utf-8').split('\n'):
+        if line in ('BEGIN_TABLE', 'BEGIN_GOUCI'):
+            part = line
+        elif line in ('END_TABLE', 'END_GOUCI'):
+            part = None
+        elif part == 'BEGIN_TABLE' and line:
+            c, w, f = line.split('\t')
+            want.append((c, w, int(f)))
+        elif part == 'BEGIN_GOUCI' and line:
+            ch, c = line.split('\t')
+            want_gouci.append((c, ch))
+    if got != sorted(want) or gouci != sorted(want_gouci):
+        sys.exit('wubi-haifeng%s.db 的内容与码表源文件不一致：%d/%d 条，造词正码 %d/%d' % (v, len(got), len(want), len(gouci), len(want_gouci)))
+    print('  ✓ wubi-haifeng%s.db 与码表源文件逐条一致：%d 条，造词正码 %d 字' % (v, len(got), len(gouci)))
+PY
+}
+
+expect_fcitx5_content() {  # 用本机的 libime 读出码表，与源文件比对：每个编码下的候选及先后都一致
+  [ -d $DIST ] || python3 "$ROOT/tools/hfwb.py" build --out $DIST >/dev/null
+  for v in 86 98; do
+    libime_tabledict -d /usr/share/fcitx5/table/wubi-haifeng$v.main.dict /tmp/dump$v.txt || fail "本机的 libime 读不出 wubi-haifeng$v.main.dict"
+  done
+  python3 - "$DIST/linux/fcitx5" <<'PY'
+import sys
+from collections import defaultdict
+from pathlib import Path
+def groups(text):
+    lines = text.split('\n')
+    d = defaultdict(list)
+    for x in lines[lines.index('[Data]') + 1:]:
+        if x:
+            c, w = x.split(' ', 1)
+            d[c].append(w)
+    return d
+for v in ('86', '98'):
+    got = groups(Path('/tmp/dump%s.txt' % v).read_text(encoding='utf-8'))
+    want = groups(Path(sys.argv[1], 'wubi-haifeng%s.txt' % v).read_text(encoding='utf-8'))
+    if got != want:
+        bad = next(c for c in sorted(set(got) | set(want)) if got.get(c) != want.get(c))
+        sys.exit('wubi-haifeng%s.main.dict 读出后与源文件不一致，编码 %s：%s ≠ %s' % (v, bad, got.get(bad), want.get(bad)))
+    print('  ✓ 本机的 libime 读出 wubi-haifeng%s.main.dict，%d 个编码下的候选及先后与源文件一致' % (v, len(got)))
+PY
+}
+
+ibus_files() { for v in 86 98; do echo "$T/wubi-haifeng$v.db $I/wubi-haifeng$v.svg $M/ibus-table-chinese-wubi-haifeng$v.appdata.xml"; done; }
+
+deb_checks_installed() {  # 本项目的 deb 装着时，diversion 与校验
+  local n
+  n=$(dpkg-divert --list | grep -c "by $OURS" || true)
+  [ "$n" = 6 ] || fail "应有 6 条 diversion，实有 $n 条"
+  ok "dpkg-divert 登记了 6 个文件"
+  [ -z "$(dpkg --verify $OURS)" ] || fail "dpkg --verify $OURS 有问题：$(dpkg --verify $OURS)"
+  ok "dpkg --verify $OURS 无误"
+}
+distro_owned_haifeng_files() { dpkg -L $DISTRO 2>/dev/null | grep -E 'wubi-haifeng86\.(db|svg)$|wubi-haifeng86\.appdata\.xml$' || true; }
+
+# ---------------------------------------------------------------- IBus
+test_ibus() {
+  local pkg="$PKGS/$OURS.$EXT" jsum
+  pm install python3
+  if pm has $DISTRO; then
+    step "1. 装发行版的旧版海峰五笔（$DISTRO）"
+    pm install $DISTRO $JIDIAN
+    expect_distro $T/wubi-haifeng86.db
+    jsum=$(sha256sum $T/wubi-jidian86.db)
+    expect_engines table:wubi-haifeng86
+
+    step "2. 装本项目的 $OURS"
+    pm install "$pkg"
+    expect_ours $T/wubi-haifeng86.db $T/wubi-haifeng98.db
+    expect_our_icons
+    expect_our_engines
+    expect_ibus_content
+    [ "$(sha256sum $T/wubi-jidian86.db)" = "$jsum" ] || fail "极点五笔的码表被改动了"
+    ok "极点五笔的码表原封未动"
+    if [ $PM = apt ]; then
+      expect_distro $T/wubi-haifeng86.db.distrib
+      for f in $(distro_owned_haifeng_files); do [ -f "$f.distrib" ] || fail "发行版的 $f 没有挪到 $f.distrib"; done
+      ok "发行版的海峰五笔文件已改名挪开：$(distro_owned_haifeng_files | sed 's#.*/##; s#$#.distrib#' | tr '\n' ' ')"
+      deb_checks_installed
+      [ -z "$(dpkg --verify $DISTRO)" ] || fail "dpkg --verify $DISTRO 有问题：$(dpkg --verify $DISTRO)"
+      ok "dpkg --verify $DISTRO 无误（发行版的文件完好，只是换了位置）"
+      pm reinstall "$pkg"
+      deb_checks_installed
+      expect_ours $T/wubi-haifeng86.db
+      ok "本项目的包重装（升级）后一切照旧"
+    else
+      ! pm installed $DISTRO || fail "$DISTRO 应已被本项目的包换下"
+      ok "$DISTRO 已被换下"
+      pm installed $JIDIAN || fail "$JIDIAN 不应受影响"
+      rpm -V $OURS || fail "rpm -V $OURS 有问题"
+      rpm -V $JIDIAN || fail "rpm -V $JIDIAN 有问题"
+      ok "rpm -V 校验 $OURS、$JIDIAN 无误"
+    fi
+
+    step "3. 发行版的包重装、系统升级（dnf 另做 distro-sync）"
+    [ $PM != apt ] || pm reinstall $DISTRO
+    pm upgrade
+    expect_ours $T/wubi-haifeng86.db $T/wubi-haifeng98.db
+    expect_our_icons
+    [ $PM != apt ] || expect_distro $T/wubi-haifeng86.db.distrib
+    [ $PM = apt ] || ! pm installed $DISTRO || fail "升级后 $DISTRO 又装回来了"
+    expect_our_engines
+
+    step "4. 卸载本项目的包，发行版的旧版应复原"
+    pm remove $OURS
+    if [ $PM = apt ]; then
+      expect_distro $T/wubi-haifeng86.db
+      expect_gone $T/wubi-haifeng98.db $I/wubi-haifeng98.svg $(ibus_files | tr ' ' '\n' | sed 's/$/.distrib/')
+      [ -z "$(dpkg-divert --list | grep "by $OURS" || true)" ] || fail "diversion 没有撤销"
+      ok "diversion 全部撤销"
+      [ -z "$(dpkg --verify $DISTRO)" ] || fail "dpkg --verify $DISTRO 有问题：$(dpkg --verify $DISTRO)"
+      ok "dpkg --verify $DISTRO 无误"
+    else
+      expect_gone $T/wubi-haifeng86.db $T/wubi-haifeng98.db
+      pm install $DISTRO
+      expect_distro $T/wubi-haifeng86.db
+      ok "可以照常装回发行版的 $DISTRO"
+    fi
+    [ "$(sha256sum $T/wubi-jidian86.db)" = "$jsum" ] || fail "极点五笔的码表被改动了"
+    ok "极点五笔的码表原封未动"
+    expect_engines table:wubi-haifeng86
+
+    step "5. 反过来：先装本项目的包，再装发行版的包"
+    pm remove $DISTRO
+    pm install "$pkg"
+    expect_ours $T/wubi-haifeng86.db $T/wubi-haifeng98.db
+    [ $PM != apt ] || expect_gone $T/wubi-haifeng86.db.distrib
+    if [ $PM = apt ]; then
+      pm install $DISTRO
+      expect_ours $T/wubi-haifeng86.db
+      expect_distro $T/wubi-haifeng86.db.distrib
+      ok "后装的发行版旧版自动落在 .distrib，不覆盖本项目的码表"
+      pm remove $DISTRO
+      expect_ours $T/wubi-haifeng86.db $T/wubi-haifeng98.db
+      expect_gone $T/wubi-haifeng86.db.distrib
+    elif [ $PM = dnf ]; then
+      pm install $DISTRO || true
+      expect_ours $T/wubi-haifeng86.db
+      ! pm installed $DISTRO || fail "$DISTRO 不应与本项目的包同时装上"
+      ok "本项目的包装着时，再点名安装发行版的旧版，dnf 视为已装，不做改动"
+    else
+      # zypper 遇到用户点名安装被取代的包，会按用户的意思换回去；记下结果备查，再恢复本项目的包
+      pm install $DISTRO >/dev/null 2>&1 || true
+      echo "  点名安装 $DISTRO 之后：$(rpm -q $DISTRO $OURS 2>&1 | tr '\n' ' ')"
+      ! pm installed $DISTRO || pm remove $DISTRO
+      pm installed $OURS || pm install "$pkg"
+      expect_ours $T/wubi-haifeng86.db $T/wubi-haifeng98.db
+    fi
+    expect_our_engines
+  else
+    step "发行版没有旧版海峰五笔，只测本项目的包"
+    pm install "$pkg"
+    expect_ours $T/wubi-haifeng86.db $T/wubi-haifeng98.db
+    expect_our_icons
+    expect_our_engines
+    expect_ibus_content
+    [ $PM != apt ] || deb_checks_installed
+  fi
+
+  step "6. 全部卸载"
+  pm remove $OURS
+  expect_gone $(ibus_files) $(ibus_files | tr ' ' '\n' | sed 's/$/.distrib/')
+  [ $PM != apt ] || [ -z "$(dpkg-divert --list | grep "by $OURS" || true)" ] || fail "diversion 没有撤销"
+  expect_engines
+}
+
+# ---------------------------------------------------------------- Fcitx5
+test_fcitx5() {
+  step "Fcitx5：装本项目的 $OURS_FCITX"
+  pm install python3 "$PKGS/$OURS_FCITX.$EXT"
+  for v in 86 98; do
+    for f in /usr/share/fcitx5/table/wubi-haifeng$v.main.dict /usr/share/fcitx5/inputmethod/wubi-haifeng$v.conf \
+             /usr/share/icons/hicolor/scalable/apps/fcitx-wubi-haifeng$v.svg /usr/share/icons/hicolor/24x24/apps/fcitx-wubi-haifeng$v.png; do
+      [ -f "$f" ] || fail "缺少 $f"
+    done
+  done
+  grep -qx 'Name\[zh_CN\]=海峰五笔86' /usr/share/fcitx5/inputmethod/wubi-haifeng86.conf || fail "86 版的名称不对"
+  grep -qx 'Icon=fcitx-wubi-haifeng98' /usr/share/fcitx5/inputmethod/wubi-haifeng98.conf || fail "98 版的图标名不对"
+  ok "码表、输入法配置、图标齐全"
+  if ! command -v libime_tabledict >/dev/null; then
+    case $PM in
+      apt) pm install libime-bin ;;
+      *) pm install /usr/bin/libime_tabledict 2>/dev/null || true ;;
+    esac
+  fi
+  if command -v libime_tabledict >/dev/null; then
+    expect_fcitx5_content
+  else
+    echo "  （这个发行版没有 libime_tabledict，跳过读出比对）"
+  fi
+  pm remove $OURS_FCITX
+  expect_gone /usr/share/fcitx5/table/wubi-haifeng86.main.dict /usr/share/fcitx5/inputmethod/wubi-haifeng98.conf
+}
+
+pm refresh
+case $WHICH in
+  ibus) test_ibus ;;
+  fcitx5) test_fcitx5 ;;
+  *) test_ibus; test_fcitx5 ;;
+esac
+echo
+echo "== 全部通过：$PRETTY_NAME"

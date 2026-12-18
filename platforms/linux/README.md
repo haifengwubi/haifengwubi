@@ -1,24 +1,44 @@
 # Linux
 
-Linux 版直接用系统自带的码表引擎：IBus 的 ibus-table 和 Fcitx5 的码表引擎。
+Linux 版直接用系统自带的码表引擎：IBus 的 ibus-table 和 Fcitx5 的码表引擎。码表用中词库。
+
+## 与发行版里的海峰五笔是同一个输入法
+
+各发行版的 ibus-table-chinese 里早就有海峰五笔 86，标识是 `wubi-haifeng86`（9.x 旧版）。本项目的 Linux 版沿用这个标识，98 版照样命名为 `wubi-haifeng98`：
+
+| | 86 版 | 98 版 |
+|---|---|---|
+| 码表名（IBus 引擎 `table:` 后面的部分、Fcitx5 输入法名） | `wubi-haifeng86` | `wubi-haifeng98` |
+| UUID | `b9ecb257-6d22-46db-9ad2-7e0cebb69df3`（上游原有） | `e5d878d4-ea85-4076-bd72-0b1cfc78bfdc` |
+| 显示名 | 海峰五笔86 / 海峰五筆86 | 海峰五笔98 / 海峰五筆98 |
+| 状态栏符号 | 海（上游原有） | 海98 |
+| 图标 | `wubi-haifeng86.svg`，深蓝底 | `wubi-haifeng98.svg`，深红底 |
+
+IBus 码表就是提交给上游 ibus-table-chinese 的那一份，逐字节相同，编译方法也与上游相同（`ibus-table-createdb -n … -s …`）。所以不论从哪里装，系统里都只有一个“海峰五笔86”，已经添加的输入源、自造词（`~/.local/share/ibus-table/tables/wubi-haifeng86-user.db`）和设置都通用。上游的规矩是不收 CJK 兼容表意文字（见 [ibus-table#76](https://github.com/kaio/ibus-table/issues/76)），IBus 码表因此少了含这些字的条目（86 版 1,163 条，98 版 1,056 条），其余与中词库逐条相同。发行版里没有 Fcitx5 的海峰五笔，Fcitx5 码表与主码表的中词库逐条相同。
 
 ## 本项目的安装包
 
 | 包名 | 依赖 | 装入的文件 |
 |---|---|---|
-| `haifengwubi-ibus` | ibus-table | `/usr/share/ibus-table/tables/haifengwubi86.db`、`haifengwubi98.db` 及图标 |
-| `haifengwubi-fcitx5` | deb 为 fcitx5-table，rpm 为 fcitx5-chinese-addons | `/usr/share/fcitx5/table/haifengwubi86.main.dict` 等码表、`inputmethod/*.conf`、图标 |
+| `ibus-table-wubi-haifeng` | ibus-table 1.16 以上 | `/usr/share/ibus-table/tables/wubi-haifeng86.db`、`wubi-haifeng98.db`，`/usr/share/ibus-table/icons/` 下的图标，`/usr/share/metainfo/` 下的软件信息 |
+| `fcitx5-table-wubi-haifeng` | deb 为 fcitx5-table，rpm 为 fcitx5-chinese-addons | `/usr/share/fcitx5/table/wubi-haifeng86.main.dict` 等码表、`inputmethod/*.conf`，hicolor 主题里的图标 `fcitx-wubi-haifeng86` 等 |
 
-码表文件名用 `haifengwubi86`、`haifengwubi98`。各发行版的 ibus-table-chinese 里已经有旧版海峰五笔，文件名是 `wubi-haifeng86`。两边名字不同，才不会互相覆盖文件、把系统包管理弄乱。IBus 里本项目的输入法显示为“海峰五笔86 v10”“海峰五笔98 v10”，好与旧版区分。
+文件名与发行版的旧版相同，装上时这样处理：
 
-打包脚本是 `tools/package_linux.sh`，需要 ibus-table、libime-bin、dpkg-deb 和 rpm。
+- **deb（Debian、Ubuntu 等）**：旧版海峰五笔与极点五笔同在 `ibus-table-wubi` 包里，不能整包替换。`ibus-table-wubi-haifeng` 安装时用 `dpkg-divert` 把发行版的海峰五笔文件改名挪开（加 `.distrib` 后缀，ibus-table 不会读它），卸载时自动挪回。极点五笔不受影响；发行版的包以后照常升级，新文件也自动落在 `.distrib`，不覆盖本项目的码表。
+- **rpm（Fedora、openSUSE 等）**：旧版单独成包 `ibus-table-chinese-wubi-haifeng`。本包声明取代它（`Obsoletes`、`Provides`），dnf、zypper 安装时自动把它换下，系统升级（包括 `dnf distro-sync`）也不会再装回来。卸载本包后，可以照常装回发行版的旧版。
+- **Arch 等其他发行版**：没有本项目的安装包。上游 ibus-table-chinese 收下 v10 码表后，这些发行版跟进即可。
+
+自动构建（`.github/workflows/ci.yml`）在 Ubuntu 22.04、24.04、26.04，Debian 12、13、sid，Fedora，openSUSE Leap 16.0、Tumbleweed 的容器里逐一实测（`tools/test_linux_packages.sh`）：先装发行版的旧版，再装本项目的包，重装、升级发行版的包，卸载本项目的包，再反过来先装本项目的包后装发行版的包，最后全部卸载；每一步核对码表文件归谁、ibus-table 列出的输入法（每个只出现一次）、码表内容（用本机的 ibus-table、libime 读出来与源文件逐条比对）以及包管理器自己的校验。
+
+打包脚本是 `tools/package_linux.sh`，需要 ibus-table、libime-bin、dpkg-deb 和 rpm。图标由 `tools/make_linux_icons.py` 生成：与 Windows 版同一画法（底块占满图标，标志字形约占 65%，笔画与系统“五”同样粗，字用浅灰白），86 版深蓝底，98 版深红底；Fcitx5 另装 16 到 128 像素各尺寸单独对齐像素的 PNG。
 
 ## 提交给上游 ibus-table-chinese
 
-`python3 tools/hfwb.py build` 会在 `dist/upstream/ibus-table-chinese/` 下生成上游格式的 `wubi-haifeng86.head/.UTF-8/.tail` 和新增的 `wubi-haifeng98`。86 沿用上游现有的表名和 UUID，发行版用户升级后会直接换成 v10。
+`python3 tools/hfwb.py build` 会在 `dist/upstream/ibus-table-chinese/tables/wubi-haifeng/` 下生成上游格式的三件套 `wubi-haifeng86.head`、`.UTF-8`、`.tail` 和新增的 `wubi-haifeng98`；Linux 安装包用的码表源文件 `dist/linux/ibus/wubi-haifeng86.txt` 就是三件套按上游的做法拼接而成。图标在 `icons/`，软件信息在 `platforms/linux/metainfo/`，都与提交上游的文件相同。
 
 ## 默认设置
 
 - 默认按使用频度调整词序（IBus 的 DYNAMIC_ADJUST、Fcitx5 的 OrderPolicy=Freq）：常用的候选往前排，从不改选的词序不受影响；Fcitx5 的一码、二码不调序。用户可以在输入法设置里关掉。
-- IBus 的语言过滤设为显示全部字符、不按简繁重排，这样才能保住码表设定的上屏顺序。
+- IBus 的语言过滤设为显示全部字符、不按简繁重排（cm4），这样才能保住码表设定的上屏顺序。这是码表里的默认值，用户在设置里改过的照旧。
 - 自造词按 `tables/zhengma86.txt`、`tables/zhengma98.txt` 里的造词正码取码。

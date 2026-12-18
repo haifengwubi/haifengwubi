@@ -77927,6 +77927,7 @@ oitk	⫘
 oitk	⫙
 oitk	⫚
 oitk	⫛
+oitk	⫝̸
 oitk	⫝
 oitk	⫞
 oitk	⫟
@@ -132659,6 +132660,7 @@ wvct	餕
 wvcu	𠬰
 wvcy	伮
 wvcy	𩚄
+wvcy	⫝̸
 wvd	颁
 wvda	餴
 wvda	𬲚

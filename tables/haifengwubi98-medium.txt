@@ -106110,6 +106110,7 @@ oitk	⫘
 oitk	⫙
 oitk	⫚
 oitk	⫛
+oitk	⫝̸
 oitk	⫝
 oitk	⫞
 oitk	⫟
@@ -181590,6 +181591,7 @@ wvcu	𠬰
 wvcy	分叉
 wvcy	伮
 wvcy	𩚄
+wvcy	⫝̸
 wvd	颁
 wvda	餴
 wvda	𬲚

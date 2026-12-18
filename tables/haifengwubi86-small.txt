@@ -73781,6 +73781,7 @@ oitk	⫘
 oitk	⫙
 oitk	⫚
 oitk	⫛
+oitk	⫝̸
 oitk	⫝
 oitk	⫞
 oitk	⫟
@@ -126352,6 +126353,7 @@ wvcb	㑡
 wvcq	𠌰
 wvcu	𠬰
 wvcy	伮
+wvcy	⫝̸
 wvd	颁
 wvdf	𮀎
 wvdg	分厂

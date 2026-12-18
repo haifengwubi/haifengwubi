@@ -101862,6 +101862,7 @@ oitk	⫘
 oitk	⫙
 oitk	⫚
 oitk	⫛
+oitk	⫝̸
 oitk	⫝
 oitk	⫞
 oitk	⫟
@@ -174892,6 +174893,7 @@ wvcq	𠌰
 wvcu	𠬰
 wvcy	分叉
 wvcy	伮
+wvcy	⫝̸
 wvd	颁
 wvdb	倾巢而出
 wvdd	健硕

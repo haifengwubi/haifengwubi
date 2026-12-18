@@ -35917,6 +35917,7 @@ ggaj	一幕
 ggaj	𲟗
 ggal	璢
 ggan	一世
+ggap	王莹
 ggaq	一匹
 ggav	一切
 ggaw	一共
@@ -46425,6 +46426,7 @@ ifny	𬇘
 ifny	𬇨
 ifot	法庭
 ifot	𣻪
+ifox	洁麟
 ifoy	浾
 ifoy	𣸡
 ifp	渤
@@ -113818,6 +113820,7 @@ tntt	秘
 tntt	𢖓
 tntt	𫡜
 tntt	㊙
+tntx	邬敏
 tntx	𥡔
 tnty	㩿
 tnty	𪯌

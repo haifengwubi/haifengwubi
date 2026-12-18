@@ -108,8 +108,8 @@ func selftest() -> Int32 {
     let probes = [("86", "itxu", "海"), ("86", "ggtt", "五笔"), ("98", "itxy", "海"), ("98", "ggte", "五笔"),
                   ("86", "wvcy", "\u{2ADD}\u{0338}"), ("98", "wvcy", "\u{2ADD}\u{0338}")]
     var failed = false
-    // 各档条数须与主码表一致：无词库只留单字，小词库 18,231 条词组，中词库 72,034 条，大词库 172,648 条；小词库起另有符号词组 ⫝̸ 两条（oitk、wvcy）
-    let expected: [String: [Int]] = ["86": [121_680, 139_913, 193_716, 294_330], "98": [126_867, 145_100, 198_903, 299_517]]
+    // 各档条数须与主码表一致：无词库只留单字，小词库 18,234 条词组，中词库 72,034 条，大词库 172,648 条；小词库起另有符号词组 ⫝̸ 两条（oitk、wvcy）
+    let expected: [String: [Int]] = ["86": [121_680, 139_916, 193_716, 294_330], "98": [126_867, 145_103, 198_903, 299_517]]
     for version in ["86", "98"] {
         let table = CodeTables.table(version)
         let counts = Lexicon.menuOrder.map { table.count(lexicon: $0) }

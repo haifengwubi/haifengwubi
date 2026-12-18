@@ -1225,7 +1225,6 @@ afgt	𩋩
 afgt	𩍉
 afgt	𩍒
 afgu	𩊪
-afgu	⤩
 afgw	鞆
 afgw	䩟
 afgw	𬰥
@@ -1579,6 +1578,7 @@ afsp	韆
 afst	𩍳
 afsu	𦳑
 afsu	䒹
+afsu	⤩
 afsw	𩌱
 afsw	𩍊
 afsw	𩍋
@@ -1920,6 +1920,7 @@ agfl	𦱃
 agfl	𧀗
 agfm	𧂬
 agfn	𦼇
+agft	⋄
 agfu	䒹
 agfy	𧄥
 aggf	𮏓
@@ -2171,7 +2172,6 @@ agsu	茉
 agsu	𮐢
 agt	廾
 agtb	𬝽
-agtb	⋄
 agtc	⩙
 agth	廾
 agth	⼶
@@ -5674,6 +5674,7 @@ atgo	𪈧
 atgp	𰺷
 atgp	⏊
 atgq	尧
+atgq	⏅
 atgs	荇
 atgu	苵
 atgw	𬝦
@@ -5702,6 +5703,7 @@ athn	𦾓
 athp	莚
 athp	𨕇
 athp	⏉
+athq	⏄
 aths	𦺯
 aths	𲼡
 atht	𦵍
@@ -6081,8 +6083,6 @@ attk	⌒
 attk	⍻
 attk	⌔
 attq	𦹞
-attq	⏄
-attq	⏅
 atts	𧁬
 attt	蕧
 attu	䔉
@@ -6838,7 +6838,6 @@ awt	荏
 awtb	𦈩
 awtc	𩲧
 awtd	𦷡
-awte	♱
 awtf	荏
 awtf	莋
 awtf	𦭛
@@ -6846,6 +6845,7 @@ awti	𦵠
 awtj	葻
 awtj	𬝒
 awtk	𪟰
+awtp	♱
 awtu	𤼱
 awtv	䔀
 awty	𢼭
@@ -9108,6 +9108,7 @@ bqhh	𫡐
 bqhj	陥
 bqi	𡕔
 bqik	⍺
+bqis	⍶
 bqiy	聎
 bqiy	𱲄
 bqjg	𮥄
@@ -9744,6 +9745,7 @@ bwdt	⫋
 bwdu	⥹
 bwdy	隂
 bwet	聄
+bwex	⍧
 bwf	附
 bwfe	𨻔
 bwff	坠
@@ -9773,7 +9775,6 @@ bwgj	𫆑
 bwgj	𨺢
 bwgk	𦕲
 bwgk	𲲇
-bwgk	⫅
 bwgl	𦖬
 bwgm	𮥞
 bwgn	𦕎
@@ -9817,6 +9818,7 @@ bwsy	𨹄
 bwsy	𫜽
 bwtg	𮥓
 bwtj	𨺢
+bwtk	⫅
 bwty	除
 bwuk	𬯑
 bwur	𱀾
@@ -10093,7 +10095,6 @@ cbhj	𤚍
 cbi	𬐒
 cbic	𤚈
 cbk	𠙸
-cbkg	⋔
 cbmj	𲒠
 cbn	牠
 cbn	𤘕
@@ -10415,6 +10416,8 @@ cdsk	𠭑
 cdsp	╠
 cdsp	╣
 cdsy	𤚦
+cdtu	⇇
+cdtu	⇉
 cdud	𤜎
 cduw	𤛦
 cdvf	𡜀
@@ -11073,13 +11076,13 @@ clh	𤙇
 clla	⩔
 cllg	⩓
 clli	𤜖
-clmk	⨷
 clmy	𤛬
 clot	𥡰
 clpd	𨓥
 clqj	𤛯
 clqt	㹄
 cltg	𤛕
+cltk	⨷
 cluf	圅
 clum	𩔞
 cluw	𣣻
@@ -11094,8 +11097,8 @@ clxy	𭷷
 clyf	⧉
 cm	观
 cm	㎝
-cmdk	⪡
-cmdk	⪢
+cmdg	⪡
+cmdg	⪢
 cmdy	𰠱
 cmeg	𤚱
 cmfc	𧶀
@@ -11155,11 +11158,11 @@ cn	予
 cn	巴
 cn	预
 cnb	𱑢
-cnbk	⫕
+cnbw	⫕
 cndg	𮳼
 cner	𠫜
 cnff	𤛌
-cnfk	⫖
+cnfw	⫖
 cngn	𫹹
 cngu	𬨚
 cnh	巴
@@ -11933,6 +11936,7 @@ cors	𩧂
 cort	騣
 corw	𩤽
 cory	𩢍
+cosa	⩣
 cosd	𩦙
 cosd	𩧅
 cosd	𱵀
@@ -12314,7 +12318,6 @@ crqy	𤜋
 crrt	𢽼
 cruf	𭘏
 cs	牺
-csaw	⨎
 csay	𢎊
 csfg	𤚕
 csfy	𤚽
@@ -12330,6 +12333,7 @@ csng	⋹
 csqo	𪁁
 cssa	⩢
 cssg	⩞
+cstw	⨎
 csu	𠫡
 csu	𣎼
 csu	𰗑
@@ -12343,9 +12347,8 @@ ct	牧
 ct	牲
 ctan	𤘛
 ctan	𪺩
-ctbk	⋐
 ctbn	㸱
-ctca	⤄
+ctbw	⋐
 ctco	𫘎
 ctcy	𲭚
 ctd	矣
@@ -12401,12 +12404,10 @@ ctgq	𰼪
 ctgy	𤙈
 cthd	𤚯
 cthf	㸲
-ctiu	↭
 ctjf	𣈊
 ctjn	𢢹
 ctju	𲾵
 ctkg	𤙑
-ctkg	⨯
 ctla	⨈
 ctlc	𤛂
 ctlg	𤙳
@@ -12426,12 +12427,10 @@ ctqf	𮢒
 ctqi	𤛼
 ctqo	𮬾
 ctqo	𮭁
-ctqt	⧟
 ctta	⤗
 ctta	⤘
 cttg	𭷧
 cttk	⩵
-cttu	↔
 cttu	⤖
 cttx	↮
 ctuf	犐
@@ -12466,9 +12465,9 @@ cukg	犃
 cukh	𰠸
 culj	𤛢
 cumg	𩧨
+cuqt	⧟
 cusk	𫶼
 cusl	𪩱
-cusw	☍
 cutg	㹌
 cutt	犪
 cuvw	𲭥
@@ -12639,6 +12638,7 @@ cynn	牤
 cypd	𮞵
 cyt	牥
 cyto	𲞪
+cytu	⨯
 cyud	㹍
 cyuh	𤚢
 cyuy	𤚰
@@ -12795,6 +12795,8 @@ damy	䂵
 damy	𤭨
 dan	碟
 dan	𲳉
+dana	⤔
+dana	⤕
 dane	𥗀
 dane	⤙
 dane	⤚
@@ -12958,6 +12960,8 @@ dc	雄
 dcag	硁
 dcaj	𡗹
 dcak	𫨄
+dcan	⤛
+dcan	⤜
 dcb	夿
 dcbh	𨙿
 dcc	磉
@@ -13047,6 +13051,8 @@ dcu	𫨵
 dcua	⤀
 dcua	⤁
 dcus	⤅
+dcuu	↞
+dcuu	↠
 dcuy	𠬗
 dcvg	𱻿
 dcw	雄
@@ -13097,9 +13103,9 @@ ddbi	𪠏
 ddbn	砈
 ddbn	𥑉
 ddby	𥑣
+ddca	⤄
 ddci	𠨹
 ddct	⟚
-ddct	⟛
 ddcu	⇔
 ddcx	⇎
 ddcy	𥐪
@@ -13129,6 +13135,7 @@ dddj	飆
 dddj	㔏
 dddl	磊
 dddm	𲞐
+dddq	⨞
 dddr	飙
 ddds	𰘾
 dddu	猋
@@ -13167,6 +13174,8 @@ ddg	碱
 ddg	砳
 ddg	𠳬
 ddg	𥑮
+ddgc	⥧
+ddgc	⥩
 ddgd	𝍐
 ddgf	𠀤
 ddgf	≯
@@ -13207,6 +13216,7 @@ ddhv	𠪏
 ddhw	𭆇
 ddhy	𥐴
 ddi	厌
+ddiu	↭
 ddjb	𨟉
 ddjc	𮎞
 ddjd	𫨅
@@ -13277,6 +13287,8 @@ ddpd	𨔙
 ddpy	鿎
 ddqa	𥖘
 ddqb	𬒉
+ddqc	⇋
+ddqc	⇌
 ddqk	𥔇
 ddqn	𪿤
 ddqn	𮀚
@@ -13290,6 +13302,7 @@ ddrk	𰓙
 ddrr	磢
 ddsi	𰗜
 ddsk	碕
+ddst	⟛
 ddt	𬑹
 ddtb	𥒷
 ddtf	𪿞
@@ -13297,6 +13310,7 @@ ddth	礰
 ddth	𠩮
 ddtj	𱵃
 ddtl	⥈
+ddtu	↔
 ddu	套
 ddu	㚐
 dduf	䷡
@@ -14180,6 +14194,7 @@ dfin	𢡪
 dfin	𭝍
 dfio	𬷝
 dfiu	奈
+dfiu	⤳
 dfiy	𮀔
 dfj	夲
 dfjf	𥕄
@@ -14299,22 +14314,22 @@ dg	石
 dga	研
 dgae	𥒱
 dgag	㊲
+dgag	≷
 dgah	研
 dgah	硦
 dgah	𠸙
 dgah	𨲀
-dgai	≳
 dgaj	硎
 dgaj	㓫
 dgaj	𲕝
 dgak	㕃
-dgak	≷
-dgak	⪆
 dgal	𰧡
 dgao	䊙
 dgar	揅
 dgar	𥓨
 dgas	𮁊
+dgat	⪆
+dgaw	≳
 dgax	𥓛
 dgay	碔
 dgay	𥓛
@@ -14351,21 +14366,20 @@ dgdq	◿
 dgdq	𧡅
 dgdr	𮀶
 dgdt	⪊
+dgdu	⥸
 dgdy	𬑾
 dgdy	𱰅
 dgdy	𮸤
 dgee	㋂
 dgef	𱗵
 dgeg	碃
-dgek	⪈
 dgep	𪿯
+dget	⪈
 dgeu	𫯦
 dgey	硺
 dgey	㻹
 dgey	𪿦
 dgf	𡗓
-dgfa	⌌
-dgfa	⌍
 dgfd	𝍁
 dgff	𝍀
 dgfg	䃁
@@ -14374,6 +14388,8 @@ dgfg	㉜
 dgfg	𝌿
 dgfh	𢆐
 dgfj	𭑃
+dgfk	⌌
+dgfk	⌍
 dgfn	ˇ
 dgfs	𥔫
 dgfw	𣣾
@@ -14414,16 +14430,16 @@ dggm	𰧪
 dggn	𬒠
 dggq	𨫹
 dggt	𡚉
+dggt	⋉
+dggt	⋊
 dgh	古
 dghf	𰋞
 dghg	古
 dghg	𮀗
 dghg	𰿓
-dghg	⪐
 dghk	⚂
 dghk	㍛
 dghk	⩼
-dghk	⪎
 dghn	𠨷
 dghn	𱳩
 dght	𠪚
@@ -14434,6 +14450,9 @@ dghy	☂
 dgi	戌
 dgi	𠨶
 dgii	𢦹
+dgik	⋱
+dgiq	⦮
+dgiq	⦯
 dgiy	𥒸
 dgj	硬
 dgj	𡗢
@@ -14496,13 +14515,11 @@ dgko	𪂶
 dgko	𪉳
 dgko	𮭗
 dgko	𱫢
-dgkq	⦠
 dgkr	𥒅
 dgkt	𣀣
 dgku	𡘰
 dgku	⇽
 dgku	⇾
-dgku	⥸
 dgkv	𡞣
 dgkw	㰹
 dgkw	𣤭
@@ -14516,6 +14533,7 @@ dglg	礓
 dglh	㉞
 dgll	ʤ
 dgll	𝌃
+dglu	➴
 dgm	碛
 dgmc	𲳮
 dgmf	𪥓
@@ -14529,6 +14547,8 @@ dgmx	𲴜
 dgmy	碛
 dgmy	磧
 dgmy	𨲪
+dgnc	⥞
+dgnc	⥟
 dgnf	𣫵
 dgng	𦐴
 dgnn	瓳
@@ -14547,12 +14567,16 @@ dgoi	烕
 dgop	┱
 dgop	┲
 dgot	𰦾
+dgou	➘
+dgou	➷
 dgoy	㎝
 dgpd	䢕
 dgq	厉
 dgqa	⥫
 dgqa	⥭
 dgqb	𫟫
+dgqc	↽
+dgqc	⇁
 dgqe	厉
 dgqe	励
 dgqe	‣
@@ -14594,8 +14618,11 @@ dgqe	♷
 dgqe	♸
 dgqe	♹
 dgqe	♺
+dgqh	⟓
 dgqj	𥒂
 dgqj	𫥵
+dgqk	⌞
+dgqk	⌟
 dgqn	矹
 dgqn	⿺
 dgqn	⿽
@@ -14603,14 +14630,15 @@ dgqq	𲁔
 dgqt	厫
 dgqt	磝
 dgqt	䦋
-dgqt	⌞
-dgqt	⌟
 dgqt	✎
 dgqu	𠪶
 dgqu	⤥
 dgqu	⤦
 dgqx	𫪔
+dgrf	❏
+dgsg	⪎
 dgsh	𥐡
+dgst	⟙
 dgsu	㭐
 dgsw	✇
 dgsy	砞
@@ -14626,6 +14654,8 @@ dgtg	≥
 dgtg	≧
 dgtg	⩾
 dgtl	犬
+dgtu	↘
+dgtu	↙
 dgty	犬
 dgty	戊
 dgty	⽝
@@ -14656,6 +14686,7 @@ dgvp	𮞩
 dgvt	㊴
 dgvv	䃀
 dgvw	𦞏
+dgwg	⪐
 dgwr	镾
 dgwt	㊳
 dgww	⋧
@@ -14834,11 +14865,11 @@ dhhe	𣰋
 dhhe	𫠶
 dhhf	㪺
 dhhf	𥄓
+dhhg	⪃
+dhhg	⪄
 dhhh	𥖋
 dhhj	𠟰
 dhhk	𣦚
-dhhk	⪃
-dhhk	⪄
 dhhm	𩕦
 dhho	𡚔
 dhho	𤋒
@@ -14870,6 +14901,8 @@ dhin	慼
 dhin	㞝
 dhio	𳏟
 dhiq	𱏤
+dhiq	⦬
+dhiq	⦭
 dhit	𠀰
 dhiu	𣲮
 dhiu	𮙖
@@ -14947,6 +14980,8 @@ dhop	┺
 dhor	𲤁
 dhou	㶨
 dhou	㶪
+dhou	➚
+dhou	➹
 dhp	还
 dhpf	𦤿
 dhpg	𠁇
@@ -14957,8 +14992,12 @@ dhpk	𮷞
 dhpw	𰀘
 dhpy	𥒔
 dhq	艳
+dhqa	⥪
+dhqa	⥬
 dhqb	𩑋
 dhqc	艳
+dhqc	↼
+dhqc	⇀
 dhqg	𫛜
 dhqh	𪠉
 dhqh	⟔
@@ -14974,6 +15013,7 @@ dhqo	𮬬
 dhqo	𲴐
 dhqo	𳎽
 dhqq	𱍚
+dhqt	✐
 dhqu	⤣
 dhqu	⤤
 dhqv	兏
@@ -14987,6 +15027,7 @@ dhsk	𠁃
 dhsk	𪜄
 dhsn	𰑼
 dhsp	𬩓
+dhst	⟘
 dhsu	𣐇
 dhsu	↸
 dhsv	嫑
@@ -15016,6 +15057,8 @@ dhty	𮀸
 dhty	𰨩
 dhty	𰿖
 dhu	𡗱
+dhuc	⥒
+dhuc	⥓
 dhud	𠁍
 dhuf	𣁮
 dhuf	𭉠
@@ -15023,6 +15066,7 @@ dhuf	𱷣
 dhuh	𱍡
 dhum	𩕙
 dhup	𠁛
+dhuu	⤑
 dhv	契
 dhva	𢍆
 dhvb	孬
@@ -15121,7 +15165,6 @@ difc	𱴔
 digf	𥒀
 digf	≮
 digg	≰
-digk	≮
 digq	硄
 digq	𰃍
 digs	⧘
@@ -15373,7 +15416,6 @@ dkdj	𲎵
 dkdk	⿲
 dkdm	𩑲
 dkdm	𫯮
-dkdq	⨞
 dkeg	𪿠
 dkej	𥒻
 dkf	右
@@ -15385,13 +15427,11 @@ dkfh	𱳵
 dkgd	𠩥
 dkgg	𱴇
 dkgn	𨱭
-dkgt	⟙
 dkgv	𤲽
 dkh	𥐣
 dkhj	𫯞
 dkhm	𲴆
 dkhn	𲳨
-dkht	⟘
 dkhu	𨀂
 dkhy	𥒭
 dkj	夼
@@ -15491,6 +15531,7 @@ dlg	鿬
 dlge	碨
 dlge	𬒥
 dlgf	𮁗
+dlgu	↴
 dlgy	𱴏
 dlh	砗
 dlh	硨
@@ -15636,19 +15677,22 @@ dlll	𝌀
 dlmy	𲴇
 dlnn	𬒄
 dlnn	𬒒
+dlnu	➵
 dlpy	䃛
 dlqj	𥖠
+dlqk	⦗
+dlqk	⦘
 dlqw	𣣭
 dlqy	𬒓
 dlrh	𥕌
 dlrk	𫨍
-dlrt	⎜
-dlrt	⎟
 dlry	𠩌
 dlsy	硱
 dltf	𠩶
 dltf	𥓓
 dlti	➤
+dltk	⧔
+dltk	⧕
 dltu	➡
 dlty	碅
 dlub	𰧚
@@ -15657,6 +15701,8 @@ dluu	⥰
 dlvg	𥕍
 dlvt	𥖻
 dlwj	𥔅
+dlwq	⧨
+dlwq	⧩
 dlww	𠩛
 dlww	𥔆
 dlxi	磥
@@ -16029,11 +16075,11 @@ dntf	尰
 dntf	𠦇
 dntf	≢
 dntg	𫻽
+dntg	≢
 dnti	𡙌
 dnti	𡙥
 dnti	𡭡
 dntk	𡰑
-dntk	≢
 dntl	𥁫
 dnts	𡰆
 dntt	𥑖
@@ -16230,13 +16276,7 @@ dplt	Ь
 dpmn	𥑯
 dpng	𮀩
 dpnh	𪿷
-dpnk	⦗
-dpnk	⦘
-dpnk	⧔
-dpnk	⧕
 dpnm	𥖶
-dpnq	⧨
-dpnq	⧩
 dpns	𨲸
 dpnx	⧑
 dpnx	⧒
@@ -16253,7 +16293,7 @@ dpqj	𧍾
 dpqm	𥖚
 dpqn	𥑀
 dpqn	𪿜
-dpqq	⇪
+dpqp	⇪
 dpqs	𱴑
 dpqy	𮁎
 dpsh	𮀓
@@ -16326,6 +16366,7 @@ dqeg	𥓒
 dqeg	𪠘
 dqeh	确
 dqeh	𮣾
+dqek	⨹
 dqet	勀
 dqev	兞
 dqf	𨥴
@@ -16338,6 +16379,8 @@ dqg	碒
 dqgg	鸪
 dqgq	𠒐
 dqgs	磔
+dqgs	⍙
+dqgs	⧋
 dqgt	𫀳
 dqhy	𲳗
 dqie	𠡲
@@ -16364,9 +16407,10 @@ dqlj	𰧞
 dqlr	⟕
 dqlr	⟖
 dqmd	𮵔
-dqmk	⨹
 dqmx	⧌
 dqnd	𮋃
+dqne	⥼
+dqne	⥽
 dqne	𤯉
 dqnm	䫖
 dqnn	砲
@@ -16386,6 +16430,7 @@ dqoy	䲽
 dqoy	𩿛
 dqoy	𬷔
 dqpn	𰍛
+dqpu	➾
 dqpv	𫐦
 dqqg	𨷎
 dqqo	𠓈
@@ -16408,11 +16453,14 @@ dqtb	𥓮
 dqtb	𮀐
 dqtf	兛
 dqtf	𥗦
+dqtg	≜
 dqti	𠒭
 dqtj	𱴴
-dqtk	≜
 dqtk	⨻
 dqtl	𥂩
+dqtt	⟜
+dqtu	↩
+dqtu	↪
 dqty	𥒙
 dquf	𠒚
 dqug	𥐩
@@ -16445,6 +16493,7 @@ dr	爽
 dran	𱴈
 drbb	𨜸
 drbd	𫝗
+drbm	⇏
 drbn	𥑉
 drbt	𥓻
 drbt	𨲔
@@ -16548,6 +16597,7 @@ drvc	磤
 drvc	𰆤
 drvk	𮀢
 drwk	≇
+drwq	⊶
 drwx	⧹
 drwy	𮀠
 drxc	𪠔
@@ -16564,7 +16614,6 @@ ds	厅
 ds	奇
 ds	厢
 dsaa	𥖔
-dsbk	∤
 dsbw	∤
 dscj	⩨
 dsd	𱑝
@@ -16654,7 +16703,7 @@ dsu	䂞
 dsvd	𢧦
 dsvg	𥔖
 dswc	硹
-dswk	≁
+dswg	≁
 dsww	䂾
 dsww	𥓜
 dsww	𠩬
@@ -16792,7 +16841,7 @@ dthp	硟
 dthy	𨲾
 dtii	≋
 dtik	⋛
-dtik	⪔
+dtit	⪔
 dtjf	𥔡
 dtjf	𥕣
 dtjg	𥔜
@@ -16812,8 +16861,6 @@ dtlg	𥓶
 dtll	₫
 dtlq	𥓁
 dtlr	硇
-dtlu	↴
-dtlu	➵
 dtlw	𥗥
 dtlx	磇
 dtly	𥗥
@@ -16844,7 +16891,6 @@ dtp	砭
 dtpn	𲴕
 dtpy	砭
 dtqi	𥗍
-dtqt	⟜
 dtqw	𠪁
 dtr	硪
 dtr	𠀫
@@ -16902,6 +16948,8 @@ dtu	𡕣
 dtuc	䃑
 dtuc	𫨕
 dtuc	⥇
+dtud	←
+dtud	→
 dtug	⥷
 dtuh	𪿺
 dtui	𠩁
@@ -16912,6 +16960,7 @@ dtuk	⥆
 dtul	䃲
 dtul	𪿱
 dtul	⇴
+dtut	⥵
 dtuw	⥺
 dtuw	⦳
 dtuw	⦴
@@ -16924,12 +16973,13 @@ dtvg	𰧤
 dtvn	𥑅
 dtwf	𠪪
 dtwf	𥖌
+dtwg	≭
 dtwh	磫
 dtwh	𨲧
 dtwk	𮁇
-dtwk	≭
 dtwn	𥐥
 dtww	𬒫
+dtww	⇎
 dtwy	𥐲
 dtxi	𥒶
 dtxi	𬆶
@@ -17017,8 +17067,6 @@ dufj	𡗴
 dufj	𢆎
 dufj	𪟉
 dufj	𰅳
-dufk	⋋
-dufk	⋌
 dufl	𥂱
 dufl	𧗑
 dufn	𠣻
@@ -17030,6 +17078,8 @@ dufq	𨫦
 dufq	𪥚
 dufr	𡙳
 dufr	𢴷
+duft	⋋
+duft	⋌
 dufv	𦫐
 dufy	𡘺
 dufy	𤬄
@@ -17115,12 +17165,12 @@ dulj	磳
 dulj	𨲯
 dulk	⨭
 dulk	⨮
-dulk	⨴
-dulk	⨵
 dull	づ
 dull	ヅ
 dull	◖
 dull	◗
+dult	⨴
+dult	⨵
 dumd	𨳁
 dumu	𦚉
 dumy	𪠙
@@ -17387,7 +17437,6 @@ dwjq	𧡲
 dwjs	𣕮
 dwjt	𢾜
 dwjt	𭨀
-dwjt	⊶
 dwju	蜝
 dwju	𧉾
 dwjy	𣁤
@@ -17496,8 +17545,10 @@ dwry	砜
 dwry	㽄
 dwry	𤮓
 dwry	𧬊
-dwsa	⧸
+dwsf	⍅
+dwsf	⍆
 dwsu	棊
+dwsw	⨔
 dwsy	𬒋
 dwt	秦
 dwtf	𠔫
@@ -17694,11 +17745,12 @@ dwwy	𪍅
 dwwy	𪍇
 dwwy	𪎆
 dwx	綦
+dwxg	⧸
 dwxi	綦
 dwxi	𭆈
-dwxk	⫻
 dwxn	𱳯
 dwxn	𲳐
+dwxt	⫻
 dwxu	⤸
 dwxu	⤹
 dwy	矾
@@ -17750,14 +17802,14 @@ dx	袭
 dx	龚
 dxb	㔫
 dxb	𡗝
+dxdk	⦔
 dxdm	𪠌
-dxds	╼
+dxdx	╼
 dxed	𫨢
 dxet	𥑑
 dxet	𨱧
 dxf	𬹞
 dxgg	𪿓
-dxgk	⦔
 dxhj	𡗵
 dxhm	𠫉
 dxie	𠫈
@@ -17781,12 +17833,12 @@ dxn	䂗
 dxnu	𡘁
 dxoe	𠫈
 dxog	𠩽
+dxpk	⦉
+dxpk	⦊
 dxqo	𥖧
 dxrs	礫
-dxsk	⦉
-dxsk	⦊
+dxtg	≉
 dxth	礙
-dxtt	≉
 dxv	𡯃
 dxv	𠨬
 dxv	㔫
@@ -17862,6 +17914,7 @@ dyfo	㎔
 dyg	䂴
 dygd	𠩈
 dygg	砫
+dygu	⤵
 dyhu	⤴
 dyhy	𥑃
 dyi	太
@@ -21821,6 +21874,7 @@ fabd	𪭋
 fabh	𲙃
 fabj	𡔥
 fabn	𢨎
+facy	⋔
 fada	𩅁
 fada	𭏫
 fada	𱟝
@@ -22132,7 +22186,6 @@ fbn	𡉁
 fbn	𝌀
 fbnb	𩂻
 fbnn	𪣂
-fboa	⌳
 fbog	𱘔
 fbpk	𨑿
 fbpv	逇
@@ -22156,7 +22209,7 @@ fbup	𩆰
 fbwb	𱁜
 fbwu	𡥇
 fbww	𝌄
-fbww	⊊
+fbwy	⊊
 fbxg	壣
 fbxx	𡑜
 fby	坡
@@ -22416,8 +22469,6 @@ fcyy	𮰚
 fd	城
 fd	需
 fd	坏
-fdaa	⤔
-fdaa	⤕
 fdae	堶
 fdag	𲚍
 fdah	𡍟
@@ -22477,11 +22528,8 @@ fdgk	堿
 fdgn	㙳
 fdgn	𩄀
 fdgq	𭎅
-fdgu	➘
 fdgv	㙎
 fdh	坏
-fdha	⥪
-fdha	⥬
 fdhb	𡔐
 fdhb	𪣋
 fdhf	𭎠
@@ -25297,6 +25345,7 @@ fgqs	𰊏
 fgqt	𡏼
 fgqt	𲘱
 fgrd	𲚗
+fgsb	≐
 fgss	𬰋
 fgsu	𳉄
 fgsy	𡊉
@@ -28544,7 +28593,6 @@ frfp	𱘇
 frg	垢
 frg	坵
 frg	𡊚
-frgb	≐
 frgg	堭
 frgg	𠦠
 frgh	𰉳
@@ -29098,6 +29146,7 @@ ftjy	𬯯
 ftkf	𩂣
 ftkf	𭏹
 ftkg	垎
+ftkg	⌀
 ftkk	𡐈
 ftkl	塩
 ftkl	𥂁
@@ -29164,7 +29213,6 @@ fttg	㹈
 fttg	𱁡
 ftth	𩄦
 fttk	耉
-fttk	⌀
 fttt	䨱
 fttt	𡐣
 fttt	𡑉
@@ -29760,9 +29808,9 @@ fwrq	𭏔
 fwrr	𩂑
 fwru	𩂎
 fws	垛
-fwsk	⫘
 fwsu	𩂯
 fwsu	𭩥
+fwsw	⫘
 fwsy	垛
 fwtb	𲎣
 fwtc	𩄸
@@ -30621,6 +30669,7 @@ gctf	𦓩
 gctg	𱮽
 gcu	丟
 gcu	𰀈
+gcuu	↡
 gcvb	𡿮
 gcvo	𱫡
 gcvy	𱽇
@@ -30706,6 +30755,7 @@ gdgm	𮚌
 gdgp	┢
 gdgp	┪
 gdgs	𣓁
+gdgu	⇲
 gdh	环
 gdhb	珔
 gdhc	㪪
@@ -30730,6 +30780,8 @@ gdhu	⇱
 gdhv	㻰
 gdhy	环
 gdi	天
+gdiq	⦪
+gdiq	⦫
 gdiu	沗
 gdiu	𭕇
 gdj	蚕
@@ -30798,6 +30850,10 @@ gdpi	迗
 gdpn	𫯸
 gdpy	𮴘
 gdqb	𰋡
+gdqc	⇂
+gdqc	⇃
+gdqk	⦠
+gdqk	⦡
 gdqn	𤥣
 gdqo	鴌
 gdri	𪼆
@@ -31404,7 +31460,6 @@ gftn	䎢
 gftp	䎭
 gftt	𦔕
 gftv	𦓽
-gftw	⨏
 gftx	珯
 gfty	㪀
 gfty	𦔊
@@ -31468,8 +31523,7 @@ ggdd	𝌎
 ggdf	𝌍
 ggdg	𝌌
 ggdj	Ⅾ
-ggdk	⋉
-ggdk	⋊
+ggdm	⎘
 ggdp	𨗶
 ggdy	𤤞
 ggdy	𤤇
@@ -31597,7 +31651,7 @@ ggjt	♅
 ggjy	𩁀
 ggkf	𠵥
 ggkg	珸
-ggkk	⫙
+ggkg	⫙
 ggkl	𰢅
 ggku	𧯟
 ggku	𪻡
@@ -31759,6 +31813,7 @@ ghbh	𫧹
 ghbn	𢦀
 ghbq	𠖙
 ghbt	𣀋
+ghbw	⪽
 ghby	𠀨
 ghcb	𤥸
 ghcf	𤥷
@@ -31778,10 +31833,10 @@ ghep	𨕆
 ghf	𥄪
 ghff	𬻁
 ghfj	𲧲
-ghfk	⪾
 ghfq	𣦥
 ghfq	㒫
 ghft	𪤶
+ghfw	⪾
 ghg	焉
 ghg	㺺
 ghgb	鄢
@@ -31830,7 +31885,6 @@ ghi	𤴓
 ghi	㊦
 ghic	琡
 ghic	𪴹
-ghig	⋖
 ghih	𬆃
 ghik	𣦎
 ghim	𱩤
@@ -31946,7 +32000,6 @@ ghsi	𰗐
 ghsj	𬻰
 ghsq	𫤧
 ght	政
-ghtb	⊼
 ghte	才
 ghtf	㻯
 ghtf	𣥵
@@ -32015,12 +32068,12 @@ gi	救
 gi	琐
 gias	璖
 giby	𭹢
-gici	⍱
 gick	𤦮
 gidn	𤩌
 gidy	𭹈
 gief	𲐋
 gieg	琑
+giei	⍱
 giet	𠡾
 gifc	琺
 gife	𣯕
@@ -32029,7 +32082,6 @@ gige	𮙛
 gigq	珖
 gigs	𤤾
 gihg	𧇘
-giik	⨦
 gijg	𤦊
 gijh	𥙍
 gile	𭱷
@@ -32051,6 +32103,7 @@ gipl	璫
 gipm	𤪸
 gipo	𪼲
 gipr	𮴴
+giqe	⌄
 giqg	𣱊
 giqg	𥛠
 giqn	珧
@@ -32251,7 +32304,7 @@ gjnb	𠄲
 gjnt	𤤺
 gjny	𤥟
 gjny	𢦣
-gjop	╁
+gjow	♏
 gjpk	䢋
 gjqn	𭹨
 gjqq	𪼚
@@ -33058,6 +33111,7 @@ gnhb	邪
 gnhc	瑕
 gnhc	𤤏
 gnhc	𰕃
+gnhd	⊼
 gnhe	𲯪
 gnhg	瑂
 gnhg	鸦
@@ -33240,6 +33294,7 @@ gody	𮴕
 gof	垩
 goff	垩
 gofj	𠦓
+gofp	╁
 gofy	𤥦
 gogd	𠀜
 gogg	𪻮
@@ -33484,10 +33539,6 @@ gqcy	𤣻
 gqcy	𮮃
 gqdb	𤥕
 gqdc	𭮊
-gqdc	↽
-gqdc	⇁
-gqdc	⥧
-gqdc	⥩
 gqdd	𡯝
 gqde	𱋟
 gqde	𱥒
@@ -33784,6 +33835,7 @@ gqmy	𣧍
 gqna	𣧟
 gqna	𬆕
 gqne	𣩍
+gqne	⥿
 gqng	𣧊
 gqng	𪌛
 gqng	𱥓
@@ -34192,14 +34244,10 @@ gsby	𤿖
 gsck	𱒮
 gsdf	𩈘
 gsdf	𬰠
-gsdk	⦋
-gsdk	⦌
 gsdm	𩑷
 gsdp	𬎚
-gsdq	⧋
 gsdw	膥
 gsdx	𣚺
-gsek	⊞
 gsfg	𤧕
 gsfi	𤨧
 gsfk	⨧
@@ -34227,7 +34275,7 @@ gslg	瑓
 gsmm	㻷
 gsmn	𤤹
 gsnb	𪜑
-gsnk	⋸
+gsng	⋸
 gsoy	𤩗
 gspl	⍎
 gspl	⫱
@@ -34287,8 +34335,8 @@ gtdh	琒
 gtdh	𫜑
 gtdj	𮴓
 gtdk	𤩝
-gtdm	⇟
 gtdp	㻱
+gtdq	⇟
 gtdw	𬹊
 gtdy	𭸺
 gteb	𱋗
@@ -34459,6 +34507,7 @@ gttk	𱋓
 gttl	𱋚
 gttn	𱋇
 gttt	𲯾
+gttw	⨋
 gttw	𱋩
 gtty	𱋌
 gtu	麦
@@ -34492,8 +34541,8 @@ gtwy	𱋜
 gtxe	𤪪
 gtxi	𤦰
 gtxk	𤪝
-gtxk	♼
 gtxn	𱋅
+gtxq	♼
 gtxt	𤨨
 gtxu	珻
 gtxy	珻
@@ -34789,8 +34838,8 @@ gvtx	𮓘
 gvty	𭅍
 gvty	𱮪
 gvty	𱮫
-gvuk	✃
 gvuk	𫅞
+gvuv	✃
 gvv	𡿧
 gvvf	𡝉
 gvvt	𤤊
@@ -34812,8 +34861,6 @@ gwcy	玜
 gwcy	𤤄
 gwcy	𮴇
 gwdk	𭹐
-gwdu	⇇
-gwdu	⇉
 gwdy	𲯧
 gwe	珍
 gwef	𣍡
@@ -34990,6 +35037,7 @@ gwqk	ゝ
 gwqk	ゞ
 gwrg	𠁉
 gwry	𮴆
+gwsf	⍖
 gwsg	㻥
 gwsk	𮴛
 gwsy	𤤸
@@ -35164,6 +35212,8 @@ gydd	𤫓
 gyde	𪻾
 gydj	𤧿
 gydo	㎠
+gydu	⤶
+gydu	⤷
 gyet	珳
 gyey	𬍠
 gyey	𮴺
@@ -35667,6 +35717,7 @@ hbwc	齡
 hbwc	𪙅
 hbwc	𫠙
 hbwg	𪘠
+hbwg	⊈
 hbwj	齘
 hbwj	𪙮
 hbwk	𪘁
@@ -35674,7 +35725,6 @@ hbwk	𪘒
 hbwk	𪙎
 hbwk	𲎢
 hbwk	⊄
-hbwk	⊈
 hbwn	䶖
 hbwn	𪗗
 hbwo	𮈀
@@ -35687,7 +35737,6 @@ hbwv	𱌜
 hbww	䶨
 hbwy	𪗔
 hbwy	𪘮
-hbwy	⪽
 hbxj	𪗷
 hbxn	齔
 hbxw	𪙧
@@ -35791,8 +35840,6 @@ hdg	䀦
 hdgb	𣦫
 hdgb	𨞣
 hdgc	𬆎
-hdgc	⇋
-hdgc	⇌
 hdge	𢒱
 hdge	𦡖
 hdgf	𥅛
@@ -35816,7 +35863,6 @@ hdgo	𮭘
 hdgp	┡
 hdgp	┩
 hdgq	𲲟
-hdgq	⟓
 hdgq	⧎
 hdgw	𣤠
 hdh	悲
@@ -35928,6 +35974,8 @@ hdmj	𥅡
 hdmj	𥋃
 hdmy	頉
 hdmy	𥈗
+hdnc	⥜
+hdnc	⥠
 hdng	𥆦
 hdnl	𥊱
 hdnn	𥆏
@@ -35949,6 +35997,8 @@ hdty	鿃
 hdty	䀹
 hdu	狊
 hdu	𰥍
+hduc	⥔
+hduc	⥘
 hduf	𥇝
 hduf	𰲤
 hduh	𥈖
@@ -36163,7 +36213,7 @@ hfuy	𱳉
 hfw	睦
 hfwc	𥋞
 hfwf	睦
-hfwk	⊉
+hfwg	⊉
 hfwt	睖
 hfwt	𣥻
 hfwy	矐
@@ -36198,7 +36248,7 @@ hgdf	𥅳
 hgdf	𣥭
 hgdh	𭼃
 hgdi	𱵜
-hgdk	⎗
+hgdm	⎗
 hgdn	𭞗
 hgdo	𮇬
 hgdu	𫯝
@@ -36426,8 +36476,6 @@ hgkm	𮨜
 hgkn	𮓬
 hgkq	覻
 hgkq	𰴞
-hgkq	⦡
-hgkq	⦦
 hgkr	𣥱
 hgku	䖒
 hgku	𥆖
@@ -36633,7 +36681,6 @@ hhkl	⠼
 hhl	丨
 hhlc	𥊿
 hhlf	𰥀
-hhlg	⩑
 hhlh	𥍗
 hhlh	⢘
 hhlj	⡘
@@ -36716,7 +36763,6 @@ hhtd	𥈏
 hhtf	𬆋
 hhtf	𲓣
 hhtf	㏂
-hhtk	⨰
 hhto	𤋈
 hhtq	𮢸
 hhtr	𭾛
@@ -36763,6 +36809,7 @@ hhwy	𱰔
 hhx	眦
 hhxn	眦
 hhxn	𥆢
+hhxr	⌢
 hhxs	𥈐
 hhxu	⇡
 hhy	卜
@@ -38226,7 +38273,6 @@ hrug	𭾺
 hrvy	𥅿
 hrwi	𧇀
 hrxq	𬑦
-hrxr	⌢
 hrxs	䁻
 hryt	䁶
 hs	盯
@@ -38243,7 +38289,6 @@ hsfj	𥋠
 hsfo	𥋄
 hsgg	𥆺
 hsgg	𬑊
-hsgt	⫧
 hsh	盯
 hsh	𱤼
 hshc	𧇆
@@ -38280,7 +38325,6 @@ hssi	𥋴
 hssi	𭭵
 hssy	𪾭
 hstk	⪮
-hstw	⨛
 hsu	𣏔
 hsu	𣐥
 hsu	𬂞
@@ -38417,6 +38461,7 @@ htua	𢧶
 htub	𨝘
 htuc	𨝞
 htuc	𥉟
+htud	↑
 htuf	虖
 htui	𣱱
 htuj	𠝣
@@ -38480,7 +38525,6 @@ hugh	眫
 hugh	𰦀
 hugi	𥉋
 hugi	𥇫
-hugi	≂
 hugk	⎲
 hugk	𥊳
 hugo	𭿔
@@ -40730,7 +40774,6 @@ ig	清
 ig	兴
 iga	浅
 igab	𲩎
-igag	≲
 igag	≶
 igah	汧
 igah	㳥
@@ -40740,6 +40783,7 @@ igal	澑
 igam	𩓍
 igan	𣼰
 igas	𱧌
+igaw	≲
 igay	浅
 igay	𣴮
 igb	沌
@@ -40747,13 +40791,13 @@ igbf	𫴴
 igbn	沌
 igbo	𲩗
 igcf	洷
+igcg	⪋
 igci	𣹳
 igci	𣹭
 igcj	𪶌
 igcj	𭲒
 igck	𣴑
 igck	𪶝
-igck	⪋
 igco	𪃂
 igcq	㳘
 igct	㴛
@@ -40763,18 +40807,17 @@ igcy	𰛓
 igd	添
 igdd	𣵍
 igdg	𪶍
+igdg	≨
 igdg	𣵍
 igdi	𣸸
 igdj	㴁
 igdk	𣵞
 igdk	𣾏
-igdk	≨
-igdk	⪉
 igdn	添
+igdt	⪉
 igdu	𮰴
 igdu	⥶
 igdw	𬈲
-igdw	⋦
 ige	清
 igeb	𬈚
 igec	濪
@@ -40782,7 +40825,6 @@ igef	𤂅
 igeg	清
 igeg	𲎄
 igeg	𲪯
-igeg	⪇
 igeh	瀞
 igeh	𬈴
 igej	瀦
@@ -40792,6 +40834,7 @@ igeq	㵾
 igeq	𪷍
 iger	𰝓
 iget	𰛞
+iget	⪇
 igeu	𡭷
 igey	涿
 igey	𣷴
@@ -40808,6 +40851,7 @@ igg	汪
 igg	𲨰
 iggc	潖
 iggh	𤄵
+iggh	⋖
 iggj	潜
 iggl	𤁥
 iggm	濽
@@ -40838,11 +40882,11 @@ igjf	𣅱
 igjf	𣽐
 igjg	洹
 igjj	𤄉
-igjk	♆
 igjl	澑
 igjn	潓
 igjo	𣽉
 igjr	浭
+igjt	♆
 igk	滞
 igke	灢
 igke	𤃈
@@ -40900,6 +40944,7 @@ igng	𱨷
 igng	𣷉
 ignn	汅
 ignp	𮞭
+ignu	⎚
 igny	𭯽
 igog	𮳅
 igoj	溍
@@ -41024,9 +41069,9 @@ igqy	𰃐
 igqy	𲑬
 igrd	𲪘
 igs	沫
+igsg	⪍
 igsh	𣲇
 igsk	𮳌
-igsk	⪍
 igsk	𣷵
 igsy	沫
 igtg	≤
@@ -41056,6 +41101,7 @@ igwk	⪏
 igwr	挙
 igwr	濔
 igwu	兴
+igww	⋦
 igwy	誉
 igwy	𤄽
 igxb	𤀝
@@ -41247,6 +41293,8 @@ ihqn	涀
 ihqo	澯
 ihqy	𧼧
 ihry	𪵺
+ihsg	⋷
+ihsw	⋾
 iht	小
 ihtf	滹
 ihtg	𣺐
@@ -41301,7 +41349,9 @@ iiej	𣸛
 iiej	𲪧
 iieq	𡮡
 iiff	㵜
+iift	∼
 iifu	𣾙
+iigh	⍨
 iigq	洸
 iigw	㴣
 iihq	𡮡
@@ -41314,6 +41364,7 @@ iiii	⽔
 iiii	㈬
 iiii	㊌
 iiij	𲒴
+iiin	⌛
 iiis	𣛁
 iiiu	淼
 iiiu	尛
@@ -41414,7 +41465,6 @@ iitk	𣸌
 iitk	𣹇
 iitk	𣾾
 iitk	𪶼
-iitk	⌛
 iitl	𥁲
 iitm	𤅓
 iitn	乷
@@ -41431,10 +41481,10 @@ iitr	𣲦
 iitr	𡭣
 iits	桬
 iitt	沙
+iitt	⧤
 iitv	娑
 iitv	𭃹
 iitx	𰈌
-iitx	⧤
 iity	潎
 iity	𣷜
 iiua	♒
@@ -41570,13 +41620,7 @@ ijpx	㵃
 ijq	渴
 ijqb	𡭪
 ijqc	𱨱
-ijqd	⦪
-ijqd	⦫
 ijqf	𡐀
-ijqg	⦮
-ijqg	⦯
-ijqh	⦬
-ijqh	⦭
 ijqk	𬈌
 ijqk	⦛
 ijqn	渴
@@ -41671,7 +41715,6 @@ ikgw	𪷢
 ikh	溃
 ikh	汌
 ikhg	𣳄
-ikhg	⋷
 ikhh	沖
 ikhh	𰜪
 ikhj	𰜔
@@ -41690,7 +41733,6 @@ ikhp	瀢
 ikhp	𬉋
 ikhq	𬇡
 ikhu	𲃕
-ikhw	⋾
 ikhy	浞
 ikie	𣺰
 ikiu	𣺰
@@ -42260,7 +42302,6 @@ int	𱥱
 intd	湉
 intf	㳴
 intj	𣷋
-intk	⎚
 intl	㴵
 intr	𲡻
 intt	泌
@@ -42484,10 +42525,10 @@ ipdf	𬒈
 ipdf	𱘈
 ipdi	𪷷
 ipdk	𲩵
-ipdk	ъ
 ipdm	𱨺
 ipdn	瀗
 ipdr	𤀿
+ipdt	ъ
 ipdy	涋
 ipe	浓
 ipef	𫆙
@@ -43112,8 +43153,8 @@ irta	𣴜
 irtb	㳺
 irtd	𣸅
 irtf	渒
+irtg	≃
 irtk	澔
-irtk	≃
 irtl	𭳐
 irtn	𰛫
 irua	𪶜
@@ -43159,7 +43200,6 @@ isdn	𣻝
 isdp	𰝢
 iset	涁
 isf	漂
-isfe	☨
 isff	溎
 isff	㵱
 isff	𡏋
@@ -43172,6 +43212,7 @@ isfi	渿
 isfi	𭳬
 isfj	𣿖
 isfj	𤅜
+isfp	☨
 isfq	𲪸
 isfw	𱨫
 isfy	溥
@@ -43368,7 +43409,6 @@ itdk	𭲆
 itdk	𱩺
 itdk	𲪁
 itdk	⋚
-itdk	⪓
 itdm	𣵜
 itdm	𤁪
 itdm	𬈾
@@ -43383,6 +43423,7 @@ itdq	𬈹
 itdq	𪎤
 itds	𤁰
 itds	𪎤
+itdt	⪓
 itdu	獘
 itdu	𡭟
 itdu	𡚁
@@ -43675,9 +43716,9 @@ ittf	𱨙
 ittg	𪶵
 ittg	𭰵
 ittg	𰢫
+ittk	⧢
 ittp	𡮯
 ittt	澓
-ittt	⧢
 ittx	龞
 itty	𱚪
 itty	𱚫
@@ -45166,6 +45207,12 @@ jccs	𧏠
 jccy	𧉐
 jcda	𣈠
 jcde	𧍂
+jcdp	╟
+jcdp	╢
+jcdq	╓
+jcdq	╖
+jcdq	╙
+jcdq	╜
 jce	肾
 jcee	𧍛
 jcee	𪰵
@@ -45231,12 +45278,6 @@ jcrh	︱
 jcrh	︳
 jcrh	︴
 jcrh	︰
-jcsp	╟
-jcsp	╢
-jcsq	╓
-jcsq	╖
-jcsq	╙
-jcsq	╜
 jct	蛑
 jctd	𱢈
 jctg	蛑
@@ -47139,6 +47180,8 @@ jodf	𧒐
 jodm	顕
 jodm	𩓺
 jodm	𲊿
+jodp	┠
+jodp	┨
 jodq	┎
 jodq	┒
 jodq	┖
@@ -47182,8 +47225,6 @@ joqw	𰙏
 joqy	𧍉
 josc	𣋟
 josd	𳀍
-josp	┠
-josp	┨
 joss	䗫
 joss	𣊍
 josx	𣋟
@@ -47416,6 +47457,7 @@ jqgt	𣅬
 jqhb	𠚠
 jqhf	𭥭
 jqhh	𪰇
+jqhx	⦚
 jqhy	𫊰
 jqi	晁
 jqiu	晁
@@ -47866,6 +47908,7 @@ jtga	戥
 jtga	䗗
 jtgb	𧌋
 jtgb	𰖳
+jtgc	↦
 jtge	𭧻
 jtgf	星
 jtgf	蝩
@@ -48016,7 +48059,6 @@ jtqi	𧔌
 jtqm	𧔾
 jtqq	𧐹
 jtqs	𧑇
-jtqx	⦚
 jtr	蛾
 jtry	蛾
 jtry	𣇕
@@ -48531,7 +48573,6 @@ jx	昆
 jx	蚓
 jx	蚍
 jxb	㫐
-jxbw	⍧
 jxcj	𫋙
 jxct	⫤
 jxde	𧐊
@@ -53493,7 +53534,6 @@ ksqg	𲍹
 ksqj	𫬕
 ksql	𡂆
 ksqo	𪁣
-ksqv	↹
 ksrc	𫪒
 ksrd	𡃎
 ksrf	𡆋
@@ -54716,6 +54756,7 @@ lagf	𦊺
 lagg	軭
 lags	⧱
 lagt	㪤
+lagu	⧪
 lagw	𠔓
 lagw	𨎩
 laha	𡈑
@@ -54901,7 +54942,6 @@ lccu	𨋌
 lccv	𡢑
 lccw	𰹚
 lccy	𨊿
-lccy	⦻
 lcdc	𭻒
 lcdl	輽
 lcec	𮊒
@@ -55015,15 +55055,16 @@ ldg	轱
 ldg	軲
 ldg	𨋓
 ldg	𭻇
+ldgf	⪫
 ldgk	輱
 ldgk	𭍩
-ldgk	⪫
 ldgk	⪭
 ldgl	⧂
 ldgn	轗
 ldgn	𫐘
 ldgq	╯
 ldgq	╰
+ldgs	⧃
 ldh	罘
 ldhb	𫭇
 ldhd	𡇢
@@ -55081,6 +55122,7 @@ ldny	𱺷
 ldny	𳄓
 ldoe	𮊝
 ldoj	罽
+ldqk	⨨
 ldqo	𮬴
 ldqo	𳏄
 ldqw	欭
@@ -55272,6 +55314,7 @@ lfff	𡭀
 lfff	𨏫
 lffg	畦
 lffh	罫
+lffj	✹
 lffj	𡈥
 lffk	𡈉
 lffl	䡷
@@ -55285,6 +55328,7 @@ lffx	㽧
 lffy	畤
 lffy	𨌣
 lfgf	𦥁
+lfgg	♚
 lfgy	𤭋
 lfh	轩
 lfh	軒
@@ -55619,7 +55663,6 @@ lftk	𭻪
 lftp	𦋪
 lftp	𰺹
 lftr	𱑈
-lftt	∘
 lfu	圉
 lfu	𲜠
 lfua	𢍰
@@ -55798,7 +55841,7 @@ lgqn	𫐄
 lgqt	𨎞
 lgqw	𮝗
 lgsh	𨊫
-lgtg	⦷
+lgtg	▰
 lgtm	☢
 lgty	𨌐
 lgud	𨋸
@@ -55831,6 +55874,7 @@ lgy	畉
 lgy	䡍
 lgyi	国
 lgyk	𫭔
+lgyu	➥
 lgyy	𨋔
 lh	四
 lh	罪
@@ -55954,6 +55998,7 @@ lhwt	㊽
 lhwy	𨍄
 lhy	𤰘
 lhy	𨊣
+lhyu	➦
 liad	𭍟
 lias	𫐀
 lieb	𮊑
@@ -56225,10 +56270,10 @@ ll	田
 ll	○
 llaa	𨏖
 llag	𡻞
-llas	⩣
 llau	𨏺
 llaw	𭍭
 llbk	⨸
+llcc	⦻
 llcu	𦊔
 lld	𡇍
 lldf	䍛
@@ -56236,7 +56281,6 @@ lldf	𲘬
 lldg	⧁
 lldl	𤴄
 lldl	𤴌
-llds	⧃
 lldu	➲
 lldy	𨋳
 llee	𡇨
@@ -56250,6 +56294,7 @@ llff	圛
 llff	𮝯
 llfl	𭻹
 llfq	𤴀
+llft	∘
 llg	圜
 llg	䡒
 llgb	𤳭
@@ -56263,6 +56308,7 @@ llgh	⍥
 llgl	𤳹
 llgn	𤳍
 llgs	⍜
+llgt	⦷
 llh	䡛
 llhd	𲱊
 llhh	⢠
@@ -56406,14 +56452,14 @@ llsk	⎉
 llsl	𣡺
 llss	𤳥
 llss	⦵
-llsy	↵
 lltf	𨌦
 lltk	𨎟
 lltk	𫏾
 lltk	⊺
-lltk	⏎
 lltl	𤴊
 lltl	𦉩
+lltu	↵
+lltw	⏎
 llty	𮝜
 lluk	⦼
 llvf	𦌁
@@ -56526,11 +56572,10 @@ lnd	囙
 lnd	𡇑
 lndm	顋
 lndm	𱂲
-lndu	➴
 lnee	𢣢
 lnff	罻
 lnfh	軐
-lnfk	♬
+lnft	♬
 lng	翈
 lng	𨋾
 lnga	𬨀
@@ -56712,6 +56757,7 @@ lpwn	𨋠
 lpwv	𤲏
 lpxn	䡐
 lpxn	𫟤
+lpyf	▣
 lpyh	𲘪
 lpyi	𦌟
 lq	罗
@@ -56842,7 +56888,6 @@ lqrr	𰢽
 lqrt	𤰿
 lqrt	𨋊
 lqry	𲘡
-lqsa	▢
 lqtb	𨌨
 lqtb	𦊑
 lqtb	𨋖
@@ -56875,6 +56920,7 @@ lqyl	罶
 lqyl	𨍸
 lqym	𰹦
 lqyn	𭜪
+lqys	▢
 lqyu	𦉹
 lqyy	畂
 lqyy	𬏀
@@ -56917,8 +56963,8 @@ lrgb	𨋜
 lrgc	𨌌
 lrgd	𡈁
 lrgg	𨍧
-lrgg	✣
 lrgh	𨎉
+lrgk	✣
 lrh	斩
 lrh	斬
 lrhq	覱
@@ -56945,6 +56991,8 @@ lrkh	蹔
 lrkh	𫏐
 lrkh	⎛
 lrkh	⎞
+lrkk	⎜
+lrkk	⎟
 lrme	𡈝
 lrmh	𢄤
 lrmj	㟻
@@ -57002,6 +57050,7 @@ lryj	𠟑
 ls	困
 ls	辅
 ls	圃
+lsak	✥
 lsdm	𩒱
 lsfd	𡇽
 lsfi	圑
@@ -57013,7 +57062,6 @@ lsgf	𦊚
 lsgg	輏
 lsgg	𤱙
 lsgg	𰹍
-lsgg	♚
 lsgn	𫅉
 lsgt	𨢽
 lsh	町
@@ -57040,7 +57088,6 @@ lskk	𤳴
 lskt	𦌉
 lskw	𦌊
 lslg	𤲭
-lslk	✥
 lsll	圃
 lsll	𰣟
 lsll	ʪ
@@ -57137,6 +57184,7 @@ lthp	𨖙
 lthy	䡻
 lthy	𰺤
 lti	囷
+ltid	✒
 ltiy	𤱏
 ltjr	𤳈
 ltjt	輹
@@ -57183,8 +57231,8 @@ lton	𨎒
 ltoy	𨍊
 ltpy	𥁔
 ltpy	𲰻
-ltqk	⎆
 ltqs	𦌫
+ltqv	⎆
 lttb	⨌
 lttg	𱻃
 ltth	𨎳
@@ -57531,10 +57579,10 @@ lwtu	畟
 lwty	𨌝
 lwu	𦉵
 lwuf	𨋼
+lwut	♩
 lwuu	𱰪
 lwuw	⩊
 lwuw	⩋
-lwuy	♩
 lwv	𭍚
 lwve	𡇇
 lwvr	𭻃
@@ -57608,7 +57656,7 @@ lxet	軪
 lxet	𤱎
 lxf	𦌡
 lxfu	𦋝
-lxgk	⎁
+lxgt	⎁
 lxhh	𮝅
 lxhj	羄
 lxi	累
@@ -65419,8 +65467,6 @@ ns	㎱
 nsae	𭟧
 nscs	𡳨
 nsd	𧟢
-nsdc	⥞
-nsdc	⥟
 nsfc	𡲅
 nsfd	𡲙
 nsff	𭟅
@@ -65436,8 +65482,6 @@ nsgg	㤓
 nsgg	𱞙
 nsgq	𦑷
 nsh	忊
-nshc	⥜
-nshc	⥠
 nshd	𱎈
 nsi	杘
 nsjg	𢛔
@@ -67090,6 +67134,8 @@ odgp	╅
 odgp	╆
 odgq	粝
 odgq	𤇃
+odgq	┗
+odgq	┛
 odhb	𤈊
 odhd	𤊴
 odhd	𤋸
@@ -67117,8 +67163,6 @@ odht	𪺈
 odht	𢌉
 odhy	炋
 odi	庆
-odik	❮
-odik	❯
 odik	❰
 odik	❱
 odj	庵
@@ -67166,6 +67210,8 @@ odny	𭙓
 odny	𮇆
 odoy	烣
 odpy	𬊉
+odqk	❮
+odqk	❯
 odqn	𭴨
 odqn	𢉮
 odqy	𲏄
@@ -67964,6 +68010,7 @@ oii	𢇤
 oiij	𢊓
 oiik	✽
 oiik	❃
+oiik	⨦
 oiit	𭴲
 oijo	𤒴
 oijr	𰟡
@@ -68812,7 +68859,6 @@ ojqn	𢉥
 ojqr	焬
 ojqw	𬋏
 ojri	𢈔
-ojsa	❚
 ojsy	粿
 ojsy	㷄
 ojsy	𥺰
@@ -68822,6 +68868,7 @@ ojtg	𱹏
 ojtl	𬊶
 ojtl	𬖮
 ojtn	𤒫
+ojts	❚
 oju	煜
 ojug	煜
 ojuw	𭵒
@@ -69003,6 +69050,7 @@ olh	𱸵
 olh	𱹄
 olhd	䊫
 olhf	𥺛
+olhk	⦁
 olhw	𤎏
 oliy	𥼟
 olj	𮝃
@@ -69024,7 +69072,6 @@ olll	お
 olll	オ
 olng	𤇆
 olng	𮋒
-olnu	➷
 olnv	㐣
 olny	𤋘
 olny	𥻏
@@ -69667,7 +69714,6 @@ oplh	𰫃
 oplk	𢉦
 oplp	𲬝
 opnd	𢉂
-opnh	⦁
 opnm	𬖵
 opnn	𫡮
 opnw	𨕜
@@ -69989,14 +70035,14 @@ os	床
 os	灯
 os	麻
 osbi	𤍭
-osbi	⍶
 oscg	⪣
 osd	𱝃
 osdd	𢉽
 osdg	𤋹
+osdk	⦋
+osdk	⦌
 osdm	𩓮
 osdm	𱂖
-osdq	⍙
 osdx	┅
 osfd	𢉬
 osff	㷑
@@ -70076,7 +70122,6 @@ osrt	𥽶
 osrv	𭚅
 oss	麻
 ossa	𪎙
-ossa	━
 ossb	𦗕
 ossb	𨟖
 ossb	𪎛
@@ -70217,6 +70262,7 @@ osuj	♑
 osvo	𥾀
 oswk	𢋢
 osww	庲
+osxg	━
 osy	炑
 osy	烳
 osy	䊇
@@ -70723,7 +70769,7 @@ outt	𰪼
 outw	𤒄
 ouuh	𤏽
 ouuk	㷽
-ouuk	⨲
+ouut	⨲
 ouuu	𭚎
 ouv	廉
 ouvc	𣀃
@@ -71198,8 +71244,6 @@ oxcy	𪸡
 oxde	𢊜
 oxdm	庼
 oxdm	廎
-oxdq	┗
-oxdq	┛
 oxet	㶭
 oxet	𥹱
 oxey	𤊺
@@ -72570,7 +72614,6 @@ pn	蜜
 pnaf	𭔝
 pnah	𡬆
 pnah	⟐
-pnau	⧪
 pnb	𬼛
 pnb	𭁳
 pnbc	𡫉
@@ -72582,7 +72625,6 @@ pncu	⇮
 pndb	☼
 pndf	𡫍
 pndf	𡨢
-pndk	⨨
 pndu	𡧑
 pndu	⇦
 pndu	⇨
@@ -72592,22 +72634,17 @@ pnej	甯
 pnem	𩕋
 pneo	𪆢
 pnf	官
-pnfj	✹
 pnfu	𡬮
 pnfu	𭓺
 pnfx	𡬕
 pngf	𫳬
 pngg	𡩃
-pngg	▰
-pngg	▱
 pngk	𡩺
 pngu	⇩
-pngu	➥
 pnhf	𡩏
 pnhh	𡬆
 pnhu	⇧
 pnhu	⇳
-pnhu	➦
 pnhx	𡪥
 pnib	𰌰
 pnii	⧖
@@ -72616,7 +72653,6 @@ pnjg	𡩉
 pnjg	▮
 pnjg	▯
 pnjj	𧒧
-pnjy	☏
 pnkg	𡪕
 pnku	𫴎
 pnlb	𫴞
@@ -72644,7 +72680,6 @@ pnls	寧
 pnlu	𡬗
 pnlu	𮄽
 pnlu	𰍡
-pnlu	⧬
 pnlu	⧭
 pnlv	𭔨
 pnlw	𪧴
@@ -72667,7 +72702,8 @@ pnp	逭
 pnpd	逭
 pnpd	𫐸
 pnqo	𬷡
-pnrr	☟
+pnrp	✙
+pnrp	✟
 pnrw	𪧴
 pnsu	𰍗
 pnsu	𡧖
@@ -72680,11 +72716,9 @@ pntf	寗
 pntf	𩈰
 pntf	𬰢
 pntg	𪧠
-pntg	▭
 pnth	䁇
 pnth	𪾺
 pnti	✑
-pnti	✒
 pntj	蜜
 pntj	𧓫
 pntj	𭄋
@@ -76213,7 +76247,6 @@ pyye	𫀊
 pyye	𲴾
 pyye	≜
 pyyf	祽
-pyyf	⌗
 pyyg	䄠
 pyyg	𥘭
 pyyg	𫀎
@@ -76232,6 +76265,7 @@ pyyn	𥛊
 pyyn	⼧
 pyyn	祊
 pyyp	𮂝
+pyys	⌗
 pyyt	祊
 pyyv	𱵒
 pyyw	𮁷
@@ -77877,7 +77911,6 @@ qggq	𫚜
 qggr	鲠
 qggs	𱇚
 qggs	𱇭
-qggs	⦤
 qggt	𲍓
 qggw	𫚎
 qggw	𱇧
@@ -78067,6 +78100,7 @@ qgoh	鳙
 qgoi	𩾌
 qgoj	𨫌
 qgon	𰾪
+qgos	⦤
 qgot	錽
 qgot	𫓸
 qgou	𭴝
@@ -81743,7 +81777,6 @@ qqkg	铭
 qqkg	鉤
 qqkg	銘
 qqkg	𰽭
-qqkg	⦟
 qqkh	𰋓
 qqkl	𡗈
 qqkm	㚍
@@ -83704,6 +83737,7 @@ quoj	鐠
 quoo	𱫙
 qupy	￡
 quq	锵
+quqe	⦟
 quqf	锵
 quqf	鏘
 quqf	𨥒
@@ -84928,12 +84962,12 @@ rcqo	𩿔
 rcqw	𪴭
 rcrv	𤿄
 rcry	𢫺
+rcsa	☒
 rcsf	𠪻
 rcsy	𰓨
 rct	挨
 rctd	挨
 rctg	𱟵
-rcts	☒
 rcu	㿝
 rcu	𠂓
 rcu	𪠣
@@ -85750,11 +85784,11 @@ rfyy	𢭷
 rg	后
 rg	皇
 rg	扶
+rgag	≽
 rgah	挵
 rgah	𭠴
 rgah	𮲏
 rgaj	𭠩
-rgat	≽
 rgaw	𪏓
 rgaw	≿
 rgay	𢯞
@@ -85777,10 +85811,10 @@ rgcj	捯
 rgcj	𢸰
 rgcj	𦓝
 rgcj	𪮌
+rgck	⪴
 rgcq	㧤
 rgct	㨖
 rgct	𢸩
-rgct	⪴
 rgct	⪶
 rgcv	巵
 rgcy	𢫻
@@ -85795,7 +85829,6 @@ rgdk	㧷
 rgdm	𢶄
 rgdm	𩔇
 rgdm	𱂳
-rgdm	⎘
 rgdn	掭
 rgdt	⪺
 rgdy	𢬌
@@ -85807,7 +85840,6 @@ rgeg	掅
 rgeg	皘
 rgep	𢴊
 rger	𤽖
-rget	⪲
 rgey	㧻
 rgey	㧼
 rgf	皇
@@ -85981,6 +86013,7 @@ rgru	𤕜
 rgs	抹
 rgsy	抹
 rgsy	皌
+rgtg	▱
 rgto	𲍥
 rgtt	𭤂
 rgtw	─
@@ -86121,6 +86154,7 @@ rguf	抨
 rguf	𤾑
 rguf	𭽏
 rgus	𫼲
+rgut	⪲
 rguw	挟
 rgv	捷
 rgva	挳
@@ -86130,11 +86164,11 @@ rgvi	𢰬
 rgvj	𤾭
 rgvv	捿
 rgwc	𢻞
-rgwi	⋩
 rgwn	𢪁
 rgwo	𬐑
 rgwp	𢶘
 rgwr	擟
+rgww	⋩
 rgwy	𤿂
 rgxb	𢏪
 rgxf	𫽪
@@ -86521,7 +86555,6 @@ rjcf	𰓱
 rjcl	𫽝
 rjcp	𰊭
 rjd	氜
-rjdf	❏
 rjed	㩎
 rjeh	𢺫
 rjel	擝
@@ -86626,6 +86659,7 @@ rjxx	掍
 rjxx	𭡎
 rjy	𢫼
 rjyi	撔
+rjyt	☏
 rk	扣
 rk	操
 rk	损
@@ -86725,7 +86759,7 @@ rl	捆
 rlad	𰛁
 rlag	摑
 rlah	𢮅
-rlak	☙
+rlan	☙
 rlcx	擺
 rld	氤
 rld	𣱟
@@ -86768,6 +86802,7 @@ rlgh	𢱫
 rlgj	𢮧
 rlgn	𢬼
 rlgp	𭣌
+rlgu	⧬
 rlgy	掴
 rlh	押
 rlh	捙
@@ -86983,6 +87018,7 @@ rnb	𰤒
 rnbb	𢵔
 rnbd	𢩇
 rnbm	掘
+rnbm	⊢
 rnbt	撖
 rnbv	㦾
 rnby	㧀
@@ -87793,7 +87829,6 @@ rqgh	𢬓
 rqgj	撸
 rqgn	𢵶
 rqgs	搩
-rqgs	⦥
 rqgw	𠙧
 rqgy	𰓴
 rqhu	𰔯
@@ -87976,12 +88011,13 @@ rrdj	𤽠
 rrdm	𩑛
 rrdm	𲢻
 rrdo	𤐳
+rrdr	☜
+rrdr	☞
 rrdu	𡘭
 rrdy	𲁯
 rrec	𭣷
 rree	𲣥
 rreg	爼
-rrep	✙
 rrey	挀
 rrfc	𢺽
 rrfc	𣪩
@@ -88002,6 +88038,7 @@ rrgh	𢫶
 rrgh	𰓳
 rrgk	㧨
 rrgm	𢹻
+rrgr	☟
 rrgx	𣩂
 rrgy	𱰌
 rrh	折
@@ -88044,6 +88081,7 @@ rrkf	啠
 rrkf	𱒋
 rrkg	𪡘
 rrkh	踅
+rrlg	♖
 rrll	Ŕ
 rrll	ŕ
 rrll	Ŗ
@@ -88130,8 +88168,6 @@ rrrc	𢼬
 rrrc	𢴛
 rrrc	𱥘
 rrrd	𤾪
-rrrd	☜
-rrrd	☞
 rrrf	皛
 rrrf	皨
 rrrf	𰤙
@@ -88150,7 +88186,6 @@ rrrt	𢯧
 rrsc	摋
 rrsc	𣪩
 rrsj	𠜽
-rrsp	✟
 rrsu	梊
 rrsu	𲦇
 rrsy	𢫬
@@ -88182,6 +88217,7 @@ rrwy	捠
 rrxa	⎼
 rrxb	𢏨
 rrxd	⎻
+rrxg	⎺
 rrxi	䋢
 rrxi	𥾥
 rrxq	𤕥
@@ -88225,6 +88261,7 @@ rsfi	𣱪
 rsfi	𤾛
 rsfi	𭡠
 rsfj	𢶏
+rsfp	✝
 rsfy	搏
 rsg	拪
 rsg	𢬣
@@ -88434,7 +88471,6 @@ rtdq	𢵅
 rtds	𣕔
 rtdu	𢵦
 rtdu	𬐇
-rtdu	⇲
 rtdw	擌
 rtdw	𫾑
 rtdy	扷
@@ -88502,6 +88538,7 @@ rtfy	𨿵
 rtfy	𢬗
 rtfy	𢷷
 rtg	气
+rtga	▭
 rtge	𢳾
 rtge	𫾙
 rtge	⌚
@@ -88602,7 +88639,6 @@ rtkg	﹙
 rtkg	﹚
 rtkg	﹝
 rtkg	﹞
-rtkg	⎀
 rtkh	𱠛
 rtkk	𢰈
 rtkk	𱠫
@@ -88658,16 +88694,18 @@ rton	𢴑
 rton	𢶲
 rtoy	揪
 rtpa	𢷙
-rtpk	⦰
 rtpn	𲣋
 rtpp	𬨵
 rtpu	𬐆
+rtpw	⦰
 rtpy	抸
 rtqe	⦣
 rtqj	𢵀
 rtqn	𢬳
 rtqo	𩷢
 rtqq	𢴐
+rtqs	⦥
+rtqv	⌃
 rtr	乒
 rtrt	皒
 rtry	皒
@@ -88689,6 +88727,7 @@ rttg	𪮞
 rtth	斤
 rtth	⽄
 rtth	𲢾
+rttk	⎀
 rttp	𢷩
 rttr	𢳓
 rtty	⁁
@@ -89061,7 +89100,7 @@ rw	兵
 rw	推
 rw	投
 rwae	𭢨
-rwak	⩰
+rwag	⩰
 rway	𢬩
 rway	𢫙
 rway	𪭩
@@ -89085,8 +89124,8 @@ rwcr	𫽌
 rwcy	投
 rwcy	𢪌
 rwdc	𫼦
+rwdg	≆
 rwdh	𢰰
-rwdk	≆
 rwdy	𢫯
 rwes	𫽱
 rwet	抮
@@ -89181,7 +89220,6 @@ rwtf	𢭢
 rwtg	≅
 rwth	𢭥
 rwtj	𢱚
-rwtm	⌅
 rwty	𢲇
 rwu	兵
 rwu	㒵
@@ -89234,11 +89272,10 @@ rwww	𢸟
 rwww	𪭮
 rwwy	𪭢
 rwx	抡
-rwxa	⧷
+rwxb	⫮
 rwxc	撥
 rwxf	𫼧
 rwxf	▧
-rwxk	⫮
 rwxm	𲣀
 rwxn	抡
 rwxn	𢪎
@@ -89501,7 +89538,6 @@ ryl	擅
 ryle	𢸬
 rylg	擅
 rylg	𢷆
-rylg	♖
 rylt	𣱭
 rylt	𢶸
 rym	搞
@@ -89919,6 +89955,7 @@ sarh	𲥺
 sarj	⨡
 sars	㰛
 sars	𣟿
+sarx	⧷
 sary	枢
 sary	𱣏
 sasf	𣝍
@@ -90227,9 +90264,9 @@ sdg	柘
 sdg	㭅
 sdgc	𮗁
 sdgf	橱
+sdgf	⋙
 sdgk	椷
 sdgk	𭪅
-sdgk	⋙
 sdgn	𣛴
 sdgn	𬅂
 sdgv	楲
@@ -90334,7 +90371,6 @@ sdtd	𣒟
 sdtf	梼
 sdtg	𣒟
 sdth	櫪
-sdtk	⍯
 sdtt	𣙽
 sdu	橛
 sdu	䙲
@@ -90631,7 +90667,6 @@ sfge	𧞙
 sfge	𬤾
 sfgn	甄
 sfgt	𭪶
-sfgu	⤪
 sfgy	甄
 sfh	杆
 sfh	𲥮
@@ -90777,6 +90812,7 @@ sfrw	𣜪
 sfsf	𣟪
 sfsh	𪴜
 sfss	𪴖
+sfsu	⤪
 sfsy	楳
 sfsy	𣑳
 sft	材
@@ -91090,7 +91126,6 @@ sghg	⻄
 sghg	𰼃
 sghg	椏
 sghh	𨤌
-sghi	⍨
 sghk	酟
 sghl	𱲠
 sghl	𳅣
@@ -91451,7 +91486,6 @@ sgtt	𨢼
 sgtt	𨣟
 sgtt	𮠸
 sgtu	𨠌
-sgtu	⍗
 sgtv	𨡌
 sgtx	酶
 sgty	酥
@@ -91617,7 +91651,7 @@ sh	想
 sh	朴
 shal	Ш
 shal	ш
-shbk	⫃
+shbg	⫃
 shbt	𣡁
 shch	щ
 shcy	𢼹
@@ -91632,7 +91666,7 @@ shdn	𣛥
 shds	𣚡
 sheg	樝
 sheg	𣔨
-shfk	⫄
+shfg	⫄
 shg	相
 shg	杫
 shg	𪱲
@@ -91671,7 +91705,6 @@ shhy	欋
 shhy	𭩦
 shi	椒
 shic	椒
-shid	⍓
 shii	𣟠
 shik	⩪
 shil	し
@@ -91692,6 +91725,7 @@ shjw	𣝛
 shkg	枮
 shla	⩒
 shle	㯭
+shlg	⩑
 shlh	𣘭
 shlh	𣡣
 shll	櫨
@@ -91737,14 +91771,15 @@ shrh	𬃞
 shsy	𣖪
 shsy	𣕱
 shtf	㯉
+shtk	⨰
 shty	𣖳
 shvf	𲦌
 shvh	𣕹
 shvv	𣔃
 shvy	𣙧
+shwg	⪁
+shwg	⪂
 shwk	⩭
-shwk	⪁
-shwk	⪂
 shwn	椃
 shwt	𣡁
 shwy	椇
@@ -91779,8 +91814,8 @@ siek	⨣
 sifc	𱣰
 sifj	𣚫
 sig	榉
+sigf	⋘
 sigg	榉
-sigk	⋘
 sigm	Σ
 sigm	ς
 sigm	σ
@@ -92234,7 +92269,6 @@ skwc	𪲥
 skwc	𬆥
 skwp	𫑅
 skwp	𫑒
-skwx	⧄
 skwy	枳
 skwy	𨿟
 skwy	𲦨
@@ -92641,6 +92675,10 @@ sobt	𣡎
 soce	𣘋
 sodp	┝
 sodp	┥
+sodq	┍
+sodq	┑
+sodq	┕
+sodq	┙
 sody	𰘂
 sody	𮲲
 soen	𣯼
@@ -92662,10 +92700,6 @@ sohp	┯
 sohx	𣓄
 soiy	𣚠
 sojh	㔄
-sojq	┍
-sojq	┑
-sojq	┕
-sojq	┙
 soks	𥽹
 solh	𣘍
 soll	そ
@@ -92698,6 +92732,7 @@ sosd	𣡂
 soss	𣙪
 sosy	𪲝
 sot	𰗓
+sotb	∇
 sotp	榳
 soty	𲦙
 sou	杰
@@ -93268,6 +93303,7 @@ ssgo	𤍕
 ssgo	𪳝
 ssgo	𬄇
 ssgs	𰘚
+ssgt	⫧
 ssgu	𧯴
 ssgx	𣕢
 ssgx	𬅛
@@ -93430,6 +93466,7 @@ sstp	𬩊
 sstp	𭬜
 sstr	𬅍
 sstu	𭐧
+sstw	⨛
 ssty	𢽳
 ssu	栗
 ssug	𣠁
@@ -93467,6 +93504,7 @@ sswt	𩀼
 sswu	𧰔
 sswv	棼
 ssww	棶
+sswx	⧶
 sswy	梵
 ssxh	𬅐
 ssxi	㯟
@@ -93809,11 +93847,11 @@ su	样
 su	校
 su	梯
 sua	槎
+suac	⤲
 suag	槎
 suah	栟
 suau	⤡
 suau	⤧
-suau	⤲
 sube	㮶
 sube	𲁌
 subg	𮲷
@@ -93906,8 +93944,6 @@ sukg	棓
 sukg	㭣
 sukg	𣙎
 sukg	⇌
-sukg	⊟
-sukg	⍰
 sukh	𬃪
 sukk	榈
 sukk	櫚
@@ -94200,7 +94236,6 @@ swjt	𭬭
 swjy	𭫷
 swkg	柗
 swkk	𲦕
-swkk	⩬
 swkq	梲
 swks	椺
 swlc	𪳴
@@ -94224,8 +94259,10 @@ swtf	栣
 swtf	𭪌
 swtj	楓
 swtj	𩗏
+swtp	♰
 swuh	㮆
 swuk	𱤆
+swuw	⩬
 swuy	𪱸
 swvc	𮲴
 swvl	𬃠
@@ -94577,7 +94614,6 @@ sxjh	𫸨
 sxjm	𣙿
 sxjm	𬃮
 sxke	㯞
-sxkg	⍞
 sxkj	𣚦
 sxku	㯞
 sxmf	𣗭
@@ -94808,7 +94844,6 @@ syw	杭
 sywc	𪵐
 sywf	椊
 sywn	杭
-sywp	♰
 sywu	棜
 sywy	棭
 sywy	𠅗
@@ -94922,8 +94957,8 @@ taht	䄰
 tahv	𡟮
 tahy	𤭘
 tahy	𥫻
+taig	⋜
 taik	𮆗
-taik	⋜
 tais	𳀬
 taj	𥫠
 tajb	𨞒
@@ -95044,6 +95079,7 @@ tatc	𩱾
 tatd	𥠶
 tate	𥡘
 tatf	𥣑
+tatg	⋞
 tatq	𲵅
 taty	𫾧
 tau	䇝
@@ -95344,14 +95380,10 @@ tdcc	𥏞
 tdcd	𥏖
 tdci	叐
 tdcl	𭽽
-tdcn	⤛
-tdcn	⤜
 tdcq	𦧊
 tdcq	₳
 tdcs	𥱘
 tdcs	𪿌
-tdcu	↞
-tdcu	↠
 tdcy	秡
 tdcy	𥬒
 tdcy	𫨸
@@ -95423,7 +95455,6 @@ tdfn	𢓢
 tdfn	𰦗
 tdfp	𮅨
 tdfu	𱷫
-tdfu	⤳
 tdfy	𥣭
 tdfy	𦼌
 tdg	短
@@ -95465,8 +95496,6 @@ tdgr	𦧜
 tdgs	𳀚
 tdgu	短
 tdgu	𥐍
-tdgu	↘
-tdgu	↙
 tdgu	⇺
 tdgu	⇻
 tdgv	𥐇
@@ -95482,10 +95511,6 @@ tdhb	𥞘
 tdhb	𩇫
 tdhc	𠮋
 tdhc	𢼤
-tdhc	↼
-tdhc	⇀
-tdhc	⥒
-tdhc	⥓
 tdhc	𢻨
 tdhc	𩐅
 tdhc	𨛬
@@ -95556,12 +95581,8 @@ tdhq	䂓
 tdhq	𧻬
 tdhq	𩇲
 tdhr	𩇮
-tdht	✐
 tdhu	𧺆
 tdhu	𮅁
-tdhu	➚
-tdhu	➹
-tdhu	⤑
 tdhv	篲
 tdhw	𰷻
 tdhx	䂑
@@ -95797,17 +95818,12 @@ tdqj	𰦢
 tdqk	𥏍
 tdql	𥏵
 tdqn	𫀲
-tdqn	⥼
-tdqn	⥽
 tdqn	𥯓
 tdqo	鴁
 tdqo	鴙
 tdqo	鴰
 tdqq	𰰃
-tdqu	↩
-tdqu	↪
 tdqu	➺
-tdqu	➾
 tdqw	𥎯
 tdqw	𣢯
 tdqy	舚
@@ -95879,10 +95895,7 @@ tdtq	𥏌
 tdtr	𠂚
 tdtr	𥏻
 tdtt	𮍼
-tdtt	⥵
 tdtu	矪
-tdtu	←
-tdtu	→
 tdtv	矮
 tdtv	𡠅
 tdtw	𥏐
@@ -95984,8 +95997,6 @@ tdwr	簛
 tdws	𥶺
 tdws	𥷕
 tdws	𣜫
-tdws	⍅
-tdws	⍆
 tdwt	𥱧
 tdwu	箕
 tdwu	𥬟
@@ -96025,7 +96036,6 @@ tdyk	𥏹
 tdyk	𫇖
 tdys	𦧢
 tdyu	𥫵
-tdyu	⤵
 tdyu	𮅇
 tdyx	𥎸
 tdyx	𮍽
@@ -97010,7 +97020,6 @@ tgac	𨜲
 tgac	𭆵
 tgae	𤯻
 tgae	𤯺
-tgag	⋞
 tgah	䄯
 tgah	𢓄
 tgaj	笄
@@ -97052,19 +97061,16 @@ tgcg	犇
 tgcj	箌
 tgcj	𠟅
 tgcj	𥰸
+tgck	⪳
 tgco	𩢫
 tgcq	𥬱
 tgcs	𥮧
 tgct	𥠽
 tgct	𰐴
-tgct	⪳
 tgct	⪵
-tgcu	↡
 tgd	生
 tgd	⽣
 tgdb	𲰬
-tgdc	⇂
-tgdc	⇃
 tgdc	⥕
 tgdc	⥙
 tgdf	幷
@@ -97204,7 +97210,6 @@ tgi	𝍐
 tgij	𠜫
 tgij	𱶍
 tgik	𪽄
-tgiq	⌄
 tgis	𧗷
 tgit	𭛾
 tgit	𰪔
@@ -97317,6 +97322,7 @@ tgks	𫟙
 tgkt	𢖉
 tgku	䇺
 tgku	𭐞
+tgkw	⨒
 tgl	舞
 tglb	鄦
 tglb	𬪡
@@ -97442,12 +97448,12 @@ tgqg	𬸆
 tgqg	𱉚
 tgqj	䅀
 tgqj	𥬭
-tgqn	⥿
 tgqo	鴩
 tgqo	鵇
 tgqo	䲼
 tgqt	𢕟
 tgqt	𮅻
+tgqv	↹
 tgqw	𢆘
 tgqw	𣢡
 tgrc	𩲫
@@ -97456,9 +97462,7 @@ tgre	𡘿
 tgrf	𭙅
 tgrf	𮅩
 tgrg	𲰩
-tgrg	⪷
 tgri	𬎺
-tgrx	⎺
 tgrx	╲
 tgs	行
 tgsg	鸻
@@ -97493,6 +97497,7 @@ tgth	𤯣
 tgtj	々
 tgtj	𠞏
 tgtk	𤚻
+tgtk	☮
 tgtk	𠲱
 tgtl	𨌾
 tgtv	𰐤
@@ -97567,7 +97572,6 @@ tgwq	観
 tgwr	穪
 tgwr	籋
 tgws	𧗡
-tgws	⍖
 tgww	歓
 tgww	𢪐
 tgww	𭺷
@@ -97579,6 +97583,7 @@ tgwy	𮥶
 tgxf	䇘
 tgxi	𥱨
 tgxs	䘘
+tgxt	⪷
 tgxu	𤯟
 tgxu	𭑐
 tgxw	䄺
@@ -97592,8 +97597,6 @@ tgye	𤰂
 tgyn	𠅐
 tgys	𭹊
 tgyu	𬔵
-tgyu	⤶
-tgyu	⤷
 tgyu	𥫻
 tgyv	𲰭
 tgyy	𰕚
@@ -97637,8 +97640,6 @@ thdc	𦤡
 thdc	𠭊
 thdc	⥌
 thdc	⥍
-thdc	⥔
-thdc	⥘
 thdc	𦤁
 thdd	徘
 thdd	𥟍
@@ -98278,7 +98279,6 @@ thts	𭛹
 thtu	㣠
 thtu	𠗆
 thtu	𮶖
-thtu	↑
 thtv	𩝶
 thtv	𢕦
 thtv	𥳭
@@ -98286,6 +98286,7 @@ thtw	𥱿
 thu	𫁰
 thud	𲅈
 thuj	辠
+thuk	⨬
 thun	𦤥
 thun	𫅱
 thuu	𥫪
@@ -98742,6 +98743,7 @@ tjtj	馫
 tjtj	𧔗
 tjtj	𩡌
 tjtj	𩡐
+tjtk	⨯
 tjtl	篮
 tjtm	𳌂
 tjto	𪃃
@@ -98842,7 +98844,6 @@ tkgg	徎
 tkgt	籔
 tkgu	☮
 tkgv	簍
-tkgw	⨋
 tkh	种
 tkh	𰐬
 tkhb	𮆎
@@ -99876,6 +99877,7 @@ tmjk	𦓐
 tmjp	𨘳
 tmjt	𢖄
 tmjw	𠔙
+tmjy	⌅
 tmk	向
 tmkd	向
 tmkf	䈑
@@ -102045,6 +102047,7 @@ tult	𪾝
 tulu	𦩝
 tulv	艛
 tulw	𥣕
+tulw	⎈
 tum	舰
 tumd	䆍
 tumg	舳
@@ -102243,7 +102246,6 @@ tuts	𲀣
 tutt	𦩟
 tutu	𲻝
 tutu	𲻞
-tutu	⎈
 tutw	𦪵
 tutw	𬖄
 tutw	｀
@@ -102934,6 +102936,7 @@ twfh	𪭡
 twfi	穄
 twfj	𭂯
 twfo	𫥠
+twft	∘
 twfu	符
 twfy	𥞂
 twg	徐
@@ -102957,6 +102960,8 @@ twgd	𮃍
 twge	篟
 twge	𠢡
 twgf	筌
+twgf	≍
+twgf	⨏
 twgf	䇮
 twgg	签
 twgg	𥵋
@@ -102978,7 +102983,6 @@ twgk	秴
 twgk	㣛
 twgk	𪽆
 twgk	𮅛
-twgk	≍
 twgk	⨘
 twgk	䅮
 twgl	𥲥
@@ -104180,8 +104184,8 @@ ubvi	𬮵
 ubwc	癊
 ubwd	𭼭
 ubwg	⫑
-ubwk	⫏
 ubws	㾻
+ubwy	⫏
 uby	𦍷
 uby	𬔜
 uby	𰃺
@@ -104351,6 +104355,7 @@ uded	㾰
 uded	𨴜
 udee	疬
 udei	痮
+udek	∓
 udet	𦍠
 udet	𭼵
 udey	𬔡
@@ -104700,7 +104705,6 @@ uejv	𠞽
 uek	痈
 ueka	𱝗
 uekd	痂
-uekg	∓
 uekq	𱏬
 uekw	瘸
 uelf	𠘣
@@ -106239,7 +106243,6 @@ ukga	𢨅
 ukgd	𤶲
 ukgg	𮄰
 ukgg	𰠔
-ukgh	⨬
 ukgl	⍝
 ukgn	瓿
 ukgv	瘻
@@ -106275,6 +106278,7 @@ ukhw	𣣱
 ukhy	䇍
 ukhy	𱁊
 ukhy	𲒐
+ukii	≂
 ukj	剖
 ukjh	剖
 ukjn	𨵜
@@ -106366,9 +106370,11 @@ ukqw	𤶺
 ukqw	𥪅
 ukqw	𱱮
 ukry	𤬃
+uksh	☍
 uksi	𤶭
 ukta	𬏨
 ukta	𬙳
+uktg	≟
 uktk	㾔
 uktu	𲳇
 ukty	敨
@@ -106478,6 +106484,7 @@ ulk	𳈑
 ulkd	痐
 ulks	𤹄
 ulku	⥁
+ulkw	⨓
 ulld	㿙
 ulli	癳
 ulll	酋
@@ -106918,8 +106925,6 @@ updi	𤖡
 updk	𦎱
 updk	𲭉
 updn	𤼂
-updu	￩
-updu	￫
 upeg	竩
 upeg	𤶢
 upff	𬏸
@@ -106938,7 +106943,6 @@ upgg	𬙯
 upgh	𠗞
 upgh	𲵬
 upgn	𭂦
-upgu	￬
 upju	凕
 upk	𨒫
 upkk	𤹜
@@ -107020,6 +107024,8 @@ uqdb	𫥊
 uqdo	𤺱
 uqdu	奖
 uqdu	𤟒
+uqdu	￩
+uqdu	￫
 uqdy	癚
 uqdy	䦲
 uqdy	𤟌
@@ -107080,6 +107086,7 @@ uqgg	𥩘
 uqgh	𥫇
 uqgt	𱱩
 uqgu	癣
+uqgu	￬
 uqgw	𤕶
 uqgx	𦍿
 uqgx	𮊧
@@ -107206,7 +107213,6 @@ uqte	𤺸
 uqtg	㾠
 uqti	𨷱
 uqtj	𭼛
-uqtk	❡
 uqtn	𤺐
 uqtt	𬮋
 uqtv	𨴶
@@ -107577,7 +107583,7 @@ usu	亲
 usu	𣓀
 usu	𝌧
 usua	⩉
-usuk	⩈
+usur	⩈
 usvd	闄
 usvd	𪽳
 usvd	𬮲
@@ -107850,7 +107856,6 @@ utkd	閣
 utkd	𱱓
 utkf	𠱫
 utkg	𠗂
-utkg	≟
 utkt	𤹫
 utkw	𰣼
 utky	竬
@@ -107911,7 +107916,7 @@ utqm	㿗
 utqq	𠗺
 utra	𤺇
 utre	𨴖
-utrk	⊱
+utrg	⊱
 utsi	𤶫
 utt	𲅄
 uttd	𤕼
@@ -112062,7 +112067,7 @@ wahq	𭀓
 waht	伢
 wahu	㒘
 wahu	𠐊
-waix	∾
+waii	∾
 waiy	㑈
 waiy	㒑
 waj	借
@@ -112358,6 +112363,7 @@ wcnu	忩
 wcnw	𪴱
 wcoi	𩡫
 wcor	𭁜
+wcow	♐
 wcoy	傌
 wcpi	𨑪
 wcqb	兊
@@ -112440,6 +112446,7 @@ wdfn	侉
 wdg	估
 wdg	仨
 wdg	佦
+wdgg	⩾
 wdgk	𠊭
 wdgn	𬿯
 wdgu	𰶛
@@ -113611,6 +113618,7 @@ wgny	㼨
 wgny	䨄
 wgny	𤬰
 wgo	俨
+wgoa	⌳
 wgob	𬪏
 wgoc	𪝫
 wgoc	𫤆
@@ -113764,6 +113772,7 @@ wgsg	䣸
 wgsh	𣥳
 wgsh	𬽣
 wgsh	𱎻
+wgsh	☌
 wgsk	𫶨
 wgsk	𱒱
 wgsl	畬
@@ -113795,6 +113804,7 @@ wgta	𠎚
 wgtg	𪜼
 wgtj	𠞼
 wgtj	𰂙
+wgtk	∐
 wgtn	𠌆
 wgtt	𨉃
 wgtw	𣤏
@@ -114412,6 +114422,7 @@ wief	脊
 wieg	俏
 wifn	𠎢
 wigg	𠌏
+wigg	⩽
 wigq	侊
 wigq	𠈑
 wiik	❊
@@ -114818,9 +114829,9 @@ wmqq	𠊵
 wmqt	𠊂
 wmqy	㑕
 wmrc	𠎺
+wmsf	▩
 wmsg	𲐹
 wmsh	𲐝
-wmss	▩
 wmtc	𠎺
 wmtm	𫤀
 wmtp	𠍥
@@ -115181,12 +115192,12 @@ wqek	𡰡
 wqf	釡
 wqfj	✷
 wqfk	𭕍
-wqfk	⦧
 wqg	𠊄
 wqgb	𠈟
 wqgd	尩
 wqge	䝇
 wqgh	𠈞
+wqgk	⦧
 wqgl	𫣔
 wqgn	𱏚
 wqgo	𪝨
@@ -115194,6 +115205,7 @@ wqgs	傑
 wqgs	𣔕
 wqhf	𥄘
 wqhj	𫵑
+wqhk	⦦
 wqi	你
 wqi	𡖆
 wqii	𡯑
@@ -115573,7 +115585,6 @@ wssv	𠏕
 wssy	傈
 wssy	㑣
 wstf	𠉟
-wstk	☌
 wstl	𰂥
 wsty	𪝅
 wsu	朵
@@ -115601,10 +115612,10 @@ wt	八
 wt	作
 wt	几
 wta	伥
+wtag	⪕
+wtag	⪖
 wtah	㐼
 wtah	𬿉
-wtak	⪕
-wtak	⪖
 wtan	仛
 wtay	伥
 wtbb	𪘗
@@ -115707,7 +115718,6 @@ wtgh	𠇪
 wtgh	𠇎
 wtgi	𲐰
 wtgj	𠉳
-wtgk	⋱
 wtgm	𠏤
 wtgn	𪜓
 wtgo	㒇
@@ -116024,7 +116034,6 @@ wtjy	𲋍
 wtjy	∀
 wtkg	佫
 wtkg	俰
-wtkg	∐
 wtkg	⨿
 wtky	偊
 wtl	傻
@@ -116092,6 +116101,7 @@ wtwf	𠍮
 wtwh	傱
 wtwk	𠍹
 wtwn	𬾒
+wtwv	∂
 wtww	𫤐
 wtx	侮
 wtxg	𱏜
@@ -117360,7 +117370,7 @@ wwty	𢻺
 wwty	𧭨
 wwu	仌
 wwu	𠔁
-wwuk	♪
+wwut	♪
 wwv	份
 wwvg	鿗
 wwvl	𪝕
@@ -117461,8 +117471,8 @@ wwwy	𪼽
 wwx	伦
 wwxb	𠇃
 wwxc	𠎆
-wwxk	∺
 wwxn	伦
+wwxw	∺
 wwy	从
 wwy	仈
 wwy	𠆧
@@ -117518,6 +117528,7 @@ wxds	𫤒
 wxdx	𲑐
 wxej	㒩
 wxen	𠉥
+wxes	⌿
 wxet	㑃
 wxey	㑰
 wxf	华
@@ -117532,8 +117543,6 @@ wxfy	𰂠
 wxg	僶
 wxgd	𲐠
 wxgg	𫢏
-wxgs	⌿
-wxgs	⧶
 wxhh	伄
 wxhh	𠆺
 wxhh	𠇁
@@ -120488,8 +120497,6 @@ xsh	𭙊
 xsh	𰫼
 xshg	缃
 xshg	緗
-xshw	⨒
-xshw	⨓
 xsie	𦄏
 xsiu	𦄏
 xsjh	𦅰
@@ -120789,7 +120796,6 @@ xtw	飨
 xtwc	弧
 xtwh	縱
 xtwh	𢐔
-xtwh	⨔
 xtwn	𲟘
 xtwv	飨
 xtwv	𩞠
@@ -120837,7 +120843,7 @@ xubt	𥿬
 xucq	𦁙
 xudg	𰬊
 xudg	⪧
-xudk	⪩
+xudt	⪩
 xued	䌬
 xuee	☪
 xueg	繝
@@ -120876,7 +120882,7 @@ xuh	㢹
 xuh	𢏙
 xuh	𦀓
 xuhg	𦅝
-xuik	⪦
+xuig	⪦
 xuit	⪨
 xuiy	𦀋
 xuj	弹
@@ -121142,7 +121148,7 @@ xwnk	𥿪
 xwnn	𫃝
 xwog	纀
 xwog	𰬿
-xwqk	⎄
+xwqv	⎄
 xwrg	𦀪
 xwru	𢑓
 xwsj	𣫲
@@ -121592,7 +121598,7 @@ xytf	𲸙
 xyth	絒
 xyth	縼
 xyth	𰬵
-xytw	⎃
+xytk	⎃
 xyu	缔
 xyuh	缔
 xyuh	締
@@ -121960,6 +121966,7 @@ ybvo	𡦦
 ybvy	孰
 ybwf	𡭅
 ybwf	𧨽
+ybwg	⊑
 ybwj	𠜇
 ybwu	㐪
 ybwu	𣁃
@@ -122189,6 +122196,8 @@ ydjn	䛳
 ydjn	𣃾
 ydjn	𫍫
 ydlf	𧩤
+ydlk	❪
+ydlk	❫
 ydm	斋
 ydme	𧛫
 ydmh	𧦞
@@ -122445,7 +122454,6 @@ yffh	𧭪
 yffh	𧬺
 yffi	𧭝
 yffj	𧮚
-yffk	⋥
 yffk	𧪆
 yffn	謣
 yffn	𧫉
@@ -122464,6 +122472,7 @@ yffr	𣄄
 yffr	𧩃
 yffs	䜓
 yfft	𧪋
+yffw	⋥
 yffy	诗
 yffy	詩
 yffy	䜕
@@ -122562,9 +122571,9 @@ yfuy	𮘰
 yfwb	𧦕
 yfwc	𮘿
 yfwe	褻
-yfwk	⊐
-yfwk	⊒
+yfwg	⊒
 yfwx	𮙉
+yfwy	⊐
 yfy	讨
 yfy	対
 yfy	討
@@ -122590,7 +122599,6 @@ ygaw	𮮏
 ygay	斌
 ygay	𬣡
 ygay	𬢣
-ygbg	⊑
 ygbn	訰
 ygbn	𰵍
 ygbu	𮙘
@@ -122603,8 +122611,6 @@ ygd	主
 ygdf	詽
 ygdf	𮀒
 ygdg	𧬩
-ygdk	❪
-ygdk	❫
 ygdm	𩒊
 ygdn	𧨩
 ygdy	䚶
@@ -122730,6 +122736,7 @@ ygwr	𭥇
 ygwy	𨾨
 ygxg	𧥮
 ygxi	䛾
+ygxx	∎
 ygxy	𧦚
 ygy	𧥱
 ygyg	𰀩
@@ -125254,13 +125261,14 @@ yryy	訴
 ys	订
 ys	谭
 ys	谏
+ysag	⌺
 ysaw	𬣕
 ysbf	𮱜
 ysbk	⌹
 ysce	𧝺
 yscy	⌧
-ysdf	▣
 ysdk	⍄
+ysdk	⍯
 ysdn	𳁸
 ysdp	𧭱
 ysdq	⍍
@@ -125269,6 +125277,7 @@ ysdq	⟥
 ysds	⧈
 ysdu	⍇
 ysdu	⍈
+ysek	⊞
 ysfg	諲
 ysfg	𬤇
 ysfi	謤
@@ -125281,9 +125290,11 @@ ysgf	𨢞
 ysgg	𧦹
 ysgi	⍌
 ysgn	𬀎
+ysgu	⍗
 ysh	订
 ysh	訂
 yshg	𮘢
+yshi	⍓
 yshk	⊡
 yshu	⍐
 ysig	⍃
@@ -125312,9 +125323,7 @@ ysle	𠣂
 yslg	谏
 yslg	諫
 yslu	⌼
-ysmg	⌺
 ysmn	𧧒
-ysmx	⍁
 ysmy	䜖
 ysmy	𫟢
 ysnu	𢛫
@@ -125327,11 +125336,16 @@ ystk	⊠
 ystk	⌸
 ysu	𠅅
 ysu	𱣅
+ysuk	⊟
+ysuk	⍰
 yswi	䜉
 yswi	𬤘
 yswp	𬣆
 yswq	⍔
 ysww	誺
+yswx	⍁
+yswx	⧄
+ysxk	⍞
 ysy	誧
 ysy	𮗼
 ysy	𰵩
@@ -125344,6 +125358,7 @@ yt	话
 yt	许
 ytaf	𫿕
 ytah	䛂
+ytak	❡
 ytan	託
 ytan	讬
 ytan	𧥫
@@ -126557,6 +126572,7 @@ yxyx	誸
 yy	方
 yy	文
 yy	该
+yyai	⊨
 yyay	𮙆
 yyb	谆
 yybg	谆
@@ -126755,7 +126771,6 @@ yyqe	䜇
 yyqk	𠆖
 yyr	议
 yyrb	𧧣
-yyrb	⊨
 yyrc	謧
 yyry	议
 yyry	𧮛

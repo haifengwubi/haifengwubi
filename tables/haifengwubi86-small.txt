@@ -1471,7 +1471,6 @@ afgs	𤯏
 afgt	𩋩
 afgt	𩍒
 afgu	𩊪
-afgu	⤩
 afgw	鞆
 afgw	䩟
 afgw	𩌱
@@ -1872,6 +1871,7 @@ afsq	𣚻
 afst	𡮘
 afst	𩍳
 afsu	某
+afsu	⤩
 afsv	𠝼
 aft	著
 aftb	䓔
@@ -2233,6 +2233,7 @@ agfk	𭅕
 agfl	𦱃
 agfl	☦
 agfl	𪟥
+agft	⋄
 aggd	某一天
 aggd	七天
 agge	散列表
@@ -2501,7 +2502,6 @@ ags	茉
 agsu	茉
 agt	廾
 agta	董事长
-agtb	⋄
 agtc	⩙
 agte	𬝽
 agth	廾
@@ -6317,6 +6317,7 @@ atgo	𪈧
 atgp	𰺷
 atgp	⏊
 atgq	尧
+atgq	⏅
 atgt	𧄆
 atgw	𬝦
 atgy	𫈙
@@ -6345,6 +6346,7 @@ athn	𠥫
 athp	莚
 athp	𨕇
 athp	⏉
+athq	⏄
 aths	𦺯
 aths	䕈
 aths	𲼡
@@ -6720,8 +6722,6 @@ attk	⌔
 attl	医务
 attn	𦳁
 attq	𦹞
-attq	⏄
-attq	⏅
 attt	蕧
 attu	医科
 attu	䔉
@@ -7623,9 +7623,9 @@ awtj	𬝒
 awtk	共和
 awtk	𪟰
 awtl	𦼞
-awtl	♱
 awtn	𰚖
 awto	鷋
+awtp	♱
 awtt	𱽺
 awtu	荼
 awtv	䔀
@@ -10098,6 +10098,7 @@ bqgu	𨽆
 bqha	隐瞒
 bqhj	陥
 bqik	⍺
+bqis	⍶
 bqiy	聎
 bqjg	𮥄
 bqkg	䧁
@@ -10792,7 +10793,6 @@ bwgj	𦖭
 bwgj	𫆑
 bwgk	附带
 bwgk	𦕲
-bwgk	⫅
 bwgk	𬚤
 bwgk	𲉝
 bwgl	𦖬
@@ -10835,6 +10835,7 @@ bwlg	联合国
 bwlk	附加
 bwlt	附图
 bwlx	联合国教科文组织
+bwlx	⍧
 bwmt	孙俊峰
 bwnf	阶层
 bwnf	𨹺
@@ -10855,6 +10856,7 @@ bwt	除
 bwta	队长
 bwtf	𭏚
 bwtg	𮥓
+bwtk	⫅
 bwtn	𢡣
 bwtr	阿伦特
 bwty	除
@@ -11224,7 +11226,6 @@ cbj	予
 cbjt	预览
 cbk	𠙸
 cbkb	𮪔
-cbkg	⋔
 cblg	𳌍
 cblq	柔软
 cbmc	𪵎
@@ -11502,6 +11503,7 @@ ccah	𣦪
 ccaj	𢌹
 ccaj	𠬺
 ccaq	𫨹
+ccbb	♊
 ccbf	𡥍
 ccbk	驈
 ccbk	𱅫
@@ -11742,6 +11744,7 @@ ccph	𠬂
 ccpi	𨑱
 ccpl	𨋿
 ccqc	𰆽
+ccqg	♓
 ccqh	𠭾
 ccqh	𠮇
 ccqk	又名
@@ -11921,6 +11924,8 @@ cdsk	𠭑
 cdsp	╠
 cdsp	╣
 cdtf	骑行
+cdtu	⇇
+cdtu	⇉
 cdui	𩦚
 cdui	𬴉
 cdur	𮪐
@@ -12603,7 +12608,6 @@ cllg	⩓
 clll	𬳫
 clll	ㄘ
 clln	𩢊
-clmk	⨷
 cln	劝
 clng	𱄔
 clny	騦
@@ -12611,6 +12615,7 @@ clot	𥡰
 clpd	𨓥
 clqj	䮷
 clt	劝
+cltk	⨷
 clty	𩤁
 cluf	圅
 clum	𩔞
@@ -12635,9 +12640,9 @@ cmb	𠘭
 cmcy	𫘈
 cmdf	䮗
 cmdf	𬴁
+cmdg	⪡
+cmdg	⪢
 cmdj	𩤚
-cmdk	⪡
-cmdk	⪢
 cmdo	𩤧
 cmdy	駚
 cmdy	𩧫
@@ -12720,8 +12725,8 @@ cnb	骣
 cnb	𱑢
 cnbb	骣
 cnbb	驏
-cnbk	⫕
 cnbm	𩤓
+cnbw	⫕
 cndg	𩤅
 cndg	𲌉
 cndp	马达
@@ -12730,7 +12735,7 @@ cndr	马原
 cnff	𩣿
 cnfg	巴士
 cnfh	𩡰
-cnfk	⫖
+cnfw	⫖
 cnfy	𨿊
 cng	𮪄
 cngn	𫹹
@@ -13003,7 +13008,6 @@ crwy	䭿
 crwy	𩧭
 cryw	矛盾论
 cs	骠
-csaw	⨎
 csay	𢎊
 csf	骠
 csff	𩦾
@@ -13026,6 +13030,7 @@ csqd	𩧅
 cssa	⩢
 cssg	⩞
 cssy	𮪕
+cstw	⨎
 csu	𠫡
 csu	𣎼
 csu	𰗑
@@ -13042,10 +13047,9 @@ ct	骆
 ctaf	𮹇
 ctan	馲
 ctan	𱄽
-ctbk	⋐
 ctbn	駞
 ctbn	𫘞
-ctca	⤄
+ctbw	⋐
 ctcp	骆驼
 ctd	矣
 ctdc	𩢚
@@ -13092,7 +13096,6 @@ cthg	𩥧
 cthn	𩢝
 cthn	𮹍
 cthp	駳
-ctiu	↭
 ctjf	马德里
 ctjf	𩤹
 ctjh	𩣫
@@ -13102,7 +13105,6 @@ ctjt	䮡
 ctk	骆
 ctkg	骆
 ctkg	駱
-ctkg	⨯
 ctkk	𮪗
 ctky	𩦼
 ctl	骢
@@ -13125,7 +13127,6 @@ ctqi	桑德尔
 ctqi	𩧋
 ctqn	𱄸
 ctqs	𩦅
-ctqt	⧟
 ctrt	騀
 ctrt	𱅗
 ctry	騀
@@ -13134,7 +13135,6 @@ ctsg	通行本
 ctta	⤗
 ctta	⤘
 cttk	⩵
-cttu	↔
 cttu	⤖
 cttx	↮
 ctuw	⋒
@@ -13215,10 +13215,10 @@ cupy	𬴅
 cupy	𲋷
 cuql	𬳰
 cuqn	𩥝
+cuqt	⧟
 cuqy	駮
 cuqy	𱅐
 cusk	𮪍
-cusw	☍
 cusy	𩦃
 cusy	𱅘
 cutg	𩥮
@@ -13532,6 +13532,7 @@ cyqs	𩦆
 cyqy	𩤐
 cyre	𩥜
 cysa	对话框
+cysa	⩣
 cysg	⩠
 cysm	对讲机
 cyt	𱄾
@@ -13539,6 +13540,7 @@ cyt	𳌃
 cyte	𩥆
 cyth	駲
 cyto	𲞪
+cytu	⨯
 cyve	駺
 cyve	𬴀
 cyvf	䮺
@@ -13721,6 +13723,8 @@ damy	碽
 damy	䂵
 dan	碟
 dan	𲳉
+dana	⤔
+dana	⤕
 dane	𥗀
 danf	奆
 dang	𥑭
@@ -13888,8 +13892,8 @@ dbuk	顾问
 dbuw	⨍
 dbv	厄
 dbv	𠨱
+dbwg	⊈
 dbwk	⊄
-dbwk	⊈
 dbwn	有限公司
 dbyi	𠨳
 dbyw	原子论
@@ -13900,6 +13904,8 @@ dc	雄
 dcag	硁
 dcaj	𡗹
 dcak	𫨄
+dcan	⤛
+dcan	⤜
 dcat	𢨗
 dcb	夿
 dcbh	䂛
@@ -13998,6 +14004,8 @@ dcuq	礮
 dcuq	𪿫
 dcus	⤅
 dcut	𠬗
+dcuu	↞
+dcuu	↠
 dcvb	友好
 dcvh	𩠖
 dcvh	𱻿
@@ -14052,10 +14060,10 @@ ddbp	大院
 ddbr	大阪
 ddbw	大队
 ddby	𥑣
+ddca	⤄
 ddcm	大观
 ddcn	大巴
 ddct	⟚
-ddct	⟛
 ddcu	⇔
 ddcx	⇎
 ddcy	𥐪
@@ -14093,6 +14101,7 @@ dddl	靥
 dddm	𲞐
 dddn	砺
 dddq	飙
+dddq	⨞
 ddds	大厅
 ddds	𰘾
 dddu	猋
@@ -14154,6 +14163,8 @@ ddg	𠳬
 ddg	𥑮
 ddga	大型
 ddgc	大致
+ddgc	⥧
+ddgc	⥩
 ddgd	𝍐
 ddgf	大于
 ddgf	𠀤
@@ -14211,6 +14222,7 @@ ddip	大堂
 ddis	大河
 ddit	大海
 ddiu	大洋
+ddiu	↭
 ddiw	大举
 ddix	大涨
 ddiy	𥑶
@@ -14328,6 +14340,8 @@ ddpy	大神
 ddpy	大礼
 ddpy	鿎
 ddqb	𬒉
+ddqc	⇋
+ddqc	⇌
 ddqj	大象
 ddqk	大名
 ddqk	𥔇
@@ -14356,6 +14370,7 @@ ddsk	大哥
 ddsk	碕
 ddso	大楼
 ddst	大桥
+ddst	⟛
 ddsv	大概
 ddt	𬑹
 ddta	飙升
@@ -14372,6 +14387,7 @@ ddtj	𱵃
 ddtl	⥈
 ddtr	存在物
 ddtt	大笑
+ddtu	↔
 ddu	套
 ddu	㚐
 ddud	大头
@@ -15323,6 +15339,7 @@ dfis	大运河
 dfit	𫀄
 dfiu	奈
 dfiu	𪥋
+dfiu	⤳
 dfiw	𠩼
 dfiy	𥑘
 dfiy	𥒸
@@ -15443,9 +15460,9 @@ dfwc	𥖟
 dfwf	大都会
 dfwf	𥓪
 dfwg	压倒
+dfwg	⊉
 dfwi	𠨶
 dfwj	𰧢
-dfwk	⊉
 dfwl	𥗇
 dfwl	𪿵
 dfwm	𨲽
@@ -15485,19 +15502,17 @@ dga	研
 dgae	𥒱
 dgaf	三菱
 dgaf	石勒
+dgag	≷
 dgah	研
 dgah	硦
 dgah	碔
 dgah	𠸙
 dgah	𨲀
-dgai	≳
 dgaj	古墓
 dgaj	硎
 dgaj	㓫
 dgaj	𲕝
 dgak	㕃
-dgak	≷
-dgak	⪆
 dgal	𰧡
 dgam	石英
 dgan	𡘣
@@ -15506,6 +15521,8 @@ dgar	揅
 dgar	𥓨
 dgas	𮁊
 dgat	古董
+dgat	⪆
+dgaw	≳
 dgax	𥓛
 dgb	砘
 dgbf	❑
@@ -15542,6 +15559,7 @@ dgdk	𮀙
 dgdn	𫔗
 dgdo	石灰
 dgdq	◿
+dgdu	⥸
 dgdx	古龙
 dgdy	𬑾
 dgdy	𱰅
@@ -15550,15 +15568,13 @@ dgee	三月
 dgef	磗
 dgef	𪠑
 dgeg	碃
-dgek	⪈
 dgel	威胁
 dgep	感受
 dget	㋂
+dget	⪈
 dgey	㕊
 dgey	𥒰
 dgey	𪿦
-dgfa	⌌
-dgfa	⌍
 dgfc	感动
 dgfd	古城
 dgfd	𝍁
@@ -15569,10 +15585,14 @@ dgfg	𝌿
 dgfg	⋬
 dgfg	䃁
 dgfj	𭑃
+dgfk	⌌
+dgfk	⌍
 dgfn	ˇ
 dgfq	三元
 dgfs	𥔫
 dgft	古老
+dgft	⋉
+dgft	⋊
 dgfu	大环境
 dgfv	⋪
 dgg	三
@@ -15619,13 +15639,11 @@ dghg	古
 dghg	䃁
 dghg	𮀗
 dghg	𰿓
-dghg	⪐
 dghi	三步
 dghk	三点
 dghk	㍛
 dghk	⚂
 dghk	⩼
-dghk	⪎
 dghn	𠨷
 dghn	𱳩
 dghw	厨具
@@ -15636,10 +15654,13 @@ dgia	三江
 dgig	𥑜
 dgih	𮀬
 dgik	𱴁
+dgik	⋱
 dgil	𥔦
 dgim	石油
 dgip	感觉
 dgiq	感光
+dgiq	⦮
+dgiq	⦯
 dgir	感激
 dgit	威海
 dgit	𢦹
@@ -15718,14 +15739,12 @@ dgko	𮭗
 dgko	𱫢
 dgkp	𮀼
 dgkq	𥒅
-dgkq	⦠
 dgkt	咸
 dgkt	𢧯
 dgkt	䷞
 dgku	𡘰
 dgku	⇽
 dgku	⇾
-dgku	⥸
 dgkv	𡞣
 dgkw	三只
 dgkw	㰹
@@ -15746,6 +15765,7 @@ dgli	𲳱
 dgll	ʤ
 dgll	𝌃
 dglt	威力
+dglu	➴
 dglw	三轮
 dgm	碛
 dgma	古典
@@ -15766,6 +15786,8 @@ dgmy	磧
 dgmy	𨲪
 dgn	戌
 dgnc	古怪
+dgnc	⥞
+dgnc	⥟
 dgng	感情
 dgng	感悟
 dgnn	瓳
@@ -15794,6 +15816,8 @@ dgoi	𰆙
 dgop	┱
 dgop	┲
 dgot	烕
+dgou	➘
+dgou	➷
 dgoy	𱴄
 dgoy	烕
 dgpe	厂家
@@ -15801,6 +15825,8 @@ dgpn	感官
 dgpw	研究
 dgqa	⥫
 dgqa	⥭
+dgqc	↽
+dgqc	⇁
 dgqe	三角
 dgqe	感触
 dgqe	右下角
@@ -15844,16 +15870,17 @@ dgqe	♷
 dgqe	♸
 dgqe	♹
 dgqf	古镇
+dgqh	⟓
 dgqi	威尔
 dgqj	𥒂
+dgqk	⌞
+dgqk	⌟
 dgqn	矹
 dgqn	⿺
 dgqn	⿽
 dgqt	厫
 dgqt	磝
 dgqt	䦋
-dgqt	⌞
-dgqt	⌟
 dgqt	✎
 dgqu	𠪶
 dgqu	⤥
@@ -15861,14 +15888,17 @@ dgqu	⤦
 dgqx	𫪔
 dgqy	𠩅
 dgrb	研报
+dgrf	❏
 dgrm	研制
 dgru	硬拉
 dgsc	古树
 dgsf	石材
 dgsg	三本
+dgsg	⪎
 dgsh	感想
 dgsm	✇
 dgst	石桥
+dgst	⟙
 dgsu	㭐
 dgsy	硬核
 dgsy	砞
@@ -15889,6 +15919,8 @@ dgtg	⩾
 dgth	厂牌
 dgtk	三种
 dgtm	硬币
+dgtu	↘
+dgtu	↙
 dgty	犬
 dgty	⽝
 dgty	𰦽
@@ -15922,6 +15954,7 @@ dgvy	威
 dgwa	古代
 dgwa	三代
 dgwg	布政使
+dgwg	⪐
 dgwh	三个
 dgwh	研修
 dgwq	镾
@@ -16115,12 +16148,12 @@ dhhc	𰋤
 dhhc	𱵄
 dhhd	𥇛
 dhhf	㪺
+dhhg	⪃
+dhhg	⪄
 dhhh	在上
 dhhh	𥖋
 dhhj	破旧
 dhhj	𠟰
-dhhk	⪃
-dhhk	⪄
 dhhm	𩕦
 dhhn	𣰋
 dhho	𡚔
@@ -16152,6 +16185,8 @@ dhin	慼
 dhin	㞝
 dhio	𳏟
 dhip	在学
+dhiq	⦬
+dhiq	⦭
 dhir	𡘧
 dhit	存活
 dhit	戚
@@ -16202,6 +16237,8 @@ dhnv	𦣽
 dhop	┹
 dhop	┺
 dhou	破烂
+dhou	➚
+dhou	➹
 dhpe	在家
 dhpf	𦤿
 dhpg	丰富
@@ -16209,8 +16246,12 @@ dhpk	𭚔
 dhpk	𮷞
 dhpy	𥒔
 dhq	艳
+dhqa	⥪
+dhqa	⥬
 dhqb	𩑋
 dhqc	艳
+dhqc	↼
+dhqc	⇀
 dhqe	破解
 dhqe	右上角
 dhqe	左上角
@@ -16226,6 +16267,7 @@ dhqn	⿸
 dhqn	⿹
 dhqo	𲴐
 dhqo	𪄂
+dhqt	✐
 dhqu	𠀼
 dhqu	⤣
 dhqu	⤤
@@ -16237,6 +16279,7 @@ dhrf	❐
 dhsi	存档
 dhsm	契机
 dhsq	非虚构
+dhst	⟘
 dhsu	在校
 dhsu	𣐇
 dhsu	↸
@@ -16261,6 +16304,8 @@ dhty	存入
 dhty	𰨩
 dhu	𠀊
 dhu	𡗱
+dhuc	⥒
+dhuc	⥓
 dhue	在前
 dhuf	𣁮
 dhuf	𭉠
@@ -16268,6 +16313,7 @@ dhuj	在意
 dhum	𩕙
 dhuo	夏普
 dhut	破产
+dhuu	⤑
 dhuy	破门
 dhv	契
 dhva	𢍆
@@ -16902,7 +16948,6 @@ dkdj	𲎵
 dkdk	⿲
 dkdm	𩑲
 dkdm	𫯮
-dkdq	⨞
 dkeg	𪿠
 dkf	右
 dkf	夻
@@ -16916,7 +16961,6 @@ dkgg	𱴇
 dkgk	𥓅
 dkgn	𨱭
 dkgt	𥖻
-dkgt	⟙
 dkgv	𤲽
 dkgv	𥕍
 dkh	𥐣
@@ -16924,7 +16968,6 @@ dkhh	右上
 dkhj	𫯞
 dkhm	𲴆
 dkhn	𲳨
-dkht	⟘
 dkhu	𨀂
 dkhy	𥒭
 dkih	大中小
@@ -17041,6 +17084,7 @@ dlge	𬒥
 dlgf	𮁗
 dlgi	大连理工大学
 dlgo	历来
+dlgu	↴
 dlgy	𱴏
 dlh	砗
 dlh	硨
@@ -17082,8 +17126,11 @@ dln	𠡉
 dlnm	历届
 dlnn	𬒄
 dlnn	𬒒
+dlnu	➵
 dlpy	䃛
 dlqj	𥖠
+dlqk	⦗
+dlqk	⦘
 dlqs	三国杀
 dlqw	𣣭
 dlqy	𬒓
@@ -17091,8 +17138,6 @@ dlr	夯
 dlrh	历年
 dlrh	𥕌
 dlrk	𫨍
-dlrw	⎜
-dlrw	⎟
 dlry	𠩌
 dlsy	硱
 dlt	劯
@@ -17101,6 +17146,8 @@ dltf	𠩶
 dlth	𥓓
 dlti	➤
 dltk	历程
+dltk	⧔
+dltk	⧕
 dlts	胡思乱想
 dltu	➡
 dlty	碅
@@ -17112,6 +17159,8 @@ dlv	历
 dlwa	历代
 dlwj	𥔅
 dlwq	布罗代尔
+dlwq	⧨
+dlwq	⧩
 dlww	𠩛
 dlww	𥔆
 dlxc	历经
@@ -17457,6 +17506,8 @@ dmqy	𬱒
 dmrc	䃬
 dmrg	而后
 dmrn	厕所
+dmsf	⍅
+dmsf	⍆
 dmsk	碋
 dmsr	面板
 dmsv	而要
@@ -17992,14 +18043,8 @@ dpmn	𥐱
 dpmn	𥑯
 dpmn	𨱤
 dpnh	𪿷
-dpnk	⦗
-dpnk	⦘
-dpnk	⧔
-dpnk	⧕
 dpnm	𥖶
 dpnn	𮀩
-dpnq	⧨
-dpnq	⧩
 dpns	𨲸
 dpnx	⧑
 dpnx	⧒
@@ -18009,7 +18054,7 @@ dppg	研究室
 dpq	碗
 dpqb	碗
 dpqn	𥑀
-dpqq	⇪
+dpqp	⇪
 dpqs	𱴑
 dpqy	𮁎
 dpr	牵
@@ -18107,6 +18152,8 @@ dqfk	𰿑
 dqfy	𠩐
 dqg	碒
 dqga	三角形
+dqgs	⍙
+dqgs	⧋
 dqgt	𫀳
 dqhy	𲳗
 dqi	砾
@@ -18131,6 +18178,7 @@ dqky	𰧫
 dqky	𱴒
 dqle	勊
 dqlj	𰧞
+dqlk	⨹
 dqln	勀
 dqlr	⟕
 dqlr	⟖
@@ -18139,7 +18187,6 @@ dqlv	勊
 dqly	顾名思义
 dqmd	𮵔
 dqmf	三岛由纪夫
-dqmk	⨹
 dqmq	克尔凯郭尔
 dqmx	⧌
 dqnd	𮋃
@@ -18147,6 +18194,8 @@ dqng	𱳳
 dqnn	爽快
 dqnn	砲
 dqnt	非金属
+dqnt	⥼
+dqnt	⥽
 dqoj	𥗆
 dqot	𮤆
 dqot	𱘾
@@ -18155,6 +18204,7 @@ dqoy	䂹
 dqpg	确定
 dqpn	𰍛
 dqpu	确实
+dqpu	➾
 dqpv	𫐦
 dqq	爽
 dqq	𥒥
@@ -18193,13 +18243,16 @@ dqtb	奅
 dqtb	𮀐
 dqtf	兛
 dqtf	𥗦
+dqtg	≜
 dqti	𠒭
 dqti	𡙌
 dqtj	郁金香
 dqtj	𱴴
-dqtk	≜
 dqtk	⨻
 dqtn	兞
+dqtt	⟜
+dqtu	↩
+dqtu	↪
 dqty	𥒙
 dquf	𠒚
 dqug	𥐩
@@ -18371,6 +18424,7 @@ drvc	𰆤
 drvk	𮀢
 drwb	原创
 drwq	愿你
+drwq	⊶
 drwr	原件
 drww	原价
 drwx	⧹
@@ -18616,7 +18670,7 @@ dthp	硟
 dthy	𨲾
 dtii	≋
 dtik	⋛
-dtik	⪔
+dtit	⪔
 dtiu	𡘎
 dtjf	故里
 dtjf	𥔡
@@ -18641,8 +18695,6 @@ dtlt	有向图
 dtlt	𥗥
 dtlt	𰳧
 dtlt	𥓁
-dtlu	↴
-dtlu	➵
 dtlx	磇
 dtly	𥗥
 dtly	𰳧
@@ -18672,7 +18724,6 @@ dtpn	𲴕
 dtpy	砭
 dtqd	大自然
 dtqi	𥗍
-dtqt	⟜
 dtqw	𠪁
 dtr	硪
 dtrf	矿物质
@@ -18730,6 +18781,8 @@ dtty	𥕆
 dtty	𭶸
 dtty	㽁
 dtuc	⥇
+dtud	←
+dtud	→
 dtug	⥷
 dtuh	𪿺
 dtui	𠩁
@@ -18740,6 +18793,7 @@ dtuk	⥅
 dtuk	⥆
 dtul	⇴
 dtuq	三等奖
+dtut	⥵
 dtuw	⥺
 dtuw	⦳
 dtuw	⦴
@@ -18865,8 +18919,6 @@ dufj	𡗴
 dufj	𢆎
 dufj	𪟉
 dufj	𰅳
-dufk	⋋
-dufk	⋌
 dufl	𥂱
 dufl	𧗑
 dufn	𠣻
@@ -18879,6 +18931,8 @@ dufq	𪥚
 dufr	𡙳
 dufr	𢴷
 duft	𡙕
+duft	⋋
+duft	⋌
 dufy	𡘺
 dufy	𤬄
 dufy	𧬓
@@ -18952,12 +19006,12 @@ dulj	磳
 dulj	𨲯
 dulk	⨭
 dulk	⨮
-dulk	⨴
-dulk	⨵
 dull	づ
 dull	ヅ
 dull	◖
 dull	◗
+dult	⨴
+dult	⨵
 duma	三部曲
 dumd	𥕐
 dumf	夏商周
@@ -19226,7 +19280,6 @@ dwjq	𧡲
 dwjs	𣕮
 dwjt	𢾜
 dwjt	𭨀
-dwjt	⊶
 dwju	𧉾
 dwjy	𣁤
 dwkf	𠰫
@@ -19269,7 +19322,6 @@ dwrd	𠩡
 dwrk	⦇
 dwrk	⦈
 dwrv	春招
-dwsa	⧸
 dwt	秦
 dwtb	春季
 dwtf	奉行
@@ -19391,10 +19443,11 @@ dwwy	𮘻
 dwwy	𰆓
 dwwy	𰋦
 dwwy	㼪
+dwxg	⧸
 dwxi	𭆈
-dwxk	⫻
 dwxn	𱳯
 dwxn	𲳐
+dwxt	⫻
 dwxu	⤸
 dwxu	⤹
 dwy	礁
@@ -19454,11 +19507,12 @@ dxbf	聋
 dxcf	𱅅
 dxd	砻
 dxdf	砻
+dxdk	⦔
 dxdm	𪠌
-dxds	╼
 dxdu	𬺛
 dxdx	𱍂
 dxdx	𮹝
+dxdx	╼
 dxe	龙
 dxe	⻰
 dxed	𫨢
@@ -19474,9 +19528,6 @@ dxgd	䶮
 dxgd	䶭
 dxgg	𪿓
 dxgh	𬻓
-dxgk	⦉
-dxgk	⦊
-dxgk	⦔
 dxgo	袭来
 dxgu	砪
 dxgu	𨱱
@@ -19507,6 +19558,8 @@ dxog	𠩽
 dxon	垄断
 dxon	𠫈
 dxpe	𮞇
+dxpk	⦉
+dxpk	⦊
 dxpv	𮞇
 dxqg	𫛟
 dxqg	𬸄
@@ -19608,6 +19661,7 @@ dygd	𠩈
 dygg	砫
 dygi	太不
 dygu	太平
+dygu	⤵
 dyhk	𱴗
 dyhk	𢌭
 dyhu	⤴
@@ -22999,6 +23053,7 @@ fabh	𲙃
 fabj	𡔥
 fabn	𢨎
 faby	塔防
+facy	⋔
 fad	堪
 fada	𩅁
 fada	𭏫
@@ -23385,7 +23440,7 @@ fbwd	地段
 fbwu	地位
 fbwu	𡥇
 fbww	𝌄
-fbww	⊊
+fbwy	⊊
 fbxg	壣
 fbxx	𡑜
 fbyb	𭤵
@@ -23721,8 +23776,6 @@ fcyy	𮰚
 fd	城
 fd	需
 fd	震
-fdaa	⤔
-fdaa	⤕
 fdae	堶
 fdag	𲚍
 fdah	𡍟
@@ -23785,11 +23838,8 @@ fdgn	㙳
 fdgn	𩄀
 fdgt	堿
 fdgt	㙎
-fdgu	➘
 fdgy	堿
 fdgy	㙎
-fdha	⥪
-fdha	⥬
 fdhb	𡔐
 fdhb	𪣋
 fdhc	𫮒
@@ -25099,6 +25149,7 @@ fgrh	十年
 fgrh	干掉
 fgrn	士气
 fgrt	二手
+fgsb	≐
 fgsg	二本
 fgso	二楼
 fgss	𬰋
@@ -26011,7 +26062,6 @@ fhxx	𧼏
 fhxy	𧼿
 fhxy	䟇
 fhy	圤
-fhya	⌳
 fhyb	𧽗
 fhyb	𳂿
 fhyd	真诚
@@ -28982,7 +29032,6 @@ frfh	𭎋
 frfp	𱘇
 frg	垢
 frg	𡊚
-frgb	≐
 frgg	坵
 frgg	堭
 frgg	𠦠
@@ -29350,6 +29399,7 @@ ftkd	孝顺
 ftkf	𩂣
 ftkf	𭏹
 ftkg	垎
+ftkg	⌀
 ftkk	𡐈
 ftkl	塩
 ftkl	𥂁
@@ -29447,7 +29497,6 @@ ftth	𱁡
 fttj	都得
 fttk	教程
 fttk	耉
-fttk	⌀
 fttl	教务
 fttn	𦒷
 fttt	䨱
@@ -29457,6 +29506,7 @@ fttu	𩂫
 fttu	𩄞
 fttv	教委
 fttw	运算符
+fttw	⨋
 ftty	考入
 ftu	𡕟
 ftu	𳉉
@@ -30239,10 +30289,10 @@ fwrq	替换
 fwrt	吉他手
 fwsa	规模
 fwsj	𪥃
-fwsk	⫘
 fwsm	无人机
 fwst	规格
 fwsu	𩂯
+fwsw	⫘
 fwta	𭚢
 fwtb	𲎣
 fwtc	干什么
@@ -31243,6 +31293,7 @@ gctd	致辞
 gcth	到处
 gcu	丟
 gcus	至尊
+gcuu	↡
 gcve	𱽇
 gcvo	𱫡
 gcwf	到会
@@ -31350,6 +31401,7 @@ gdgs	𣓁
 gdgt	珬
 gdgt	瑊
 gdgu	天平
+gdgu	⇲
 gdgw	≵
 gdgy	珬
 gdgy	瑊
@@ -31375,6 +31427,8 @@ gdid	天涯
 gdii	天水
 gdij	正大光明
 gdip	天堂
+gdiq	⦪
+gdiq	⦫
 gdis	天河
 gdis	五龙河
 gdiu	沗
@@ -31467,9 +31521,13 @@ gdpw	天空
 gdpy	𮴘
 gdqb	𰋡
 gdqc	天色
+gdqc	⇂
+gdqc	⇃
 gdqd	天然
 gdqe	珠三角
 gdqh	天外
+gdqk	⦠
+gdqk	⦡
 gdqn	𤥣
 gdqq	𪼐
 gdqt	天猫
@@ -31486,7 +31544,6 @@ gdsk	琦
 gdst	天桥
 gdta	天长
 gdtb	𱮿
-gdtb	⊼
 gdtf	𰡽
 gdtg	天生
 gdtg	天籁
@@ -31723,8 +31780,6 @@ gfdd	𝌗
 gfdf	𝌖
 gfdg	𝌕
 gfdj	瓀
-gfdk	⋉
-gfdk	⋊
 gfdm	玩耍
 gfdm	𬱀
 gffc	𬎌
@@ -31860,7 +31915,6 @@ gftb	𤥝
 gftj	琽
 gftn	𤤜
 gftt	玩笑
-gftw	⨏
 gftx	珯
 gfty	㪀
 gfuf	𬍬
@@ -31907,11 +31961,11 @@ ggav	一切
 ggaw	一共
 ggbb	王子
 ggbb	一下子
-ggbk	∤
 ggbl	一阵
 ggbm	一出
 ggbn	𤤀
 ggbw	一队
+ggbw	∤
 ggc	琶
 ggcb	琶
 ggcc	一双
@@ -31930,6 +31984,7 @@ ggdg	𝌌
 ggdj	一百
 ggdj	Ⅾ
 ggdm	一面
+ggdm	⎘
 ggdn	一万
 ggdn	𤤞
 ggdp	一碗
@@ -32096,11 +32151,11 @@ ggkf	一味
 ggkf	𠵥
 ggkg	一号
 ggkg	珸
+ggkg	⫙
 ggkh	一路
 ggki	㻋
 ggki	𱯐
 ggkj	㻝
-ggkk	⫙
 ggkl	𰢅
 ggkm	一员
 ggkm	瓎
@@ -32380,6 +32435,7 @@ ghbh	𫧹
 ghbh	𤪷
 ghbn	𢦀
 ghbt	下降
+ghbw	⪽
 ghc	玻
 ghcb	𤥸
 ghcf	𤥷
@@ -32416,7 +32472,6 @@ ghff	𬻁
 ghfg	下雨
 ghfh	正直
 ghfj	𲧲
-ghfk	⪾
 ghfl	政协
 ghfn	下场
 ghfq	㒫
@@ -32424,6 +32479,7 @@ ghfq	𣦥
 ghft	𪤶
 ghfv	下雪
 ghfw	正规
+ghfw	⪾
 ghg	焉
 ghg	㺺
 ghga	𢍐
@@ -32487,7 +32543,6 @@ ghic	政治
 ghic	琡
 ghic	𪴹
 ghif	政法
-ghig	⋖
 ghih	𬆃
 ghii	下水
 ghik	𣦎
@@ -32712,7 +32767,6 @@ gicb	不予
 gice	不能
 gice	还能
 gicf	不对
-gici	⍱
 gick	𤦮
 gicp	𨖕
 gicw	不难
@@ -32775,6 +32829,7 @@ gigc	不到
 gigd	𳊙
 gige	𦝽
 gigf	丕
+gigf	≮
 gigg	不一
 gigg	𱉖
 gigg	≰
@@ -32792,7 +32847,6 @@ gigj	不理
 gigj	𲤓
 gigk	琐事
 gigk	𪴻
-gigk	≮
 gigm	不再
 gigm	䪹
 gign	不与
@@ -32827,7 +32881,6 @@ gii	𡭕
 giia	不满
 giif	两河流域
 giif	不法
-giik	⨦
 giim	还没
 giip	不觉
 giip	刑法学
@@ -32873,6 +32926,7 @@ gile	𱰸
 gilf	盃
 gilf	𤰺
 gilg	𭹗
+gili	⍱
 gilk	不回
 gilk	𬐩
 gill	𭱷
@@ -32950,6 +33004,7 @@ giq	珧
 giqa	不错
 giqd	不然
 giqe	不解
+giqe	⌄
 giqg	𫛜
 giqg	𥛠
 giqj	不象
@@ -33355,7 +33410,6 @@ gjnt	更改
 gjnt	理性
 gjnt	理发
 gjnt	𧠀
-gjop	╁
 gjos	灭蚊灯
 gjpk	䢋
 gjq	更
@@ -33425,6 +33479,7 @@ gjym	更高
 gjyt	惠州
 gjyt	惠施
 gjyw	理论
+gjyw	♏
 gjyy	琝
 gk	事
 gk	带
@@ -34379,6 +34434,7 @@ gmrk	曹操
 gmrn	一网打尽
 gmrt	两手
 gmsf	曹植
+gmsf	⍖
 gmsu	两样
 gmsv	两根
 gmsy	𤤸
@@ -34539,6 +34595,7 @@ gnd	琚
 gnde	𧰳
 gndg	琚
 gndh	𪻟
+gndj	⊼
 gndm	𱂔
 gnff	𮴮
 gnfg	㺲
@@ -34653,10 +34710,10 @@ gnrt	玚
 gnsu	↧
 gntc	𠬷
 gntf	≢
+gntg	≢
 gnti	𱥽
 gntj	𠟵
 gntj	𤨚
-gntk	≢
 gntl	𮝕
 gntm	𠙚
 gntm	𮓟
@@ -34800,6 +34857,7 @@ gody	𪺽
 gofc	来去
 gofj	𠦓
 gofp	来过
+gofp	╁
 gog	亚
 goga	戬
 goga	𢨙
@@ -35121,10 +35179,6 @@ gqcy	𮮃
 gqdb	𤥕
 gqdc	𣧧
 gqdc	𭮊
-gqdc	↽
-gqdc	⇁
-gqdc	⥧
-gqdc	⥩
 gqdd	𡯝
 gqdd	麺
 gqde	𱥒
@@ -35440,6 +35494,7 @@ gqnm	𣨢
 gqnn	玸
 gqnn	𣦾
 gqnn	𭮁
+gqnt	⥿
 gqnu	㱸
 gqnv	𭮀
 gqnw	𣧎
@@ -35794,6 +35849,7 @@ gr	珠
 gr	碧
 gr	瑰
 gran	𮴜
+grbm	⇏
 grcy	𭸸
 grd	碧
 grdf	碧
@@ -35863,11 +35919,8 @@ gsce	不可能
 gsck	𱒮
 gsdd	𩈘
 gsdd	𬰠
-gsdk	⦋
-gsdk	⦌
 gsdm	𩑷
 gsdp	𬎚
-gsdq	⧋
 gsdw	膥
 gsfg	𤧕
 gsfi	𤨧
@@ -35889,10 +35942,9 @@ gskg	珂
 gskk	𱯍
 gskx	唜
 gslg	理想国
-gslk	⊞
 gsmm	平顶山
 gsnb	𪜑
-gsnk	⋸
+gsng	⋸
 gsoy	𤩗
 gspl	⍎
 gspl	⫱
@@ -35915,8 +35967,8 @@ gstb	𲦑
 gstk	≣
 gsub	不可逆
 gsvg	𤧄
+gswg	≁
 gswj	𣞄
-gswk	≁
 gswo	𩿣
 gsww	琜
 gsww	𭫈
@@ -35955,9 +36007,9 @@ gtdh	琒
 gtdh	𫜑
 gtdj	𮴓
 gtdk	𤩝
-gtdm	⇟
 gtdp	㻱
 gtdq	麦克
+gtdq	⇟
 gtdx	一条龙
 gtdy	𭸺
 gteb	𱋗
@@ -36149,20 +36201,21 @@ gtvb	𱯽
 gtvh	㻶
 gtwe	𤨤
 gtwe	𤪱
+gtwg	≭
 gtwh	瑽
 gtwj	𱋠
 gtwk	𬎐
-gtwk	≭
 gtwl	𱋦
 gtwn	𤨋
 gtwn	𬹌
 gtww	一般人
+gtww	⇎
 gtwy	𱋜
 gtxe	𤪪
 gtxi	𤦰
-gtxk	♼
 gtxn	𱋅
 gtxq	𤪝
+gtxq	♼
 gtxt	𤨨
 gtxu	珻
 gtxy	珻
@@ -36454,7 +36507,7 @@ gvtu	𮓠
 gvtx	𮓘
 gvty	𭅍
 gvty	𱮪
-gvuk	✃
+gvuv	✃
 gvvn	𤤊
 gvvt	一如既往
 gvwm	𧵹
@@ -36478,8 +36531,6 @@ gwcy	玜
 gwdc	瑖
 gwdg	责任感
 gwdk	𭹐
-gwdu	⇇
-gwdu	⇉
 gwdy	𲯧
 gwe	珍
 gwed	𮧎
@@ -36676,6 +36727,7 @@ gwqt	一会儿
 gwrm	责任制
 gwsk	𮴛
 gwsm	一体机
+gwsw	⨔
 gwsy	𪻜
 gwtf	𭹆
 gwtq	珍稀
@@ -36822,9 +36874,9 @@ gxsf	素材
 gxsh	互相
 gxsq	表结构
 gxtb	𤩬
+gxtg	≉
 gxth	𤪦
 gxtj	互利
-gxtt	≉
 gxu	𢆰
 gxud	素养
 gxuj	不经意
@@ -36900,6 +36952,8 @@ gyde	𪻾
 gydg	玉石
 gydj	𤧿
 gydm	一方面
+gydu	⤶
+gydu	⤷
 gydy	𮴕
 gyet	珳
 gyey	𬍠
@@ -37801,7 +37855,6 @@ hbwq	𪗣
 hbws	𪘆
 hbwv	𱌜
 hbww	䶨
-hbwy	⪽
 hbwy	𪗔
 hbwy	𪘮
 hbxj	𪗷
@@ -38020,8 +38073,6 @@ hdg	䀦
 hdgb	𣦫
 hdgb	𨞣
 hdgc	𬆎
-hdgc	⇋
-hdgc	⇌
 hdge	𢒱
 hdge	𦡖
 hdgf	𲧵
@@ -38038,7 +38089,6 @@ hdgn	翽
 hdgo	𮭘
 hdgp	┡
 hdgp	┩
-hdgq	⟓
 hdgq	⧎
 hdgt	歲
 hdgt	歳
@@ -38118,6 +38168,8 @@ hdmj	𥅡
 hdmj	𥋃
 hdmy	頉
 hdmy	𥈗
+hdnc	⥜
+hdnc	⥠
 hdne	𥆙
 hdni	𣃥
 hdnl	𥊱
@@ -38140,6 +38192,8 @@ hdth	𥌮
 hdty	鿃
 hdu	狊
 hdu	𰥍
+hduc	⥔
+hduc	⥘
 hdud	𥈖
 hdud	𦎝
 hduf	𥇝
@@ -38356,7 +38410,7 @@ hgdf	𢆒
 hgdf	𥅳
 hgdh	𭼃
 hgdi	𱵜
-hgdk	⎗
+hgdm	⎗
 hgdn	𭞗
 hgdo	𮇬
 hgdu	𫯝
@@ -38453,8 +38507,6 @@ hgkj	𥄊
 hgkj	𥈙
 hgkm	𮨜
 hgkq	𣥱
-hgkq	⦡
-hgkq	⦦
 hgku	𥆖
 hgli	𥈵
 hgll	⚍
@@ -38676,7 +38728,6 @@ hhlc	𥊿
 hhlf	𰥀
 hhlg	上车
 hhlg	卡车
-hhlg	⩑
 hhlh	𥍗
 hhlh	⢘
 hhlj	⡘
@@ -38777,7 +38828,6 @@ hhth	卡片
 hhth	卡牌
 hhth	上牌
 hhtj	上篮
-hhtk	⨰
 hhtm	上身
 hhto	𤋈
 hhtr	卡特
@@ -38844,6 +38894,7 @@ hhxe	卡组
 hhxg	上线
 hhxn	眦
 hhxn	𥆢
+hhxr	⌢
 hhxs	𥈐
 hhxu	⇡
 hhy	卜
@@ -40342,7 +40393,6 @@ hrww	虚拟人
 hrwx	虚拟化
 hrwy	眣
 hrxq	𬑦
-hrxr	⌢
 hrxs	䁻
 hryt	䁶
 hs	盯
@@ -40358,7 +40408,6 @@ hsfj	𥋠
 hsfo	𥋄
 hsgg	𥆺
 hsgg	𬑊
-hsgt	⫧
 hsh	盯
 hsh	𱤼
 hshn	𣰧
@@ -40387,7 +40436,6 @@ hssi	𭭵
 hssy	𪾭
 hstk	⪮
 hstn	𣮰
-hstw	⨛
 hsu	𣏔
 hsu	𣐥
 hsu	𬂞
@@ -40521,6 +40569,7 @@ httj	睡得
 htu	𠧔
 htu	𡕥
 htud	睡着
+htud	↑
 htue	睡前
 htul	⦽
 htun	𪿄
@@ -40568,7 +40617,6 @@ hugg	瞤
 hugg	𥆧
 hugi	𥇫
 hugi	𥌻
-hugi	≂
 hugo	𭿔
 hugt	䂀
 hugt	𥋟
@@ -42843,7 +42891,6 @@ ig	汪
 ig	清
 ig	浅
 igab	𲩎
-igag	≲
 igag	≶
 igah	汧
 igah	㳥
@@ -42855,6 +42902,7 @@ igam	𩓍
 igan	𣼰
 igas	𱧌
 igaw	𬈲
+igaw	≲
 igb	沌
 igbb	小王子
 igbf	𫴴
@@ -42863,11 +42911,11 @@ igbn	沌
 igbo	𲩗
 igbw	清除
 igcf	洷
+igcg	⪋
 igci	𣹳
 igcj	𪶌
 igcj	𭲒
 igck	𪶝
-igck	⪋
 igcq	𣴑
 igct	㴛
 igct	⫹
@@ -42882,7 +42930,6 @@ igdn	添
 igdq	清爽
 igdu	𮰴
 igdu	⥶
-igdw	⋦
 ige	清
 igeb	𬈚
 igec	濪
@@ -42893,7 +42940,6 @@ igef	𤂅
 igeg	清
 igeg	𲎄
 igeg	𲪯
-igeg	⪇
 igeh	瀞
 igeh	𣹷
 igeh	𬈴
@@ -42909,6 +42955,7 @@ igeq	清脆
 igeq	㵾
 igeq	𪷍
 igeq	𰝓
+iget	⪇
 igev	㜑
 igey	浦
 igey	𣷴
@@ -42927,11 +42974,12 @@ igg	汪
 igg	𲨰
 iggc	潖
 igge	清静
+iggg	≨
+iggh	⋖
 iggj	清理
-iggk	≨
-iggk	⪉
 iggn	𣾔
 iggt	濏
+iggt	⪉
 iggx	𲪄
 igh	沔
 ighg	泟
@@ -42974,12 +43022,12 @@ igji	涷
 igjj	𤅍
 igjj	𤄉
 igjj	𱩑
-igjk	♆
 igjl	澑
 igjn	潓
 igjo	𣽉
 igjq	浭
 igjs	清晰
+igjt	♆
 igju	𱧼
 igk	滞
 igkd	𤀦
@@ -43061,6 +43109,7 @@ ignn	汅
 ignn	𭯽
 ignp	𮞭
 ignt	𣴮
+ignu	⎚
 igny	𭯽
 igo	涞
 igod	𬇬
@@ -43098,8 +43147,8 @@ igri	清泉
 igrr	清白
 igs	沫
 igsg	清醒
+igsg	⪍
 igsk	𮳌
-igsk	⪍
 igsr	浅析
 igss	清楚
 igsy	沫
@@ -43139,6 +43188,7 @@ igwk	⪏
 igwo	𪁘
 igwq	濔
 igww	当事人
+igww	⋦
 igwx	清华
 igwy	𤄽
 igxb	𤀝
@@ -43409,8 +43459,10 @@ ihrr	小白
 ihrt	小手
 ihrw	𣺐
 ihsg	小本
+ihsg	⋷
 ihsk	小哥
 ihsu	小样
+ihsw	⋾
 iht	小
 ihtg	小生
 ihtj	𣾅
@@ -43505,8 +43557,10 @@ iiff	㵜
 iifg	流浪地球
 iifl	消协
 iifp	水壶
+iift	∼
 iifu	𣾙
 iigh	水下
+iigh	⍨
 iigo	消灭
 iigu	水平
 iigw	㴣
@@ -43529,6 +43583,7 @@ iiii	㊌
 iiij	𲒴
 iiim	润滑油
 iiin	水泥
+iiin	⌛
 iiip	梁漱溟
 iiis	𣛁
 iiit	浙江省
@@ -43659,7 +43714,6 @@ iitk	𣸌
 iitk	𣹇
 iitk	𣾾
 iitk	𪶼
-iitk	⌛
 iitl	𥁲
 iitl	𪟜
 iitm	𤅓
@@ -43679,11 +43733,11 @@ iitr	𣲦
 iits	沙箱
 iits	桬
 iitt	沙
+iitt	⧤
 iitu	𣲦
 iitv	娑
 iitv	𭃹
 iitx	𰈌
-iitx	⧤
 iity	𣷜
 iiua	水瓶
 iiua	♒
@@ -43857,13 +43911,7 @@ ijpx	㵃
 ijq	渴
 ijqb	𡭪
 ijqc	𱨱
-ijqd	⦪
-ijqd	⦫
 ijqf	𡐀
-ijqg	⦮
-ijqg	⦯
-ijqh	⦬
-ijqh	⦭
 ijqk	𬈌
 ijqk	⦛
 ijqn	渴
@@ -43963,7 +44011,6 @@ ikgv	漊
 ikh	溃
 ikh	汌
 ikhg	𣳄
-ikhg	⋷
 ikhh	沖
 ikhh	𰜪
 ikhj	𰜔
@@ -43981,7 +44028,6 @@ ikhp	瀢
 ikhp	𬉋
 ikhq	𭲭
 ikhu	𲃕
-ikhw	⋾
 ikhy	浞
 ikie	𣺰
 ikj	渑
@@ -44637,7 +44683,6 @@ intd	湉
 intf	㳴
 inti	𣻨
 intj	𣷋
-intk	⎚
 intl	㴵
 intm	𣽶
 intn	浘
@@ -44818,12 +44863,12 @@ ipdi	𪷷
 ipdj	深厚
 ipdj	浓厚
 ipdk	𲩵
-ipdk	ъ
 ipdl	学历
 ipdm	𱨺
 ipdn	瀗
 ipdq	𤀿
 ipds	𬈿
+ipdt	ъ
 ipdw	演奏
 ipdy	涋
 ipe	浓
@@ -45764,9 +45809,9 @@ irta	𣴜
 irtb	㳺
 irtd	𣸅
 irtf	渒
+irtg	≃
 irtj	法拉利
 irtk	澔
-irtk	≃
 irtl	𭳐
 irtn	𰛫
 irtn	𣴜
@@ -45828,8 +45873,8 @@ isfi	渿
 isfi	𭳬
 isfj	𣿖
 isfj	𤅜
-isfl	☨
 isfm	河南
+isfp	☨
 isfq	𲪸
 isfw	𱨫
 isfy	河西走廊
@@ -46024,7 +46069,6 @@ itdk	𣾷
 itdk	𭲆
 itdk	𲪁
 itdk	⋚
-itdk	⪓
 itdm	海面
 itdm	𣵜
 itdm	𤁪
@@ -46038,6 +46082,7 @@ itdq	鋈
 itdq	𬈹
 itds	𪎤
 itdt	𱩺
+itdt	⪓
 itdu	𡭟
 itdv	𡞠
 itdx	海龙
@@ -46360,11 +46405,11 @@ ittg	活生生
 ittg	𭰵
 ittg	𰢫
 itth	洗牌
+ittk	⧢
 ittn	滗
 ittn	毟
 ittp	𡮯
 ittt	澓
-ittt	⧢
 ittv	省委
 itty	𱚪
 itty	𱚫
@@ -48229,7 +48274,13 @@ jccy	𧉐
 jcda	𣈠
 jcde	𧍂
 jcdg	坚硬
+jcdp	╟
+jcdp	╢
 jcdq	星巴克
+jcdq	╓
+jcdq	╖
+jcdq	╙
+jcdq	╜
 jce	肾
 jcef	肾
 jceh	蛹
@@ -48307,12 +48358,6 @@ jcrm	紧缺
 jcrn	紧握
 jcrp	紧迫
 jcru	紧接
-jcsp	╟
-jcsp	╢
-jcsq	╓
-jcsq	╖
-jcsq	╙
-jcsq	╜
 jcsv	紧要
 jctd	𱢈
 jcti	𬹔
@@ -50488,6 +50533,8 @@ joaf	显著
 jobm	显出
 jodh	显存
 jodm	𩓺
+jodp	┠
+jodp	┨
 jodq	┎
 jodq	┒
 jodq	┖
@@ -50537,8 +50584,6 @@ joqd	显然
 joqh	暽
 joqh	䗲
 joqw	𰙏
-josp	┠
-josp	┨
 jotj	显得
 jotp	𲿂
 jou	炅
@@ -50755,6 +50800,7 @@ jqhh	晚上
 jqhh	𪰇
 jqhk	𠷳
 jqhq	晚餐
+jqhx	⦚
 jqhy	𫊰
 jqiu	晁
 jqiy	𧉰
@@ -51229,6 +51275,7 @@ jtg	星
 jtga	戥
 jtga	䗗
 jtgb	𰖳
+jtgc	↦
 jtgd	昨天
 jtgf	星
 jtgf	鉴于
@@ -51383,7 +51430,6 @@ jtqq	𧐹
 jtqs	𧑇
 jtqt	监狱
 jtqu	显微镜
-jtqx	⦚
 jtr	蛾
 jtrb	𣊗
 jtrm	监制
@@ -51972,7 +52018,6 @@ jx	昆
 jx	曳
 jx	蚓
 jxb	㫐
-jxbw	⍧
 jxcj	𫋙
 jxct	⫤
 jxde	𧐊
@@ -57326,7 +57371,6 @@ ksqg	𲍹
 ksqj	𫬕
 ksql	𡂆
 ksqr	𱕮
-ksqv	↹
 ksrc	𫪒
 ksrh	唽
 ksry	呵护
@@ -58717,6 +58761,7 @@ laga	⧫
 lagf	𦊺
 lagg	軭
 lags	⧱
+lagu	⧪
 laha	𡈑
 lahh	𡇖
 lahh	𤱥
@@ -58924,7 +58969,6 @@ lccu	𨋌
 lccv	𡢑
 lccw	𰹚
 lccy	𨊿
-lccy	⦻
 lcdc	𭻒
 lcdk	𮊠
 lcdl	輽
@@ -59052,7 +59096,7 @@ ldg	𭻇
 ldg	𱐫
 ldga	畸形
 ldgf	囿于
-ldgk	⪫
+ldgf	⪫
 ldgk	⪭
 ldgl	⧂
 ldgn	轗
@@ -59060,6 +59104,7 @@ ldgn	𫐘
 ldgo	罪恶
 ldgq	╯
 ldgq	╰
+ldgs	⧃
 ldgt	輱
 ldgt	𭍩
 ldgx	因素
@@ -59131,6 +59176,7 @@ ldpg	固定
 ldqb	恩怨
 ldqd	固然
 ldqk	罪名
+ldqk	⨨
 ldqn	𱐰
 ldqt	罪犯
 ldqw	欭
@@ -59299,6 +59345,7 @@ lfff	𡭀
 lffg	畦
 lffg	㊷
 lffh	罫
+lffj	✹
 lffq	𡈦
 lffq	𨎬
 lffy	畤
@@ -59308,6 +59355,7 @@ lfgf	置于
 lfgf	𦥁
 lfgg	㊶
 lfgg	㊺
+lfgg	♚
 lfgi	𢆦
 lfgk	转速
 lfgn	𤭋
@@ -59696,7 +59744,6 @@ lftp	𦋪
 lftp	𰺹
 lftq	转移
 lftr	𱑈
-lftt	∘
 lftv	团委
 lfty	转入
 lfu	圉
@@ -59970,7 +60017,7 @@ lgt	𰹼
 lgtd	国籍
 lgtf	国行
 lgtf	车行
-lgtf	⦷
+lgtg	▰
 lgth	办事处
 lgtk	车程
 lgtm	辐射
@@ -60033,6 +60080,7 @@ lgyl	车库
 lgym	车市
 lgys	车床
 lgyt	国旗
+lgyu	➥
 lgyy	𨋔
 lh	四
 lh	甲
@@ -60167,6 +60215,7 @@ lhxk	四强
 lhy	𤰘
 lhy	𨊣
 lhyu	四谛
+lhyu	➦
 lhyy	四方
 liad	𭍟
 lias	𫐀
@@ -60593,7 +60642,6 @@ ll	○
 llaa	𨏖
 llae	𨏺
 llam	𤳢
-llas	⩣
 llaw	𭍭
 llb	男
 llb	㊚
@@ -60602,6 +60650,7 @@ llbb	男子
 llbk	⨸
 llbn	𲰼
 llby	男孩
+llcc	⦻
 llcu	𦊔
 lld	𡇍
 lldc	男友
@@ -60614,7 +60663,6 @@ lldg	⧁
 lldl	𤴄
 lldl	𤴌
 lldr	𫦫
-llds	⧃
 lldu	➲
 lldy	𨋳
 lle	㘞
@@ -60634,6 +60682,7 @@ llfk	𭻮
 llfl	𭻹
 llfq	𤴀
 llft	𪟞
+llft	∘
 llfv	𦌁
 llfx	𫦶
 llg	圜
@@ -60651,6 +60700,7 @@ llgl	𤳹
 llgn	𤳍
 llgo	𱰼
 llgs	⍜
+llgt	⦷
 llh	䡛
 llhd	𲱊
 llhh	⢠
@@ -60839,7 +60889,6 @@ llss	⦵
 llsu	𤳥
 llsv	𲱈
 llsw	𤳆
-llsy	↵
 llt	㽖
 llt	䡃
 lltc	田径
@@ -60850,9 +60899,10 @@ lltj	男篮
 lltk	𨎟
 lltk	𫏾
 lltk	⊺
-lltk	⏎
 lltl	𱰛
 lltn	𤱘
+lltu	↵
+lltw	⏎
 llty	𮝜
 llud	𰣌
 lluf	男装
@@ -61002,16 +61052,15 @@ lncy	𬨅
 lnd	囙
 lndm	顋
 lndm	𱂲
-lndu	➴
 lnfa	𬨀
 lnfd	𡆴
 lnff	罻
 lnfg	𨋀
 lnfh	軐
 lnfh	𬐙
-lnfk	♬
 lnfp	思索
 lnft	思考
+lnft	♬
 lng	翈
 lng	𨋾
 lngd	𡇆
@@ -61216,6 +61265,7 @@ lpxn	䡐
 lpxn	𫟤
 lpxn	𱐯
 lpxx	边缘
+lpyf	▣
 lpyh	𲘪
 lpyi	𦌟
 lpyw	连夜
@@ -61342,7 +61392,6 @@ lqrr	𰢽
 lqrt	𤰿
 lqrt	𨋊
 lqry	𲘡
-lqsa	▢
 lqtb	𦊑
 lqtb	𨋖
 lqtd	𡈭
@@ -61383,6 +61432,7 @@ lqyl	罶
 lqyl	𨍸
 lqym	𰹦
 lqyn	𭜪
+lqys	▢
 lqyu	𦉹
 lqyv	𭍣
 lqyy	畂
@@ -61425,9 +61475,9 @@ lrgb	𨋜
 lrgc	𨌌
 lrgd	𡈁
 lrgg	𨍧
-lrgg	✣
 lrgh	𨎉
 lrgi	暂不
+lrgk	✣
 lrgw	𠡥
 lrgw	𡇥
 lrgw	𮝶
@@ -61464,6 +61514,8 @@ lrkh	蹔
 lrkh	𫏐
 lrkh	⎛
 lrkh	⎞
+lrkk	⎜
+lrkk	⎟
 lrlb	𬪥
 lrlh	𦌬
 lrlo	䍢
@@ -61522,6 +61574,7 @@ ls	困
 ls	町
 ls	轲
 lsak	困惑
+lsak	✥
 lsbn	困了
 lscw	困难
 lsdm	𩒱
@@ -61534,7 +61587,6 @@ lsgf	𦊚
 lsgg	輏
 lsgg	𤱙
 lsgg	𰹍
-lsgg	♚
 lsgn	𫅉
 lsgt	𨢽
 lsh	町
@@ -61556,7 +61608,6 @@ lskg	𪽎
 lskk	𤳴
 lskq	思想史
 lslg	𤲭
-lslk	✥
 lsll	𣡺
 lsll	𰣟
 lsll	ʪ
@@ -61654,6 +61705,7 @@ lthp	𳄉
 lthy	䡻
 lthy	𰺤
 lti	囷
+ltid	✒
 ltif	输入法
 ltip	力学
 ltiy	𤱏
@@ -61710,8 +61762,8 @@ ltpy	𲰻
 ltqe	图解
 ltqh	𦌫
 ltqh	𰅗
-ltqk	⎆
 ltqv	力争
+ltqv	⎆
 ltrf	黑科技
 ltrh	𨌽
 ltrk	力扣
@@ -62107,10 +62159,10 @@ lwty	𨌝
 lwu	𦉵
 lwud	输送
 lwuf	𨋼
+lwut	♩
 lwuu	𱰪
 lwuw	⩊
 lwuw	⩋
-lwuy	♩
 lwvb	办好
 lwvb	𭻃
 lwvb	𱺺
@@ -62195,8 +62247,8 @@ lxdk	𦌰
 lxeg	𦋽
 lxfu	𦋝
 lxgj	𰹡
-lxgk	⎁
 lxgo	𰟌
+lxgt	⎁
 lxgu	𦊏
 lxhh	𮝅
 lxhj	羄
@@ -67255,9 +67307,9 @@ mwxb	𪨧
 mwxc	𪩕
 mwxf	㟆
 mwxg	𰭕
-mwxk	∺
 mwxn	𱛍
 mwxn	𲂨
+mwxw	∺
 mwxy	𦋩
 mwy	崔
 mwy	𧴩
@@ -70624,8 +70676,6 @@ ns	㎱
 nsae	𭟧
 nscs	𡳨
 nsd	𧟢
-nsdc	⥞
-nsdc	⥟
 nsdm	𬱅
 nsfc	𡲅
 nsfd	𡲙
@@ -70639,8 +70689,6 @@ nsgd	𭕕
 nsgg	㤓
 nsgg	𱞙
 nsh	忊
-nshc	⥜
-nshc	⥠
 nshd	𱎈
 nsi	杘
 nsjg	𱚼
@@ -72488,6 +72536,8 @@ odgn	𤐉
 odgn	𥽇
 odgp	╅
 odgp	╆
+odgq	┗
+odgq	┛
 odgt	煘
 odgt	𤇳
 odgt	𥻇
@@ -72510,8 +72560,6 @@ odht	𤌤
 odht	𥼀
 odht	𪺈
 odif	𤒛
-odik	❮
-odik	❯
 odik	❰
 odik	❱
 odiw	糊涂
@@ -72568,6 +72616,8 @@ odny	𪸤
 odoy	烣
 odpy	𬊉
 odqk	类名
+odqk	❮
+odqk	❯
 odqn	𭴨
 odqy	𲏄
 odri	㷧
@@ -73977,7 +74027,6 @@ ojqn	𥻉
 ojqr	焬
 ojqw	𬋏
 ojru	焊接
-ojsa	❚
 ojsy	粿
 ojsy	㷄
 ojsy	𥺰
@@ -73986,6 +74035,7 @@ ojtg	煋
 ojtg	𱹏
 ojtl	𬊶
 ojtl	𬖮
+ojts	❚
 oju	煜
 ojug	煜
 ojuw	𭵒
@@ -74138,6 +74188,7 @@ olh	𰪴
 olh	𱸵
 olh	𱹄
 olhd	䊫
+olhk	⦁
 olhw	烟具
 olis	烟酒
 olj	𮝃
@@ -74159,7 +74210,6 @@ olng	𤇆
 olng	𮋒
 olnn	𤋘
 olnn	𥻏
-olnu	➷
 olny	𤋘
 olny	𥻏
 oloo	烟火
@@ -74736,7 +74786,6 @@ oplh	𰫃
 oplp	𲬝
 opmg	𤇛
 opmn	𤆤
-opnh	⦁
 opnm	迷惘
 opnm	𬖵
 opnn	𫡮
@@ -75056,7 +75105,6 @@ osrf	类本质
 osrh	𥺚
 osrh	𲫨
 osrt	𥽶
-ossa	━
 osse	𪹡
 osse	𬋔
 ossf	𤓣
@@ -75070,6 +75118,7 @@ ossy	𮇥
 ostd	灯笼
 osu	𣏦
 osvo	𥾀
+osxg	━
 osy	炑
 osy	𭩼
 osyr	𢰣
@@ -75720,8 +75769,6 @@ owyw	𣤹
 owyw	𥽁
 ox	糨
 oxcy	𪸡
-oxdq	┗
-oxdq	┛
 oxey	𤊺
 oxfm	𤎽
 oxfm	𱫜
@@ -77126,7 +77173,6 @@ pn	蜜
 pnaa	农民工
 pnah	𡬆
 pnah	⟐
-pnau	⧪
 pnav	密切
 pnb	𬼛
 pnb	𭁳
@@ -77139,7 +77185,6 @@ pndb	☼
 pndc	密码
 pndd	𡫍
 pndf	𡨢
-pndk	⨨
 pndu	⇦
 pndu	⇨
 pne	甯
@@ -77151,16 +77196,12 @@ pneo	𪆢
 pnff	密封
 pnff	𭔝
 pnfi	𭓺
-pnfj	✹
 pnfn	官场
 pnfx	𡬕
 pngf	𫳬
 pngg	𡩃
-pngg	▰
-pngg	▱
 pngk	𡩺
 pngu	⇩
-pngu	➥
 pnh	官
 pnhb	𨜌
 pnhb	𰌰
@@ -77208,7 +77249,6 @@ pnhs	𡬒
 pnhu	𨐝
 pnhu	⇧
 pnhu	⇳
-pnhu	➦
 pnhv	𡫽
 pnhv	𫴛
 pnhw	寎
@@ -77221,7 +77261,6 @@ pnjg	▮
 pnjg	▯
 pnjj	𧒧
 pnjt	蜜蜂
-pnjy	☏
 pnkg	𡪕
 pnkm	官员
 pnku	𫴎
@@ -77251,7 +77290,6 @@ pnls	寧
 pnlu	𡬗
 pnlu	𮄽
 pnlu	𰍡
-pnlu	⧬
 pnlu	⧭
 pnlv	𭔨
 pnlw	𪧴
@@ -77271,9 +77309,10 @@ pnmy	𱁏
 pnng	官司
 pnnk	𡨅
 pnqi	密尔
+pnqp	✙
 pnrg	官兵
 pnrm	官制
-pnrr	☟
+pnrp	✟
 pnsu	𰍗
 pnt	密
 pntb	𡨑
@@ -77286,11 +77325,9 @@ pnte	𫆴
 pntf	寗
 pntg	实习生
 pntg	𪧠
-pntg	▭
 pnth	䁇
 pnth	𪾺
 pnti	✑
-pnti	✒
 pntj	蜜
 pntj	𧓫
 pntj	𭄋
@@ -80743,7 +80780,6 @@ pyye	𱵒
 pyyf	祽
 pyyf	䄢
 pyyf	𰨈
-pyyf	⌗
 pyyg	䄠
 pyyg	𥘭
 pyyg	𫀎
@@ -80768,6 +80804,7 @@ pyyn	𥛊
 pyyn	⼧
 pyyp	𮂝
 pyyq	𱵓
+pyys	⌗
 pyyt	福州
 pyyt	神话
 pyyt	神州
@@ -82595,7 +82632,6 @@ qggo	𱇭
 qggq	鲠
 qggq	𫓝
 qggs	𱇚
-qggs	⦤
 qggu	𬶡
 qggw	𫚎
 qggw	𱇧
@@ -83021,6 +83057,7 @@ qgyn	𲍈
 qgyo	𬶶
 qgyq	𲍇
 qgyq	𳎙
+qgys	⦤
 qgyt	鲂
 qgyx	𬶥
 qgyx	𱇢
@@ -86292,7 +86329,6 @@ qqkg	铭
 qqkg	鉤
 qqkg	銘
 qqkg	𰽭
-qqkg	⦟
 qqkh	𪡘
 qqkh	𰋓
 qqkl	𡗈
@@ -88452,6 +88488,7 @@ qupy	鎊
 qupy	£
 qupy	￡
 quq	铰
+quqe	⦟
 quqf	锵
 quqf	𨥒
 quqk	𨩲
@@ -89884,6 +89921,7 @@ rcrt	把手
 rcrv	𤿄
 rcry	反抗
 rcry	𢫺
+rcsa	☒
 rcsu	择校
 rcsy	𰓨
 rct	挨
@@ -89891,7 +89929,6 @@ rctd	挨
 rctj	反复
 rctj	返利
 rctm	反射
-rcts	☒
 rcu	㿝
 rcu	𠂓
 rcud	抬头
@@ -90624,6 +90661,7 @@ rg	兵
 rg	皇
 rgad	后期
 rgaf	𢲖
+rgag	≽
 rgah	挵
 rgah	𢯞
 rgah	𭠴
@@ -90632,7 +90670,6 @@ rgaj	𭠩
 rgak	后勤
 rgal	㩅
 rgaq	捕获
-rgat	≽
 rgaw	𪏓
 rgaw	≿
 rgb	邱
@@ -90655,10 +90692,10 @@ rgcj	捯
 rgcj	𢸰
 rgcj	𦓝
 rgck	后台
+rgck	⪴
 rgcn	皇马
 rgct	㨖
 rgct	𢸩
-rgct	⪴
 rgct	⪶
 rgcv	巵
 rgd	丘
@@ -90672,7 +90709,6 @@ rgdm	后面
 rgdm	𩔇
 rgdm	𮨆
 rgdm	𱂳
-rgdm	⎘
 rgdn	掭
 rgdn	𭽚
 rgdp	捷达
@@ -90683,7 +90719,6 @@ rgeg	掅
 rgeg	皘
 rgep	𨕝
 rget	㩤
-rget	⪲
 rgew	𢱿
 rgey	捕
 rgey	㧼
@@ -90889,6 +90924,7 @@ rgqs	𢳗
 rgqs	𢵍
 rgqt	𢳆
 rgqt	𭽠
+rgqv	↹
 rgqw	𣢥
 rgqx	𤽨
 rgqy	𢪰
@@ -90907,6 +90943,7 @@ rgsy	抹
 rgsy	皌
 rgt	乒
 rgtc	捷径
+rgtg	▱
 rgtl	后备
 rgto	𲍥
 rgtp	𭢾
@@ -91055,6 +91092,7 @@ rgup	♔
 rgup	♚
 rguq	投融资
 rgus	热更新
+rgut	⪲
 rguw	挟
 rguy	后门
 rgv	捷
@@ -91072,7 +91110,6 @@ rgwb	𨛪
 rgwc	𢻞
 rgwc	𫠴
 rgwf	后会
-rgwi	⋩
 rgwn	𰁃
 rgwo	䳨
 rgwo	𩿨
@@ -91084,6 +91121,7 @@ rgwu	𠔊
 rgwu	♙
 rgwu	♟
 rgww	后人
+rgww	⋩
 rgwx	╱
 rgwy	𤿂
 rgxc	后缀
@@ -91660,7 +91698,6 @@ rjby	提防
 rjcf	𰓱
 rjcl	𫽝
 rjcp	𰊭
-rjdf	❏
 rjdn	提成
 rjed	㩎
 rjeh	𢺫
@@ -91789,6 +91826,7 @@ rjxx	𭡎
 rjy	𢫼
 rjyi	撔
 rjym	提高
+rjyt	☏
 rjyw	反映论
 rjyw	后果论
 rjyy	提议
@@ -91906,7 +91944,7 @@ rl	舞
 rl	摆
 rlag	摑
 rlah	𢮅
-rlak	☙
+rlan	☙
 rlb	𠡈
 rlbm	摆出
 rlck	舞台
@@ -91976,6 +92014,7 @@ rlgs	𰙄
 rlgs	𰙈
 rlgs	𱼵
 rlgu	摆平
+rlgu	⧬
 rlgy	掴
 rlgy	𠓺
 rlgy	甒
@@ -92328,7 +92367,6 @@ rmtk	𲸺
 rmtl	抽血
 rmtm	投向
 rmtm	投身
-rmtm	⌅
 rmtn	𦈤
 rmtn	𦉀
 rmtp	缺乏
@@ -92428,6 +92466,7 @@ rnbb	扬子
 rnbb	𢵔
 rnbk	𲨢
 rnbm	掘
+rnbm	⊢
 rnbt	撖
 rnc	氢
 rnca	氢
@@ -93330,7 +93369,6 @@ rqef	㩂
 rqef	𫾅
 rqeh	捔
 rqeh	𢶷
-rqep	✙
 rqeu	挣脱
 rqew	鬼脸
 rqew	𢰺
@@ -93347,7 +93385,6 @@ rqgb	𢬃
 rqgj	撸
 rqgn	𢵶
 rqgo	换来
-rqgs	⦥
 rqgy	𰓴
 rqhd	𬴾
 rqhu	𰔯
@@ -93549,6 +93586,8 @@ rrdf	硩
 rrdf	𢱎
 rrdl	𤽵
 rrdm	𲢻
+rrdr	☜
+rrdr	☞
 rrdu	𡘭
 rree	𲣥
 rreu	折腾
@@ -93585,6 +93624,7 @@ rrgm	捳
 rrgm	𢹻
 rrgn	𱰌
 rrgo	近年来
+rrgr	☟
 rrgw	捠
 rrgx	𣩂
 rrgy	白玉
@@ -93640,6 +93680,7 @@ rrk	哲
 rrkf	哲
 rrkf	啠
 rrkh	踅
+rrlg	♖
 rrlh	𢷵
 rrll	Ŕ
 rrll	ŕ
@@ -93713,6 +93754,7 @@ rrqn	抓包
 rrqq	白金
 rrqq	㨮
 rrqv	白银
+rrqv	⌃
 rrqw	掀
 rrqw	𣣪
 rrqy	𢯊
@@ -93720,8 +93762,6 @@ rrr	白
 rrrb	拍摄
 rrrc	𢴛
 rrrd	𤾪
-rrrd	☜
-rrrd	☞
 rrrf	皛
 rrrf	皨
 rrrf	𰤙
@@ -93740,7 +93780,6 @@ rrsc	控制权
 rrsf	招投标
 rrsm	拖拉机
 rrsm	挖掘机
-rrsp	✟
 rrsr	白皙
 rrsu	梊
 rrsu	𲦇
@@ -93774,6 +93813,7 @@ rrwy	𭤢
 rrxa	⎼
 rrxb	𢏨
 rrxd	⎻
+rrxg	⎺
 rrxi	䋢
 rrxj	白费
 rrxq	白纸
@@ -93819,6 +93859,7 @@ rsfj	打进
 rsfj	𢶏
 rsfm	打击
 rsfp	打过
+rsfp	✝
 rsfw	朱可夫
 rsg	拪
 rsga	打开
@@ -94016,7 +94057,6 @@ rtds	𣕔
 rtdt	𲣔
 rtdu	𢵦
 rtdu	𬐇
-rtdu	⇲
 rtdw	擌
 rtdy	扷
 rtdy	𢪺
@@ -94106,6 +94146,7 @@ rtfx	𣨰
 rtfy	𨿵
 rtfy	㼰
 rtg	手
+rtga	▭
 rtgc	看得到
 rtgc	𢻩
 rtge	手表
@@ -94203,7 +94244,6 @@ rtkg	﹙
 rtkg	﹚
 rtkg	﹝
 rtkg	﹞
-rtkg	⎀
 rtkh	手中
 rtkh	手足
 rtkh	𱠛
@@ -94269,11 +94309,11 @@ rtpa	𢷙
 rtpe	搬家
 rtpf	热身赛
 rtpg	手写
-rtpk	⦰
 rtpn	𲣋
 rtpp	𬨵
 rtpt	播客
 rtpu	𬐆
+rtpw	⦰
 rtpy	托福
 rtpy	抸
 rtqe	⦣
@@ -94283,6 +94323,7 @@ rtql	手镯
 rtql	手链
 rtqo	𩷢
 rtqq	𢴐
+rtqs	⦥
 rtqt	𤛵
 rtqw	拖欠
 rtra	手撕
@@ -94323,6 +94364,7 @@ rtth	手牌
 rtth	⽄
 rtth	𲢾
 rttk	播种
+rttk	⎀
 rttn	𫽳
 rttp	托管
 rttp	𢷩
@@ -94874,8 +94916,8 @@ rw	推
 rw	抢
 rwad	推荐
 rwae	𭢨
+rwag	⩰
 rwai	失落
-rwak	⩰
 rwan	𪭩
 rwat	𢬩
 rway	𢫙
@@ -94937,6 +94979,7 @@ rwgb	𢸞
 rwgc	捡到
 rwgd	揆
 rwgg	拴
+rwgg	≆
 rwgi	捡
 rwgj	推理
 rwgj	揄
@@ -94946,7 +94989,6 @@ rwgj	𫽰
 rwgk	携带
 rwgk	拾
 rwgk	𭠫
-rwgk	≆
 rwgn	㩉
 rwgn	𢪆
 rwgn	𢷀
@@ -95120,12 +95162,11 @@ rwwy	指令集
 rwwy	𨾤
 rwwy	𪭢
 rwx	抡
-rwxa	⧷
+rwxb	⫮
 rwxc	撥
 rwxe	制作组
 rwxf	𫼧
 rwxf	▧
-rwxk	⫮
 rwxm	𲣀
 rwxn	抡
 rwxn	𢪎
@@ -95450,7 +95491,6 @@ ryl	擅
 ryle	𢸬
 rylg	擅
 rylg	𢷆
-rylg	♖
 ryli	𱡀
 rylt	𢶸
 rylv	𢷱
@@ -95948,6 +95988,7 @@ sarn	模拟
 sars	𣟿
 sars	㰛
 sarv	横扫
+sarx	⧷
 sasr	模板
 sasu	模样
 sat	桡
@@ -96270,8 +96311,8 @@ sdg	㭅
 sdgc	𮗁
 sdgf	棒球
 sdgf	橱
+sdgf	⋙
 sdgk	𭪅
-sdgk	⋙
 sdgn	𣛴
 sdgn	𬅂
 sdgt	椷
@@ -96619,7 +96660,6 @@ sfgc	标致
 sfge	𧞙
 sfgi	西南政法大学
 sfgn	甄
-sfgu	⤪
 sfgy	甄
 sfh	杆
 sfh	𲥮
@@ -96796,6 +96836,7 @@ sfsn	查士丁尼
 sfsr	木地板
 sfss	桂林
 sfss	𪴖
+sfsu	⤪
 sft	材
 sftb	㭳
 sftb	𣛭
@@ -97143,7 +97184,6 @@ sghg	𰼃
 sghh	醒目
 sghh	配上
 sghh	𨤌
-sghi	⍨
 sghj	𧟻
 sghk	槽点
 sghk	酟
@@ -97530,7 +97570,6 @@ sgtk	𨣏
 sgtk	𫑻
 sgtk	𬪳
 sgtk	𮠱
-sgtk	⍯
 sgtl	配备
 sgtl	𥃄
 sgtl	𨣎
@@ -97557,7 +97596,6 @@ sgtt	𮠸
 sgtu	本科
 sgtu	酶
 sgtu	𨠌
-sgtu	⍗
 sgtv	𨡌
 sgty	酥
 sgty	本篇
@@ -97778,7 +97816,7 @@ shay	榩
 shbc	相聚
 shbd	相随
 shbg	相隔
-shbk	⫃
+shbg	⫃
 shbm	想出
 shbt	𣡁
 shce	相通
@@ -97802,8 +97840,8 @@ sheg	相助
 sheg	𣔨
 shep	相爱
 shfg	相干
+shfg	⫄
 shfh	想起
-shfk	⫄
 shfn	相声
 shfp	想过
 shg	相
@@ -97833,7 +97871,6 @@ shhy	欋
 shhy	𭩦
 shi	椒
 shic	椒
-shid	⍓
 shif	想法
 shii	𣟠
 shik	⩪
@@ -97857,6 +97894,7 @@ shjs	槕
 shkg	枮
 shkh	相距
 shla	⩒
+shlg	⩑
 shlh	𣡣
 shll	ʃ
 shll	ʄ
@@ -97917,6 +97955,7 @@ shtd	相逢
 shtd	相知
 shth	相片
 shth	相处
+shtk	⨰
 shtw	相符
 shud	相关
 shud	相差
@@ -97930,9 +97969,9 @@ shvv	𣔃
 shwd	想做
 shwf	相会
 shwf	相传
+shwg	⪁
+shwg	⪂
 shwk	⩭
-shwk	⪁
-shwk	⪂
 shwn	相似
 shwo	𪂼
 shwo	𪃥
@@ -97980,7 +98019,7 @@ sifc	𱣰
 sifh	𭪂
 sifj	𣚫
 sifn	𪬓
-sigk	⋘
+sigf	⋘
 sigm	Σ
 sigm	ς
 sigm	σ
@@ -98360,7 +98399,6 @@ skwo	𪀉
 skwo	𭬖
 skwu	哥们
 skww	机器人
-skwx	⧄
 skwy	可信
 skwy	枳
 skwy	𨿟
@@ -98781,6 +98819,10 @@ sobt	㯶
 sodp	┝
 sodp	┥
 sodq	杰克
+sodq	┍
+sodq	┑
+sodq	┕
+sodq	┙
 sody	𰘂
 sofo	𩽑
 sofp	┿
@@ -98803,10 +98845,6 @@ sohh	楼上
 sohp	┯
 soip	材料学
 sojh	㔄
-sojq	┍
-sojq	┑
-sojq	┕
-sojq	┙
 soks	𥽹
 soll	そ
 soll	ソ
@@ -99435,6 +99473,7 @@ ssgo	𤍕
 ssgo	𪳝
 ssgo	𬄇
 ssgo	𰘚
+ssgt	⫧
 ssgu	𧯴
 ssgx	𣕢
 ssgx	𬅛
@@ -99594,6 +99633,7 @@ sstn	𪵝
 sstp	𬩊
 sstp	𭬜
 sstu	𭐧
+sstw	⨛
 ssty	𢽳
 ssu	栗
 ssud	木头
@@ -99633,6 +99673,7 @@ sswu	𧰔
 sswv	棼
 ssww	棶
 sswx	机械化
+sswx	⧶
 sswy	禁令
 ssxh	𬅐
 ssxn	梦幻
@@ -99959,13 +100000,13 @@ su	样
 su	校
 su	梯
 suaa	样式
+suac	⤲
 suah	栟
 suai	西北工业大学
 suaj	樴
 suaq	校区
 suau	⤡
 suau	⤧
-suau	⤲
 suay	𣓙
 subb	样子
 sube	㮶
@@ -100070,8 +100111,6 @@ sukg	棓
 sukg	㭣
 sukg	𣙎
 sukg	⇌
-sukg	⊟
-sukg	⍰
 sukh	𬃪
 sukk	样品
 sukk	榈
@@ -100458,7 +100497,6 @@ swjt	𭬭
 swjy	𭫷
 swkg	柗
 swkk	𲦕
-swkk	⩬
 swkq	梲
 swks	椺
 swln	𬅎
@@ -100491,10 +100529,12 @@ swsk	𣒍
 swsy	𣐾
 swtf	栣
 swtf	𭪌
+swtp	♰
 swty	梌
 swud	㮆
 swuk	𱤆
 swum	检疫
+swuw	⩬
 swuy	𪱸
 swvc	𮲴
 swvl	𬃠
@@ -100866,7 +100906,6 @@ sxjh	𫸨
 sxjm	𣙿
 sxjm	𬃮
 sxke	㯞
-sxkg	⍞
 sxkj	𣚦
 sxln	柪
 sxlt	柪
@@ -101082,6 +101121,7 @@ syt	枋
 syt	𰗓
 syta	𣘄
 sytb	椸
+sytb	∇
 syte	𣖺
 sytf	𭫛
 sytf	𲦫
@@ -101117,7 +101157,6 @@ sywf	椊
 sywf	椨
 sywf	𣖵
 sywo	𩿯
-sywp	♰
 sywu	棜
 syww	𭬙
 sywy	棭
@@ -101282,11 +101321,11 @@ tahu	𥫻
 tahv	𡟮
 tahy	𥫻
 taia	长江
+taig	⋜
 taih	𳀬
 taii	长沙
 taij	升温
 taik	𮆗
-taik	⋜
 taip	升学
 tais	奥斯汀
 tais	长河
@@ -101418,6 +101457,7 @@ tatd	长短
 tate	𥡘
 tatf	𥣑
 tatg	长征
+tatg	⋞
 tath	长处
 tatj	长得
 tatn	𥟪
@@ -101721,15 +101761,11 @@ tdcc	𥏞
 tdcd	𥏖
 tdce	智能
 tdcl	𭽽
-tdcn	⤛
-tdcn	⤜
 tdcq	𦧊
 tdcs	𥱘
 tdcs	𪿌
 tdcu	叐
 tdcu	𥬒
-tdcu	↞
-tdcu	↠
 tdcy	秡
 tdcy	𫨸
 tdd	舌
@@ -101805,7 +101841,6 @@ tdfp	𮅨
 tdft	第三者
 tdft	智者
 tdfu	𱷫
-tdfu	⤳
 tdg	短
 tdg	秙
 tdg	䄷
@@ -101849,8 +101884,6 @@ tdgt	𥠆
 tdgt	𬕚
 tdgu	短
 tdgu	𥐍
-tdgu	↘
-tdgu	↙
 tdgu	⇺
 tdgu	⇻
 tdgv	𪓳
@@ -101863,10 +101896,6 @@ tdhb	𥞘
 tdhc	𠮋
 tdhc	𢼤
 tdhc	𰯿
-tdhc	↼
-tdhc	⇀
-tdhc	⥒
-tdhc	⥓
 tdhd	稧
 tdhd	𭛸
 tdhd	𰦚
@@ -101904,11 +101933,7 @@ tdhp	𢌢
 tdhq	䂓
 tdhq	𧻬
 tdht	𧻂
-tdht	✐
 tdhu	𧺆
-tdhu	➚
-tdhu	➹
-tdhu	⤑
 tdhv	篲
 tdhw	𰷻
 tdhx	䂑
@@ -102106,8 +102131,6 @@ tdmp	𬜎
 tdmp	𱳧
 tdmq	知网
 tdmq	𰦔
-tdms	⍅
-tdms	⍆
 tdmt	𥱙
 tdmt	𮆖
 tdmu	𥏸
@@ -102193,16 +102216,11 @@ tdqk	知名
 tdqk	𥏍
 tdql	𥏵
 tdqn	𫀲
-tdqn	⥼
-tdqn	⥽
 tdqq	𥡠
 tdqq	𥱶
 tdqq	𰰃
 tdqt	香奈儿
-tdqu	↩
-tdqu	↪
 tdqu	➺
-tdqu	➾
 tdqw	𥎯
 tdqw	𣢯
 tdqy	舚
@@ -102279,11 +102297,8 @@ tdtq	𥏌
 tdtr	𠂚
 tdtr	𥏻
 tdtt	𮍼
-tdtt	⥵
 tdtu	知乎
 tdtu	𬑲
-tdtu	←
-tdtu	→
 tdtv	矮
 tdtv	𡠅
 tdtw	𰦣
@@ -102431,7 +102446,6 @@ tdyo	𦧷
 tdys	𦧢
 tdyt	𮅇
 tdyu	𥫵
-tdyu	⤵
 tdyw	生存论
 tdyw	生成论
 tdyx	𥎸
@@ -102723,6 +102737,7 @@ telt	𥃑
 telt	𪾝
 telt	𬜑
 telv	艛
+telw	⎈
 tem	般
 temb	𥬾
 temc	般
@@ -102894,7 +102909,6 @@ tetd	𦨯
 tete	船舶
 tete	𦩔
 tete	𲻞
-tete	⎈
 tetf	航行
 tetf	舴
 tetf	䒀
@@ -104109,7 +104123,6 @@ tgad	𭏀
 tgae	𤯻
 tgae	𬼓
 tgaf	垂
-tgag	⋞
 tgah	䄯
 tgah	𢓄
 tgah	𢕁
@@ -104165,19 +104178,16 @@ tgcf	秷
 tgcf	䇪
 tgcj	箌
 tgcj	𠟅
+tgck	⪳
 tgcq	𬓦
 tgct	𥠽
 tgct	𰐴
-tgct	⪳
 tgct	⪵
 tgcu	𩢫
-tgcu	↡
 tgd	生
 tgd	⽣
 tgdb	𲰬
 tgdb	𨛻
-tgdc	⇂
-tgdc	⇃
 tgdc	⥕
 tgdc	⥙
 tgdd	重大
@@ -104294,7 +104304,6 @@ tgik	𪽄
 tgik	𬕃
 tgip	重演
 tgip	物理学
-tgiq	⌄
 tgit	生活
 tgiu	𮅁
 tgiu	𱥮
@@ -104416,6 +104425,7 @@ tgkt	𫂙
 tgku	䇺
 tgku	𭐞
 tgkw	簌
+tgkw	⨒
 tgky	稶
 tgl	熏
 tglc	𦫯
@@ -104463,7 +104473,6 @@ tgmm	𥢼
 tgmm	𥴹
 tgmn	身不由己
 tgmn	穂
-tgms	⍖
 tgmt	𥠛
 tgmt	𥰡
 tgmt	𥱗
@@ -104512,7 +104521,6 @@ tgqg	𱸐
 tgqh	𥵯
 tgqj	䅀
 tgqj	𥬭
-tgqn	⥿
 tgqq	重金
 tgqt	𢕟
 tgqt	𮅻
@@ -104521,12 +104529,10 @@ tgr	笺
 tgrc	重返
 tgrf	𮅩
 tgrg	𲰩
-tgrg	⪷
 tgri	𫂒
 tgri	𬎺
 tgrm	生抽
 tgrn	生气
-tgrx	⎺
 tgs	秣
 tgsf	翻来覆去
 tgsm	生机
@@ -104547,6 +104553,7 @@ tgth	𤯣
 tgtj	重复
 tgtj	々
 tgtj	𠞏
+tgtk	☮
 tgtl	𤯸
 tgtn	𣬺
 tgtr	生物
@@ -104639,6 +104646,7 @@ tgxg	䇘
 tgxh	䘘
 tgxi	𥱨
 tgxj	管理费
+tgxt	⪷
 tgxu	𤯟
 tgxw	䄺
 tgxw	𢓡
@@ -104654,8 +104662,6 @@ tgyi	魏晋玄学
 tgyn	重启
 tgyq	垂询
 tgyu	𬔵
-tgyu	⤶
-tgyu	⤷
 tgyv	𲰭
 tgyy	征文
 tgyy	𤯰
@@ -104740,8 +104746,6 @@ thdc	𦤚
 thdc	𦤡
 thdc	⥌
 thdc	⥍
-thdc	⥔
-thdc	⥘
 thdd	徘
 thdd	𰪂
 thde	自有
@@ -105382,13 +105386,13 @@ thtr	自我
 thts	𭛹
 thtu	㣠
 thtu	𮶖
-thtu	↑
 thtv	自律
 thtv	𥳭
 thu	𫁰
 thud	片头
 thud	𲅈
 thuj	辠
+thuk	⨬
 thun	自决
 thun	𦤥
 thun	𫅱
@@ -105925,6 +105929,7 @@ tjtj	馫
 tjtj	𧔗
 tjtj	𩡌
 tjtj	𩡐
+tjtk	⨯
 tjtl	篮
 tjtm	𳌂
 tjtn	𣮀
@@ -106059,7 +106064,6 @@ tkgu	和平
 tkgu	☮
 tkgv	簍
 tkgv	䅹
-tkgw	⨋
 tkh	种
 tkh	𰐬
 tkhc	𢼛
@@ -107134,6 +107138,7 @@ tmjt	𢖄
 tmju	𧊃
 tmjw	𠔙
 tmjy	身影
+tmjy	⌅
 tmk	向
 tmkd	向
 tmkg	𭛡
@@ -110322,6 +110327,7 @@ twfj	复仇者联盟
 twfo	𢖣
 twfo	𥤎
 twft	复仇者
+twft	∘
 twfu	符
 twfu	𥟨
 twfv	𮍥
@@ -110351,6 +110357,8 @@ twgd	𥰉
 twgd	𮃍
 twge	篟
 twgf	筌
+twgf	≍
+twgf	⨏
 twgg	𥵋
 twgh	𥰊
 twgh	𬕈
@@ -110369,7 +110377,6 @@ twgj	𭄕
 twgk	答
 twgk	秴
 twgk	㣛
-twgk	≍
 twgk	⨘
 twgk	𱝷
 twgl	𠢡
@@ -111727,11 +111734,11 @@ ubve	𬮵
 ubwc	癊
 ubwd	𭼭
 ubwg	⫑
-ubwk	⫏
 ubwk	𤼒
 ubwt	疗伤
 ubwt	㾻
 ubwy	美联储
+ubwy	⫏
 ubyw	单子论
 uc	冯
 uc	痛
@@ -112209,6 +112216,7 @@ udlf	𮤪
 udlg	郑国
 udlj	𦏕
 udlj	𨌅
+udlk	∓
 udll	𠡶
 udlm	𬱋
 udln	劷
@@ -114357,7 +114365,6 @@ ukgc	问到
 ukgd	冲天
 ukgd	𤶲
 ukgg	𮄰
-ukgh	⨬
 ukgj	总理
 ukgl	⍝
 ukgm	冲刺
@@ -114398,6 +114405,7 @@ ukhy	䇍
 ukhy	𱁊
 ukhy	𲒐
 ukia	总汇
+ukii	≂
 ukip	新史学
 ukit	冲洗
 ukiy	冲浪
@@ -114512,6 +114520,7 @@ ukrg	总兵
 ukrq	兑换
 ukrr	竞拍
 ukry	𤬃
+uksh	☍
 uksi	𤶭
 uksm	总机
 uksr	剖析
@@ -114519,6 +114528,7 @@ uksv	总要
 ukta	部长
 ukta	𬏨
 uktf	竞选
+uktg	≟
 ukth	总算
 uktk	总和
 uktm	冲向
@@ -114659,10 +114669,10 @@ ulk	𤵭
 ulk	𳈑
 ulkd	痂
 ulkd	痐
-ulkg	∓
 ulks	𤹄
 ulku	⥁
 ulkw	瘸
+ulkw	⨓
 ullb	𭄫
 ulld	㿙
 ulli	癳
@@ -115216,8 +115226,6 @@ upd	𬨢
 updc	竤
 updc	𨴵
 updn	𤼂
-updu	￩
-updu	￫
 upec	𬆲
 upeg	竩
 upeg	𤶢
@@ -115237,7 +115245,6 @@ upgh	𠗞
 upgh	𰙪
 upgh	𲵬
 upgn	𭂦
-upgu	￬
 uphi	音视频
 uphn	痯
 uphn	䦡
@@ -115395,6 +115402,8 @@ uqdm	頝
 uqdo	𤺱
 uqdp	将达
 uqdu	奖
+uqdu	￩
+uqdu	￫
 uqdy	姿态
 uqdy	癚
 uqdy	䦲
@@ -115430,6 +115439,7 @@ uqgk	交融
 uqgn	𭺡
 uqgo	将来
 uqgt	𱱩
+uqgu	￬
 uqgx	交互
 uqgy	𭺡
 uqhc	㿰
@@ -115651,7 +115661,6 @@ uqwj	𬁦
 uqwj	𳊯
 uqwk	咨
 uqwk	𠸆
-uqwk	❡
 uqwl	盗
 uqwm	资
 uqwm	資
@@ -116008,7 +116017,7 @@ usub	新闻
 usuf	新西兰
 usuh	新站
 usuj	新意
-usuk	⩈
+usuq	⩈
 usvd	闄
 usvd	𪽳
 usvd	𬮲
@@ -116293,7 +116302,6 @@ utkd	閣
 utkd	𱱓
 utkf	𠱫
 utkg	𠗂
-utkg	≟
 utkh	道路
 utkk	产品
 utkk	道器
@@ -116369,7 +116377,7 @@ utqn	首饰
 utqq	准备金
 utqq	𠗺
 utrg	产后
-utrk	⊱
+utrg	⊱
 utrx	首批
 utsc	产权
 utsc	决策树
@@ -121570,7 +121578,7 @@ wahu	㒘
 wahu	𠐊
 wahx	借此
 waii	供水
-waix	∾
+waii	∾
 waiy	㑈
 waiy	㒑
 waj	借
@@ -121979,6 +121987,7 @@ wcyg	公证
 wcyj	𠋺
 wcyq	公义
 wcyw	公认
+wcyw	♐
 wcyy	公文
 wcyy	𬾄
 wcyy	𮯷
@@ -122042,6 +122051,7 @@ wdgb	华盛顿
 wdgc	做到
 wdgd	倚天
 wdgf	优于
+wdgg	⩾
 wdgj	优惠
 wdgk	做事
 wdgn	𬿯
@@ -123603,6 +123613,7 @@ wgrw	便携
 wgsc	债权
 wgsd	登顶
 wgsg	全栈
+wgsh	☌
 wgsk	便可
 wgst	合格
 wgst	剑桥
@@ -123987,6 +123998,7 @@ wieg	俏
 wifk	𠋜
 wifn	𠎢
 wiga	何兆武
+wigg	⩽
 wigi	偿还
 wigi	𠍀
 wihc	俏皮
@@ -124509,9 +124521,9 @@ wmqy	㑕
 wmqy	㐽
 wmrc	𠎺
 wmsd	登山杖
+wmsf	▩
 wmsg	𲐹
 wmsh	𲐝
-wmss	▩
 wmtf	𡔟
 wmtg	侧重
 wmtg	催生
@@ -125395,7 +125407,6 @@ wqfc	𲭄
 wqfj	㸙
 wqfj	✷
 wqfk	𭕍
-wqfk	⦧
 wqfn	低声
 wqfo	𪄇
 wqfp	𨗾
@@ -125409,6 +125420,7 @@ wqgd	尩
 wqgf	低于
 wqgf	𤕎
 wqgh	低下
+wqgk	⦧
 wqgx	像素
 wqgy	𤤎
 wqgy	𱭊
@@ -125416,6 +125428,7 @@ wqhc	𤿑
 wqhc	𰠍
 wqhf	𥄘
 wqhj	𫵑
+wqhk	⦦
 wqhu	𭶺
 wqhy	𲭀
 wqi	你
@@ -125769,7 +125782,6 @@ wsth	休息
 wsth	何处
 wstk	体积
 wstk	何种
-wstk	☌
 wstl	𰂥
 wstx	体系
 wsty	𪝅
@@ -125805,11 +125817,11 @@ wt	八
 wta	伥
 wtaa	八戒
 wtad	任期
+wtag	⪕
+wtag	⪖
 wtah	佭
 wtah	㐼
 wtah	𬿉
-wtak	⪕
-wtak	⪖
 wtam	𠏤
 wtan	仛
 wtaq	保税区
@@ -125928,7 +125940,6 @@ wtgf	≌
 wtgg	八一
 wtgg	𠇷
 wtgi	𲐰
-wtgk	⋱
 wtgl	働
 wtgo	𬋒
 wtgo	𬿿
@@ -125973,7 +125984,6 @@ wtjy	∀
 wtkf	𱒱
 wtkg	佫
 wtkg	俰
-wtkg	∐
 wtkg	⨿
 wtkh	途中
 wtkh	𫶨
@@ -126065,6 +126075,7 @@ wtsy	叙述
 wtsy	𪝉
 wttc	途径
 wttf	𲙹
+wttk	∐
 wttl	任务
 wttr	作物
 wttt	傻笑
@@ -126102,6 +126113,7 @@ wtwo	䳜
 wtws	任何
 wtwt	任凭
 wtwt	𠎳
+wtwv	∂
 wtww	候选人
 wtww	伤人
 wtww	𫤐
@@ -126138,6 +126150,7 @@ wty	ⅷ
 wty	８
 wty	⼈
 wtya	舒适度
+wtya	⌳
 wtyg	凭证
 wtyg	𠉫
 wtyh	便利店
@@ -127266,9 +127279,9 @@ wwud	从头
 wwud	人头
 wwue	从前
 wwuj	人间
-wwuk	♪
 wwuq	人次
 wwut	人道
+wwut	♪
 wwv	份
 wwve	𱏕
 wwvg	鿗
@@ -127486,8 +127499,6 @@ wxgd	𲐠
 wxgg	𫢏
 wxgh	华政
 wxgm	华丽
-wxgs	⌿
-wxgs	⧶
 wxgu	㑄
 wxhh	伄
 wxhh	𠆺
@@ -127517,6 +127528,7 @@ wxkr	倾听
 wxlg	货车
 wxlk	货架
 wxln	㑃
+wxls	⌿
 wxlt	倾力
 wxlt	㑃
 wxm	货
@@ -127614,6 +127626,7 @@ wyay	𠏛
 wyay	𠐜
 wyb	禽
 wyba	𣍗
+wybb	♊
 wybc	领取
 wybc	禽
 wybc	𠌯
@@ -131443,8 +131456,6 @@ xsh	𭙊
 xsh	𰫼
 xshg	缃
 xshg	緗
-xshw	⨒
-xshw	⨓
 xsie	𦄏
 xsjf	𦅰
 xsjh	𦅰
@@ -131743,7 +131754,6 @@ xtwe	𩞠
 xtwf	组委会
 xtwh	縱
 xtwh	𢐔
-xtwh	⨔
 xtwn	疑似
 xtww	纳税人
 xtwy	𱁈
@@ -131804,9 +131814,9 @@ xudh	𦅝
 xudi	𦅌
 xudk	缮
 xudk	繕
-xudk	⪩
 xudn	𰐛
 xudo	𫄔
+xudt	⪩
 xued	䌬
 xueg	繝
 xuej	𦂒
@@ -131839,8 +131849,8 @@ xuh	㢹
 xuh	𦀓
 xuhh	𩱳
 xuhk	弱点
+xuig	⪦
 xuih	弱小
-xuik	⪦
 xuit	⪨
 xuiy	𦀋
 xuj	弹
@@ -132138,9 +132148,9 @@ xwoy	𰬿
 xwpv	𫄑
 xwpw	纵容
 xwqd	纵然
-xwqk	⎄
 xwqn	纪念馆
 xwqv	纷争
+xwqv	⎄
 xwrf	维持
 xwrg	𦀪
 xwrh	张岱年
@@ -132661,7 +132671,7 @@ xyth	絒
 xyth	縼
 xyth	𰬵
 xytk	编程
-xytw	⎃
+xytk	⎃
 xyul	ゅ
 xyul	ュ
 xyuo	𦆆
@@ -133298,6 +133308,7 @@ ybwd	𱝍
 ybwf	𡭅
 ybwf	𧨽
 ybwg	离合
+ybwg	⊑
 ybwj	𠜇
 ybwo	鶉
 ybwu	㐪
@@ -133586,6 +133597,8 @@ ydjr	𢳁
 ydjw	𢊎
 ydjw	𩇰
 ydkk	变压器
+ydlk	❪
+ydlk	❫
 ydm	斋
 ydma	庆典
 ydmd	𧩤
@@ -133834,7 +133847,6 @@ yffg	詿
 yffh	讲真
 yffh	𧪐
 yffi	庤
-yffk	⋥
 yffn	謣
 yffn	𧫉
 yffn	𰶀
@@ -133847,6 +133859,7 @@ yffq	𨮲
 yfft	读者
 yfft	𧪋
 yffw	𲟎
+yffw	⋥
 yffy	诗
 yffy	詩
 yfgc	讲到
@@ -134021,12 +134034,11 @@ yfvk	诸如
 yfwb	𮘿
 yfwe	褻
 yfwf	记者会
+yfwg	⊒
 yfwi	𲟀
 yfwj	譛
 yfwk	廧
 yfwk	𢋾
-yfwk	⊐
-yfwk	⊒
 yfwm	讃
 yfwn	诸侯
 yfwo	𪁈
@@ -134041,6 +134053,7 @@ yfww	𢋦
 yfwx	𮙉
 yfwy	诗集
 yfwy	𧥱
+yfwy	⊐
 yfxa	主教练
 yfxj	计费
 yfy	讨
@@ -134076,7 +134089,6 @@ ygaq	𧡗
 ygaq	𨭉
 ygat	𪜋
 ygaw	𮮏
-ygbg	⊑
 ygbm	评出
 ygbn	忘不了
 ygbn	庉
@@ -134094,8 +134106,6 @@ ygct	𫍶
 ygd	主
 ygdf	𮀒
 ygdg	𧬩
-ygdk	❪
-ygdk	❫
 ygdm	主页
 ygdm	𩒊
 ygdn	𧨩
@@ -134352,6 +134362,7 @@ ygxj	主旨
 ygxt	主张
 ygxw	𭙚
 ygxx	评比
+ygxx	∎
 ygxy	主编
 ygxy	𧦚
 ygy	𬣡
@@ -134575,6 +134586,7 @@ yii	氷
 yii	𢇤
 yiih	𫢂
 yiij	𢊓
+yiik	⨦
 yiip	词汇学
 yiip	语法学
 yiiv	应当
@@ -137577,9 +137589,9 @@ ys	订
 ys	床
 ys	麻
 ysaa	魔戒
+ysag	⌺
 ysaw	𬣕
 ysbf	𮱜
-ysbi	⍶
 ysbk	⌹
 ysce	𧝺
 yscg	⪣
@@ -137588,13 +137600,13 @@ yscy	⌧
 ysd	𱝃
 ysdb	𳁸
 ysdd	𢉽
-ysdf	▣
 ysdg	𢉽
 ysdk	⍄
+ysdk	⦋
+ysdk	⦌
 ysdn	𳁸
 ysdp	𧭱
 ysdq	⍍
-ysdq	⍙
 ysdq	⟤
 ysdq	⟥
 ysds	⧈
@@ -137618,13 +137630,16 @@ ysgd	㡷
 ysgg	魔王
 ysgg	𧦹
 ysgi	⍌
+ysgk	⍯
 ysgn	𬀎
+ysgu	⍗
 ysh	订
 ysh	訂
 yshd	廂
 yshg	𮘢
 yshh	床上
 yshh	摩卡
+yshi	⍓
 yshk	⊡
 ysht	⫨
 yshu	⍐
@@ -137649,12 +137664,11 @@ yskk	謌
 yskk	𬤐
 yskx	⎅
 yslg	⩟
+yslk	⊞
 yslp	床边
 yslt	魔力
 yslu	⌼
-ysmg	⌺
 ysmq	订购
-ysmx	⍁
 ysmy	䜖
 ysmy	𢋬
 ysmy	𫟢
@@ -137813,9 +137827,12 @@ ystw	⨜
 ysu	𠅅
 ysu	𱣅
 ysud	床头
+ysud	♑
 ysug	麻辣
 ysuj	订单
 ysuj	床单
+ysuk	⊟
+ysuk	⍰
 ysul	魔兽
 ysul	麻痹
 ysuq	麻将
@@ -137834,6 +137851,9 @@ yswq	⍔
 ysww	庲
 ysww	誺
 yswx	订货
+yswx	⍁
+yswx	⧄
+ysxk	⍞
 ysxn	魔幻
 ysy	𮗼
 ysya	认可度
@@ -138583,8 +138603,8 @@ yuud	说着
 yuug	𧪻
 yuuj	𧭘
 yuuj	𧮍
-yuuk	⨲
 yuut	说道
+yuut	⨲
 yuv	谦
 yuvb	说好
 yuvc	𣀃
@@ -138897,6 +138917,7 @@ yw	谁
 ywab	文化节
 ywae	𬣈
 ywaj	夜幕
+ywak	❡
 ywbb	高分子
 ywbm	认出
 ywbn	谁也
@@ -139469,6 +139490,7 @@ yyac	𬤏
 yyad	该项
 yyaf	文革
 yyai	广东
+yyai	⊨
 yyan	文艺
 yyao	謶
 yyao	𧫽
@@ -139741,7 +139763,6 @@ yyqy	议
 yyqy	𧨱
 yyqy	𧩂
 yyqy	𲁤
-yyrb	⊨
 yyru	文摘
 yysa	￭
 yysc	话语权

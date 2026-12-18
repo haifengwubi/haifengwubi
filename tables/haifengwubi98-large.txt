@@ -2902,7 +2902,6 @@ afgt	𩋩
 afgt	𩍉
 afgt	𩍒
 afgu	𩊪
-afgu	⤩
 afgw	鞆
 afgw	䩟
 afgw	𬰥
@@ -3386,6 +3385,7 @@ afsu	东南西北
 afsu	区域覆盖
 afsu	𦳑
 afsu	䒹
+afsu	⤩
 afsw	𩌱
 afsw	𩍊
 afsw	𩍋
@@ -3945,6 +3945,7 @@ agfq	匡远
 agft	攻击者
 agft	东正教
 agft	七都
+agft	⋄
 agfu	䒹
 agfx	散列索引
 agfy	东平直隶州
@@ -4347,7 +4348,6 @@ agsy	擎天柱
 agt	廾
 agta	董事长
 agtb	𬝽
-agtb	⋄
 agtc	⩙
 agtf	七千
 agtg	七年
@@ -11776,6 +11776,7 @@ atgp	𰺷
 atgp	⏊
 atgq	尧
 atgq	东乌珠尔
+atgq	⏅
 atgs	荇
 atgt	荞麦
 atgu	划得来
@@ -11815,6 +11816,7 @@ athp	𨕇
 athp	⏉
 athq	鸦片战争
 athq	七年战争
+athq	⏄
 aths	𦺯
 aths	𲼡
 atht	𦵍
@@ -12390,8 +12392,6 @@ attk	⌔
 atto	散射系数
 atto	散射长度
 attq	𦹞
-attq	⏄
-attq	⏅
 atts	草稿箱
 atts	𧁬
 attt	尧禾
@@ -14198,7 +14198,6 @@ awtb	𦈩
 awtc	花径
 awtc	𩲧
 awtd	𦷡
-awte	♱
 awtf	茶缸
 awtf	花街
 awtf	花罐
@@ -14235,6 +14234,7 @@ awtn	共乐
 awto	区位系数
 awto	花秋
 awtp	共管
+awtp	♱
 awtt	著作等身
 awtu	散货船
 awtu	茶盘
@@ -19997,6 +19997,7 @@ bqim	防锈油
 bqio	防锈涂料
 bqis	防锈漆
 bqis	陶河
+bqis	⍶
 bqit	孤儿消息
 bqiw	隐没
 bqix	陷溺
@@ -21767,6 +21768,7 @@ bweg	隆化县
 bwek	附加
 bwet	险胜
 bwet	聄
+bwex	⍧
 bwf	附
 bwfa	耳朵起茧
 bwfb	坠地
@@ -21823,7 +21825,6 @@ bwgj	𨺢
 bwgk	附带
 bwgk	𦕲
 bwgk	𲲇
-bwgk	⫅
 bwgl	联合王国
 bwgl	𦖬
 bwgm	险遭
@@ -21994,6 +21995,7 @@ bwtj	𨺢
 bwtk	险种
 bwtk	附和
 bwtk	子例程
+bwtk	⫅
 bwtl	附睾
 bwtm	附身
 bwtm	队徽
@@ -22701,7 +22703,6 @@ cbjt	牟取暴利
 cbju	双耳时差
 cbk	𠙸
 cbkc	双子叶植物
-cbkg	⋔
 cbkt	邓川
 cblg	邓国
 cbmj	𲒠
@@ -23588,6 +23589,8 @@ cdtg	鸡犬升天
 cdtg	观其行
 cdtj	巴不得
 cdtk	特有种
+cdtu	⇇
+cdtu	⇉
 cdua	参差
 cdud	𤜎
 cdug	参半
@@ -25911,7 +25914,6 @@ clkk	对胃口
 clla	⩔
 cllg	⩓
 clli	𤜖
-clmk	⨷
 clmm	双鸭山
 clmn	特罗凯
 clmw	马回岭
@@ -25929,6 +25931,7 @@ clqt	㹄
 cltg	特困生
 cltg	双轨制
 cltg	𤛕
+cltk	⨷
 cluf	圅
 clum	𩔞
 clut	双车道
@@ -25957,8 +25960,8 @@ cmbb	马山子
 cmbo	双曲函数
 cmck	观台
 cmdg	观感
-cmdk	⪡
-cmdk	⪢
+cmdg	⪡
+cmdg	⪢
 cmdl	双曲面
 cmdw	观其
 cmdw	双周期
@@ -26145,9 +26148,9 @@ cnb	𱑢
 cnbc	预取
 cnbf	巴陵
 cnbj	巴阳
-cnbk	⫕
 cnbr	特性阻抗
 cnbt	巴隆
+cnbw	⫕
 cnby	预防
 cncf	又惊又喜
 cncf	巴特
@@ -26187,7 +26190,6 @@ cnfg	巴干
 cnfi	预示
 cnfj	预埋
 cnfk	柔嘉
-cnfk	⫖
 cnfm	巴南
 cnfn	柔韧
 cnfn	柔声
@@ -26198,6 +26200,7 @@ cnfq	柔远
 cnft	预考
 cnft	勇敢者
 cnfu	特快专递
+cnfw	⫖
 cnfy	戏剧教育
 cnga	双层规划
 cngb	巴顿
@@ -27225,6 +27228,7 @@ cors	𩧂
 cort	騣
 corw	𩤽
 cory	𩢍
+cosa	⩣
 cosc	参数检验
 cosd	𩦙
 cosd	𩧅
@@ -27996,7 +28000,6 @@ csad	巴格艾日克
 csan	牡林工程公司
 csar	双桥区
 csar	马村区
-csaw	⨎
 csay	马楠苗族
 csay	𢎊
 csbb	台柱子
@@ -28070,6 +28073,7 @@ cstc	双顶径
 cstg	巴西利亚
 cstg	马林科夫
 cstw	通配符
+cstw	⨎
 csty	欢歌笑语
 csu	𠫡
 csu	𣎼
@@ -28109,15 +28113,14 @@ ctbb	双生子
 ctbb	牟子
 ctbc	牟取
 ctbj	对称陀螺
-ctbk	⋐
 ctbn	㸱
 ctbo	特征函数
 ctbo	双重函数
 ctbu	特长隧道
 ctbw	预备队
 ctbw	驳船队
+ctbw	⋐
 ctby	双生子佯谬
-ctca	⤄
 ctcb	巴黎圣母院
 ctce	通行能力
 ctcg	牧马
@@ -28225,7 +28228,6 @@ ctic	圣乔治
 ctii	巴黎学派
 ctik	预备党员
 ctit	双盘浮船
-ctiu	↭
 ctjf	马德里
 ctjf	牧野
 ctjf	𣈊
@@ -28237,7 +28239,6 @@ ctjn	𢢹
 ctjt	双向晶闸管
 ctju	𲾵
 ctkg	𤙑
-ctkg	⨯
 ctkk	牲口
 ctkn	对称中心
 ctkx	双向中继
@@ -28296,7 +28297,6 @@ ctqn	物种多样性
 ctqo	𮬾
 ctqo	𮭁
 ctqs	双管猎枪
-ctqt	⧟
 ctqw	预备铃
 ctrb	特征提取
 ctrb	特征抽取
@@ -28335,7 +28335,6 @@ ctto	特征长度
 cttp	双簧管
 cttr	双向选择
 cttr	特征选择
-cttu	↔
 cttu	⤖
 cttw	预备役
 cttw	圣彼得堡
@@ -28516,6 +28515,7 @@ cuqh	双音多频
 cuqs	马头铺
 cuqt	特立独行
 cuqt	劲头儿
+cuqt	⧟
 curi	巴彦托海
 curk	通道接口
 curk	通道控制器
@@ -28528,7 +28528,6 @@ cusl	𪩱
 cust	观音桥
 cust	马头桥
 cusw	巴彦木仁
-cusw	☍
 cutf	通道街
 cutg	物资管理
 cutg	㹌
@@ -29121,6 +29120,7 @@ cyti	验证算法
 cyti	通讯簿
 cytk	叉积
 cyto	𲞪
+cytu	⨯
 cytx	对话系统
 cytx	戏文系
 cyud	㹍
@@ -29458,6 +29458,8 @@ damy	𤭨
 dan	碟
 dan	𲳉
 dana	奇花异草
+dana	⤔
+dana	⤕
 dane	𥗀
 dane	⤙
 dane	⤚
@@ -30101,6 +30103,8 @@ dcak	𫨄
 dcal	古巴共和国
 dcam	雄黄
 dcan	雄蕊
+dcan	⤛
+dcan	⤜
 dcap	大马营
 dcar	丰台区
 dcar	大观区
@@ -30355,6 +30359,8 @@ dcuq	雄姿
 dcus	⤅
 dcut	矿物资源工程
 dcuu	友善
+dcuu	↞
+dcuu	↠
 dcuw	三通阀
 dcux	夏巴兹
 dcuy	雄辩
@@ -30517,6 +30523,7 @@ ddbv	大限
 ddbw	大队
 ddby	𥑣
 ddca	大戏
+ddca	⤄
 ddcb	大邓
 ddcc	磕磕巴巴
 ddce	还不能
@@ -30537,7 +30544,6 @@ ddcq	存在物
 ddcq	面有难色
 ddct	左右对称
 ddct	⟚
-ddct	⟛
 ddcu	⇔
 ddcw	大难
 ddcw	威斯特法伦
@@ -30629,6 +30635,7 @@ dddo	不厌其烦
 dddo	碱石灰
 dddp	大碗
 dddq	达布达尔
+dddq	⨞
 dddr	飙
 ddds	大厅
 ddds	𰘾
@@ -30817,6 +30824,8 @@ ddga	大武
 ddga	太原武宿综合保税区
 ddgb	大屯
 ddgc	大致
+ddgc	⥧
+ddgc	⥩
 ddgd	大环
 ddgd	套环
 ddgd	𝍐
@@ -31000,6 +31009,7 @@ ddit	碱洗
 ddit	大洛
 ddiu	大洋
 ddiu	大涧
+ddiu	↭
 ddiv	大梁
 ddiw	成矿流体
 ddiw	大汾
@@ -31343,6 +31353,8 @@ ddqb	𬒉
 ddqc	三原色
 ddqc	三基色
 ddqc	套色
+ddqc	⇋
+ddqc	⇌
 ddqd	不期然
 ddqe	大角
 ddqe	大解
@@ -31471,6 +31483,7 @@ ddst	大桥
 ddst	大石桥
 ddst	大成桥
 ddst	大榭
+ddst	⟛
 ddsu	大校
 ddsu	大样
 ddsu	大樟
@@ -31551,6 +31564,7 @@ ddtu	硬磁盘
 ddtu	矿砂船
 ddtu	三面船
 ddtu	大科
+ddtu	↔
 ddtw	大徐
 ddtx	大篆
 ddty	基础知识
@@ -33358,6 +33372,7 @@ dfit	压载水舱
 dfiu	奈
 dfiu	不二法门
 dfiu	奎洋
+dfiu	⤳
 dfiw	硕士学位
 dfiw	辱没
 dfiy	奔流
@@ -33844,6 +33859,7 @@ dgaf	石芫
 dgag	三七
 dgag	石莱
 dgag	㊲
+dgag	≷
 dgah	研
 dgah	硬卧
 dgah	古雅
@@ -33853,15 +33869,12 @@ dgah	𠸙
 dgah	𨲀
 dgai	三藩
 dgai	古荡
-dgai	≳
 dgaj	古墓
 dgaj	硎
 dgaj	㓫
 dgaj	𲕝
 dgak	古惑
 dgak	㕃
-dgak	≷
-dgak	⪆
 dgal	石莲
 dgal	古莲
 dgal	石匣
@@ -33890,12 +33903,14 @@ dgar	𥓨
 dgas	𮁊
 dgat	古董
 dgat	古蓬
+dgat	⪆
 dgau	古蔺
 dgaw	大丽花
 dgaw	石花
 dgaw	古巷
 dgaw	古花
 dgaw	石苍
+dgaw	≳
 dgax	不死药
 dgax	硬药
 dgax	𥓛
@@ -34055,6 +34070,7 @@ dgdt	太平大街
 dgdt	⪊
 dgdu	励磁
 dgdu	硬碰
+dgdu	⥸
 dgdv	三五成群
 dgdv	大事不好
 dgdv	石碌
@@ -34092,7 +34108,6 @@ dgeg	大理县
 dgeg	碃
 dgek	硬腭
 dgek	三架
-dgek	⪈
 dgen	威力
 dgeo	戊型肝炎
 dgep	感受
@@ -34101,6 +34116,7 @@ dgep	𪿯
 dges	成武县张楼
 dget	三毛
 dget	石臼
+dget	⪈
 dgeu	𫯦
 dgew	成武县九女集
 dgew	成武县党集
@@ -34115,8 +34131,6 @@ dgfa	石塔
 dgfa	古塔
 dgfa	三塔
 dgfa	石堰
-dgfa	⌌
-dgfa	⌍
 dgfb	三地
 dgfb	石坡
 dgfb	戊地
@@ -34177,6 +34191,8 @@ dgfk	石鼓
 dgfk	三嘉
 dgfk	三圳
 dgfk	古露
+dgfk	⌌
+dgfk	⌍
 dgfl	有来无回
 dgfl	三雷
 dgfl	古雷
@@ -34325,6 +34341,8 @@ dggq	三万
 dggq	𨫹
 dggs	石末
 dggt	𡚉
+dggt	⋉
+dggt	⋊
 dggu	古来
 dggu	三天两头
 dggu	咸平
@@ -34338,7 +34356,6 @@ dghf	𰋞
 dghg	古
 dghg	𮀗
 dghg	𰿓
-dghg	⪐
 dghh	三步
 dghh	石上
 dghh	三卡
@@ -34353,7 +34370,6 @@ dghk	古战
 dghk	⚂
 dghk	㍛
 dghk	⩼
-dghk	⪎
 dghl	大开眼界
 dghn	𠨷
 dghn	𱳩
@@ -34417,6 +34433,7 @@ dgii	𢦹
 dgij	感温
 dgij	咸湿
 dgik	夸下海口
+dgik	⋱
 dgim	石油
 dgim	大豆油
 dgim	石洞
@@ -34441,6 +34458,8 @@ dgiq	三沟
 dgiq	硬泡
 dgiq	太平沟
 dgiq	达玛沟
+dgiq	⦮
+dgiq	⦯
 dgir	感激
 dgis	三河
 dgis	三湘
@@ -34593,7 +34612,6 @@ dgko	𪉳
 dgko	𮭗
 dgko	𱫢
 dgkq	硬吹
-dgkq	⦠
 dgkr	古史
 dgkr	𥒅
 dgkt	三川
@@ -34603,7 +34621,6 @@ dgkt	𣀣
 dgku	𡘰
 dgku	⇽
 dgku	⇾
-dgku	⥸
 dgkv	𡞣
 dgkw	三只
 dgkw	三唑
@@ -34646,6 +34663,7 @@ dglq	三更罗
 dglr	太平畈
 dglt	原理图
 dglu	三妻四妾
+dglu	➴
 dglw	三轮
 dglw	三界
 dgly	克麦罗沃州
@@ -34718,6 +34736,8 @@ dgna	三民
 dgnb	威慑
 dgnb	古敢
 dgnc	古怪
+dgnc	⥞
+dgnc	⥟
 dgnd	感怀
 dgnd	三居
 dgnf	𣫵
@@ -34803,6 +34823,8 @@ dgos	石磨
 dgot	𰦾
 dgou	威廉
 dgou	石料
+dgou	➘
+dgou	➷
 dgov	有理数
 dgov	石康
 dgov	三唐
@@ -34873,6 +34895,8 @@ dgqa	⥭
 dgqb	𫟫
 dgqc	三色
 dgqc	厉色
+dgqc	↽
+dgqc	⇁
 dgqd	砰然
 dgqe	三角
 dgqe	感触
@@ -34930,6 +34954,7 @@ dgqg	石印
 dgqg	硬鳞
 dgqg	石鱼
 dgqh	厂外
+dgqh	⟓
 dgqi	威尔
 dgqi	石锁
 dgqj	石龟
@@ -34940,6 +34965,8 @@ dgqk	厂名
 dgqk	三锅
 dgqk	石象
 dgqk	石钟
+dgqk	⌞
+dgqk	⌟
 dgqm	古铜
 dgqm	石岛
 dgqm	碳素钢
@@ -34966,8 +34993,6 @@ dgqt	石铁
 dgqt	厫
 dgqt	磝
 dgqt	䦋
-dgqt	⌞
-dgqt	⌟
 dgqt	✎
 dgqu	石镜
 dgqu	𠪶
@@ -34984,6 +35009,7 @@ dgrd	克瓦希涅夫斯基
 dgrf	硬质
 dgrf	有形损耗
 dgrf	大于搜索
+dgrf	❏
 dgrg	袭击后
 dgrg	三皇
 dgrg	石后
@@ -35041,6 +35067,7 @@ dgsg	古本
 dgsg	石槽
 dgsg	古丁
 dgsg	石西
+dgsg	⪎
 dgsh	感想
 dgsh	古朴
 dgsh	有理想
@@ -35083,6 +35110,7 @@ dgst	古桥
 dgst	不来梅
 dgst	三桥
 dgst	太平桥
+dgst	⟙
 dgsu	不一样
 dgsu	石栏
 dgsu	石梯
@@ -35192,6 +35220,8 @@ dgtu	石舫
 dgtu	石船
 dgtu	不击舟
 dgtu	石盘
+dgtu	↘
+dgtu	↙
 dgtv	石笋
 dgtv	古魏
 dgtw	有理等价
@@ -35321,6 +35351,7 @@ dgwg	三剑
 dgwg	三余
 dgwg	古登
 dgwg	石登
+dgwg	⪐
 dgwh	三个
 dgwh	研修
 dgwi	大事化小
@@ -35867,6 +35898,8 @@ dhhf	㪺
 dhhf	𥄓
 dhhg	大眼睛
 dhhg	欺上瞒下
+dhhg	⪃
+dhhg	⪄
 dhhh	不止
 dhhh	契卡
 dhhh	在上
@@ -35877,8 +35910,6 @@ dhhj	𠟰
 dhhk	不占
 dhhk	不虞
 dhhk	𣦚
-dhhk	⪃
-dhhk	⪄
 dhhm	不贞
 dhhm	𩕦
 dhhn	不眠
@@ -35949,6 +35980,8 @@ dhip	不常
 dhip	不学
 dhip	不深
 dhiq	𱏤
+dhiq	⦬
+dhiq	⦭
 dhis	夏河
 dhis	戛洒
 dhit	不少
@@ -36178,6 +36211,8 @@ dhor	𲤁
 dhou	不料
 dhou	㶨
 dhou	㶪
+dhou	➚
+dhou	➹
 dhow	在座
 dhoy	存粮
 dhoy	夏粮
@@ -36221,10 +36256,14 @@ dhpy	𥒔
 dhq	艳
 dhqa	不错
 dhqa	戚氏
+dhqa	⥪
+dhqa	⥬
 dhqb	不怨
 dhqb	𩑋
 dhqc	艳
 dhqc	艳色
+dhqc	↼
+dhqc	⇀
 dhqd	不然
 dhqd	戛然
 dhqe	右上角
@@ -36264,6 +36303,7 @@ dhqq	面目狰狞
 dhqq	𱍚
 dhqt	有点儿
 dhqt	不犯
+dhqt	✐
 dhqu	⤣
 dhqu	⤤
 dhqv	不争
@@ -36331,6 +36371,7 @@ dhss	丰林
 dhss	斯卡林
 dhst	三眼桥
 dhst	夏桥
+dhst	⟘
 dhsu	在校
 dhsu	存栏
 dhsu	𣐇
@@ -36443,6 +36484,8 @@ dhua	不差
 dhua	彗差
 dhub	不闻
 dhuc	艳冶
+dhuc	⥒
+dhuc	⥓
 dhud	不关
 dhud	彗头
 dhud	𠁍
@@ -36484,6 +36527,7 @@ dhut	夏道
 dhut	夏阁
 dhuu	不善
 dhuu	破旧立新
+dhuu	⤑
 dhuv	艳妆
 dhuw	不准
 dhuy	丰门
@@ -36880,7 +36924,6 @@ digg	≰
 digk	大小事
 digk	不济事
 digk	砂囊
-digk	≮
 digq	硄
 digq	𰃍
 digs	⧘
@@ -37780,7 +37823,6 @@ dkdm	𩑲
 dkdm	𫯮
 dkdn	不吐不快
 dkdp	历史研究
-dkdq	⨞
 dkdr	大吹大擂
 dkdu	大吵大闹
 dkdy	大鸣大放
@@ -37838,7 +37880,6 @@ dkgn	大吃一惊
 dkgn	𨱭
 dkgp	历史事实
 dkgq	右列
-dkgt	⟙
 dkgv	𤲽
 dkgw	历史事件
 dkgy	右玉
@@ -37851,7 +37892,6 @@ dkhj	𫯞
 dkhm	𲴆
 dkhn	𲳨
 dkhq	大跌眼镜
-dkht	⟘
 dkhu	三足鼎立
 dkhu	𨀂
 dkhv	右眼
@@ -38217,6 +38257,7 @@ dlgn	基因毒性
 dlgo	泰国政府
 dlgu	面颊
 dlgu	大四平
+dlgu	↴
 dlgw	基因融合
 dlgy	𱴏
 dlh	砗
@@ -38430,6 +38471,7 @@ dlnn	𬒒
 dlnt	奋发
 dlnt	有界性
 dlnu	奋飞
+dlnu	➵
 dlod	面糊
 dlod	面庞
 dlof	大田庄
@@ -38458,6 +38500,8 @@ dlqd	奋然
 dlqi	大连外国语大学
 dlqj	𥖠
 dlqk	奋勉
+dlqk	⦗
+dlqk	⦘
 dlql	面甸
 dlqn	面包
 dlqn	面馆
@@ -38476,8 +38520,6 @@ dlrq	奇置换
 dlrs	三国杀
 dlrs	左轮手枪
 dlrt	三思后行
-dlrt	⎜
-dlrt	⎟
 dlru	不连接
 dlrw	大连接体
 dlry	𠩌
@@ -38500,6 +38542,8 @@ dlth	面片
 dlti	秦蜀行省
 dlti	➤
 dltk	面积
+dltk	⧔
+dltk	⧕
 dltm	面向
 dlto	大田制度
 dlts	胡思乱想
@@ -38541,6 +38585,8 @@ dlwj	𥔅
 dlwl	期思侯国
 dlwn	丰田公司
 dlwq	布罗代尔
+dlwq	⧨
+dlwq	⧩
 dlws	基因分析
 dlwv	面盆
 dlww	大男人
@@ -39533,6 +39579,7 @@ dntg	有性生殖
 dntg	盛年
 dntg	有性繁殖
 dntg	𫻽
+dntg	≢
 dnth	奋发向上
 dnth	成片
 dnth	百尺竿头更进一步
@@ -39541,7 +39588,6 @@ dnti	𡙌
 dnti	𡙥
 dnti	𡭡
 dntk	𡰑
-dntk	≢
 dntl	布局策略
 dntl	𥁫
 dntm	厚壁筒
@@ -40267,13 +40313,7 @@ dpng	百福司
 dpng	达那
 dpng	𮀩
 dpnh	𪿷
-dpnk	⦗
-dpnk	⦘
-dpnk	⧔
-dpnk	⧕
 dpnm	𥖶
-dpnq	⧨
-dpnq	⧩
 dpns	𨲸
 dpnt	确定性
 dpnt	研究性
@@ -40340,7 +40380,7 @@ dpqn	三家馆
 dpqn	𥑀
 dpqn	𪿜
 dpqp	不容忽视
-dpqq	⇪
+dpqp	⇪
 dpqs	丰家铺
 dpqs	石寨铺
 dpqs	𱴑
@@ -40604,6 +40644,7 @@ dqeg	𪠘
 dqeh	确
 dqeh	𮣾
 dqek	三角架
+dqek	⨹
 dqep	布尔加宁
 dqet	不够用
 dqet	勀
@@ -40648,6 +40689,8 @@ dqgo	斯多亚
 dqgq	砍死
 dqgq	𠒐
 dqgs	磔
+dqgs	⍙
+dqgs	⧋
 dqgt	𫀳
 dqgw	不负责任
 dqgy	不名一文
@@ -40719,7 +40762,6 @@ dqly	顾名思义
 dqmd	𮵔
 dqme	三角骨
 dqmg	三岛由纪夫
-dqmk	⨹
 dqmm	克山
 dqmm	确山
 dqmm	奓山
@@ -40730,6 +40772,8 @@ dqms	三角网格
 dqmx	⧌
 dqnc	耐久性试验
 dqnd	𮋃
+dqne	⥼
+dqne	⥽
 dqne	𤯉
 dqnf	硅铝层
 dqnf	硅镁层
@@ -40783,6 +40827,7 @@ dqpq	布鲁塞尔
 dqps	破解补丁
 dqpu	确实
 dqpu	三角视差
+dqpu	➾
 dqpv	𫐦
 dqpw	达尔罕茂明安联合
 dqpw	三角窝
@@ -40857,6 +40902,7 @@ dqtf	𥗦
 dqtg	克制
 dqtg	布尔乔亚
 dqtg	石象生
+dqtg	≜
 dqth	破解版
 dqth	硅钢片
 dqti	𠒭
@@ -40867,7 +40913,6 @@ dqtj	𱴴
 dqtk	不饱和
 dqtk	克氏符号
 dqtk	磁饱和
-dqtk	≜
 dqtk	⨻
 dqtl	破镜重圆
 dqtl	𥂩
@@ -40879,8 +40924,11 @@ dqts	不饱和脂肪酸
 dqts	不饱和聚酯
 dqtt	咸鱼翻身
 dqtt	契尔年科
+dqtt	⟜
 dqtu	不外乎
 dqtu	确乎
+dqtu	↩
+dqtu	↪
 dqtv	基金委
 dqtx	确系
 dqtx	成铁系
@@ -40995,6 +41043,7 @@ drbj	原阳
 drbj	原隰
 drbk	原职
 drbm	愿出
+drbm	⇏
 drbn	𥑉
 drbp	碑院
 drbr	大打出手
@@ -41464,6 +41513,7 @@ drwq	愿你
 drwq	硬质合金
 drwq	三氧化二铁
 drwq	三氧化钼
+drwq	⊶
 drwr	右扶风
 drws	原体
 drwt	原件
@@ -41557,7 +41607,6 @@ dsbc	有机聚合物
 dsbd	石榴子石
 dsbj	不可限量
 dsbk	硫酸阿托品
-dsbk	∤
 dsbm	不想出
 dsbn	太棒了
 dsbn	耍赖皮
@@ -42020,11 +42069,11 @@ dswg	奇侠
 dswg	不整合
 dswg	大哥伦比亚
 dswg	石板凳
+dswg	≁
 dswi	有机化学
 dswj	不可估量
 dswj	奇偶
 dswk	三相分离器
-dswk	≁
 dswo	不可偏废
 dswp	不可分割
 dswr	三板斧
@@ -42433,7 +42482,6 @@ dtii	大禹治水
 dtii	不知深浅
 dtii	≋
 dtik	⋛
-dtik	⪔
 dtim	大和尚
 dtim	邦洞
 dtip	不科学
@@ -42443,6 +42491,7 @@ dtip	故常
 dtip	太和堂
 dtir	帮派
 dtit	大航海
+dtit	⪔
 dtiu	大敌当前
 dtiy	不入流
 dtiy	硇洲
@@ -42497,8 +42546,6 @@ dtlr	硇
 dtls	帮困
 dtlt	不知轻重
 dtlt	有向图
-dtlu	↴
-dtlu	➵
 dtlw	三管轮
 dtlw	大管轮
 dtlw	古生界
@@ -42602,7 +42649,6 @@ dtqk	不知名
 dtqk	故名
 dtqq	大得多
 dtqs	大箕铺
-dtqt	⟜
 dtqu	厚透镜
 dtqu	磁透镜
 dtqw	磁盘镜像
@@ -42735,6 +42781,8 @@ dtuc	𫨕
 dtuc	⥇
 dtud	龙舌兰
 dtud	大舌头
+dtud	←
+dtud	→
 dtug	⥷
 dtuh	期待着
 dtuh	大处着眼
@@ -42759,6 +42807,7 @@ dtut	不知道
 dtut	大生产
 dtut	故道
 dtut	邦彦
+dtut	⥵
 dtuw	⥺
 dtuw	⦳
 dtuw	⦴
@@ -42798,13 +42847,13 @@ dtwg	寿命
 dtwg	不符合
 dtwg	古往今来
 dtwg	不等分裂
+dtwg	≭
 dtwh	磫
 dtwh	𨲧
 dtwi	百科全书派
 dtwk	大竹堡
 dtwk	寿保
 dtwk	𮁇
-dtwk	≭
 dtwl	故入人罪
 dtwm	故仙
 dtwn	百科全书
@@ -42825,6 +42874,7 @@ dtww	不知凡几
 dtww	三种人
 dtww	不等价
 dtww	𬒫
+dtww	⇎
 dtwx	碎片化
 dtwy	大长今
 dtwy	三和集
@@ -43043,8 +43093,6 @@ dufj	𪟉
 dufj	𰅳
 dufk	磁鼓
 dufk	石门二路
-dufk	⋋
-dufk	⋌
 dufl	𥂱
 dufl	𧗑
 dufm	三道坝
@@ -43067,6 +43115,8 @@ duft	有意者
 duft	有产者
 duft	有效过程
 duft	有效直径
+duft	⋋
+duft	⋌
 dufu	有意无意
 dufv	𦫐
 dufw	面部老化
@@ -43241,8 +43291,6 @@ dulj	磳
 dulj	𨲯
 dulk	⨭
 dulk	⨮
-dulk	⨴
-dulk	⨵
 dull	丰产田
 dull	づ
 dull	ヅ
@@ -43253,6 +43301,8 @@ duln	有意思
 dulr	龙门畈
 dult	有效辐射
 dult	有效输入
+dult	⨴
+dult	⨵
 dulw	古北界
 dulw	唇前连合
 duma	三部曲
@@ -44140,7 +44190,6 @@ dwjt	三合星
 dwjt	三斜晶系
 dwjt	𢾜
 dwjt	𭨀
-dwjt	⊶
 dwju	蜝
 dwju	𧉾
 dwjy	春景
@@ -44447,7 +44496,6 @@ dwry	砜
 dwry	㽄
 dwry	𤮓
 dwry	𧬊
-dwsa	⧸
 dwsb	基极
 dwsb	磁偶极子
 dwsc	期权
@@ -44461,6 +44509,8 @@ dwsf	不合格者
 dwsf	大仲村
 dwsf	秦村
 dwsf	綦村
+dwsf	⍅
+dwsf	⍆
 dwsg	基本
 dwsg	斟酌
 dwsg	奏本
@@ -44498,6 +44548,7 @@ dwsw	秦桧
 dwsw	奇偶检验位
 dwsw	砻谷机
 dwsw	硬停机
+dwsw	⨔
 dwsy	基柱
 dwsy	𬒋
 dwt	秦
@@ -44862,11 +44913,11 @@ dwxd	三位编码
 dwxe	基组
 dwxg	基线
 dwxg	三八线
+dwxg	⧸
 dwxi	綦
 dwxi	𭆈
 dwxj	奉旨
 dwxj	基弗
-dwxk	⫻
 dwxm	泰纳
 dwxm	期纳
 dwxn	奉母
@@ -44876,6 +44927,7 @@ dwxo	磁化强度
 dwxq	期约
 dwxs	存储结构
 dwxt	期终
+dwxt	⫻
 dwxu	⤸
 dwxu	⤹
 dwxx	百分比
@@ -45034,14 +45086,15 @@ dxdg	硅线石
 dxdh	大红大紫
 dxdh	龙丰
 dxdk	三缄其口
+dxdk	⦔
 dxdm	不约而同
 dxdm	龙布
 dxdm	𪠌
-dxds	╼
 dxdt	压缩感知
 dxdt	有约在先
 dxdt	龙邦
 dxdx	大红大绿
+dxdx	╼
 dxdy	压缩态
 dxed	龙须
 dxed	𫨢
@@ -45099,7 +45152,6 @@ dxgh	龙政
 dxgh	龙正
 dxgi	三纲五常
 dxgk	压缩带
-dxgk	⦔
 dxgm	布线规则
 dxgp	寿终正寝
 dxgq	龙万
@@ -45253,6 +45305,8 @@ dxpg	龙家
 dxpg	龙宝
 dxpg	大张家
 dxpk	龙宫
+dxpk	⦉
+dxpk	⦊
 dxpo	大张家庄
 dxpp	胡经之
 dxpr	压缩空气
@@ -45301,8 +45355,6 @@ dxsg	基线校正
 dxsg	龙甫
 dxsg	龙西
 dxsi	压缩机油
-dxsk	⦉
-dxsk	⦊
 dxsm	大红柳峡
 dxso	牵引速度
 dxso	大张楼
@@ -45319,6 +45371,7 @@ dxtf	龙廷
 dxtf	龙街
 dxtg	龙年
 dxtg	在线处理
+dxtg	≉
 dxth	砂纸片
 dxth	礙
 dxti	压缩算法
@@ -45331,7 +45384,6 @@ dxto	布线程序
 dxto	牵引种类
 dxts	砂纸条
 dxtt	压缩行程
-dxtt	≉
 dxtu	龙舟
 dxtu	龙船
 dxtu	龙科
@@ -45603,6 +45655,7 @@ dygq	奇文瑰句
 dygs	碎末
 dygu	太平
 dygu	大义灭亲
+dygu	⤵
 dygw	不为瓦全
 dygx	太素
 dygy	三言两语
@@ -53763,6 +53816,7 @@ faca	雨花台区
 fack	塔台
 fack	雨花台
 facq	载物
+facy	⋔
 fada	去芜存菁
 fada	𩅁
 fada	𭏫
@@ -54596,7 +54650,6 @@ fbny	地心
 fbny	进取心
 fbny	坡心
 fboa	坡度
-fboa	⌳
 fbof	南孙庄
 fbog	地精
 fbog	𱘔
@@ -54750,9 +54803,9 @@ fbww	地价
 fbww	卖出价
 fbww	才子佳人
 fbww	𝌄
-fbww	⊊
 fbwy	真子集
 fbwy	南陈集
+fbwy	⊊
 fbxb	地级
 fbxb	超阶级
 fbxf	坡结
@@ -55521,8 +55574,6 @@ fcyy	𮰚
 fd	城
 fd	需
 fd	坏
-fdaa	⤔
-fdaa	⤕
 fdac	塔布勒合特
 fdad	雷达散射截面
 fdad	雷克雅未克
@@ -55736,14 +55787,11 @@ fdgq	𭎅
 fdgs	超大规模
 fdgs	动态带宽分配
 fdgt	动态平衡
-fdgu	➘
 fdgv	雷克瑟姆
 fdgv	㙎
 fdgy	埼玉
 fdgy	塔石瑶族
 fdh	坏
-fdha	⥪
-fdha	⥬
 fdhb	𡔐
 fdhb	𪣋
 fdhf	𭎠
@@ -60538,6 +60586,7 @@ fgrw	士兵
 fgrw	地形气候
 fgrx	十指
 fgsb	二极
+fgsb	≐
 fgsd	干枯
 fgsd	干杯
 fgse	雨棚
@@ -68406,7 +68455,6 @@ frg	垢
 frg	坵
 frg	𡊚
 frga	干热灭菌
-frgb	≐
 frgf	地质环境
 frgg	无所事事
 frgg	堭
@@ -69867,6 +69915,7 @@ ftkf	𭏹
 ftkg	专利号
 ftkg	老饕
 ftkg	垎
+ftkg	⌀
 ftkh	老路
 ftkh	考中
 ftkh	越秀路
@@ -70191,7 +70240,6 @@ ftti	地籍簿
 fttj	都得
 fttk	教程
 fttk	耉
-fttk	⌀
 fttm	老身
 fttm	雾笛
 ftto	专利制度
@@ -71844,7 +71892,6 @@ fwsg	南华西
 fwsg	霍西
 fwsh	耕作机具
 fwsi	才华横溢
-fwsk	⫘
 fwso	过风楼
 fwsr	二分查找
 fwsr	元分析
@@ -71854,6 +71901,7 @@ fwsu	𩂯
 fwsu	𭩥
 fwsw	无人机
 fwsw	鼓风机
+fwsw	⫘
 fwsy	垛
 fwsy	进化速率
 fwsy	雷公柱
@@ -74422,6 +74470,7 @@ gcur	至交
 gcus	至尊
 gcus	至亲
 gcuu	至善
+gcuu	↡
 gcuv	致歉
 gcuw	致冷
 gcuy	平台资本主义
@@ -74755,6 +74804,7 @@ gdgr	事故救援
 gdgs	𣓁
 gdgu	天平
 gdgu	下不来
+gdgu	⇲
 gdgx	表面裂纹
 gdgy	事故死亡率
 gdgy	环斑
@@ -74841,6 +74891,8 @@ gdip	形态学
 gdip	蚕学
 gdip	静磁学
 gdiq	天沟
+gdiq	⦪
+gdiq	⦫
 gdir	两面派
 gdir	死硬派
 gdis	天河
@@ -75108,6 +75160,8 @@ gdqb	𰋡
 gdqc	天色
 gdqc	青灰色
 gdqc	表面色
+gdqc	⇂
+gdqc	⇃
 gdqd	天然
 gdqd	再不然
 gdqe	珠三角
@@ -75118,6 +75172,8 @@ gdqf	武原镇
 gdqg	正三角形
 gdqh	天外
 gdqk	天象
+gdqk	⦠
+gdqk	⦡
 gdqm	环岛
 gdqn	画大饼
 gdqn	天馆
@@ -76737,7 +76793,6 @@ gftt	环境科学系
 gftt	𦔕
 gftu	环境自净
 gftv	𦓽
-gftw	⨏
 gftx	环境系统
 gftx	环境系
 gftx	现场升级
@@ -77035,14 +77090,13 @@ ggdi	瑞亚克洋
 ggdj	一百
 ggdj	五百
 ggdj	Ⅾ
-ggdk	⋉
-ggdk	⋊
 ggdl	一面
 ggdl	球面
 ggdl	致死基因
 ggdl	夷平面
 ggdm	一页
 ggdm	玻璃碳
+ggdm	⎘
 ggdn	一成
 ggdo	五矿
 ggdo	玻璃原料
@@ -77497,6 +77551,7 @@ ggkg	一号
 ggkg	五号
 ggkg	一吨
 ggkg	珸
+ggkg	⫙
 ggkh	一路
 ggkh	球路
 ggkh	五中
@@ -77514,7 +77569,6 @@ ggkk	吞吞吐吐
 ggkk	一品
 ggkk	五品
 ggkk	王口
-ggkk	⫙
 ggkl	𰢅
 ggkm	球员
 ggkm	一员
@@ -78357,6 +78411,7 @@ ghbt	𣀋
 ghbu	下联
 ghbv	下限
 ghbw	下坠
+ghbw	⪽
 ghby	𠀨
 ghcb	𤥸
 ghcc	下双
@@ -78441,7 +78496,6 @@ ghfh	正直
 ghfj	下井
 ghfj	正朝
 ghfj	𲧲
-ghfk	⪾
 ghfl	下雷
 ghfm	正南
 ghfm	下南
@@ -78461,6 +78515,7 @@ ghft	下埠
 ghft	下老
 ghft	𪤶
 ghfv	下雪
+ghfw	⪾
 ghfx	下坳
 ghg	焉
 ghg	㺺
@@ -78569,7 +78624,6 @@ ghif	下洼
 ghig	下潜
 ghig	正兴
 ghig	正光
-ghig	⋖
 ghih	𬆃
 ghii	下水
 ghii	下沙
@@ -78903,7 +78957,6 @@ ghsy	下述
 ghsy	下枋
 ght	政
 ghta	下长
-ghtb	⊼
 ghtd	正逢
 ghtd	政敌
 ghte	政务
@@ -79191,7 +79244,6 @@ gibw	天津队
 giby	𭹢
 gica	玩游戏
 gicg	政治参与
-gici	⍱
 gick	碧流台
 gick	𤦮
 gicq	求欢
@@ -79249,6 +79301,7 @@ gieg	丽水县
 gieg	天水县
 gieg	玉溪县
 gieg	琑
+giei	⍱
 giek	救驾
 giep	求爱
 giet	求胜
@@ -79341,7 +79394,6 @@ giig	下河清
 giii	政治学与行政学
 giii	一渡水
 giij	两河流域文明
-giik	⨦
 giim	青泥洞
 giip	求学
 giip	政治学
@@ -79477,6 +79529,7 @@ gipy	求神
 giqb	天津外国语大学滨海外事学院
 giqd	天津铁厂
 giqe	求解
+giqe	⌄
 giqf	珠港镇
 giqg	𣱊
 giqg	𥛠
@@ -80040,11 +80093,11 @@ gjoh	五里店
 gjoh	平里店
 gjoi	理应
 gjoi	更应
-gjop	╁
 gjos	灭蚊灯
 gjov	理数
 gjow	天蝎座
 gjow	武昌府
+gjow	♏
 gjpe	惠农
 gjpg	更定
 gjpg	理家
@@ -82091,6 +82144,7 @@ gnhc	瑕
 gnhc	𤤏
 gnhc	𰕃
 gnhd	下情上达
+gnhd	⊼
 gnhe	𲯪
 gnhg	瑂
 gnhg	鸦
@@ -82501,6 +82555,7 @@ gofm	晋南
 gofn	豆腐块
 gofo	严塘
 gofp	王庆坨
+gofp	╁
 gofq	烈火真金
 gofs	严霜
 goft	亚都
@@ -83338,10 +83393,6 @@ gqdb	残破
 gqdb	玻尔磁子
 gqdb	𤥕
 gqdc	𭮊
-gqdc	↽
-gqdc	⇁
-gqdc	⥧
-gqdc	⥩
 gqdd	天然碱
 gqdd	𡯝
 gqde	万历
@@ -83879,6 +83930,7 @@ gqna	𣧟
 gqna	𬆕
 gqnb	青岛恒星科技学院
 gqne	𣩍
+gqne	⥿
 gqng	殉情
 gqng	𣧊
 gqng	𪌛
@@ -84795,11 +84847,8 @@ gsdf	素可泰王朝
 gsdf	𩈘
 gsdf	𬰠
 gsdi	青格达湖
-gsdk	⦋
-gsdk	⦌
 gsdm	𩑷
 gsdp	𬎚
-gsdq	⧋
 gsdw	末期
 gsdw	膥
 gsdx	𣚺
@@ -84809,7 +84858,6 @@ gseg	青森县
 gseg	玉树县
 gseg	天柱县
 gseg	玉林县
-gsek	⊞
 gsew	环木脂体
 gsfa	玉林地区
 gsfb	青杠坡
@@ -84923,7 +84971,7 @@ gsnd	一相情愿
 gsnd	两相情愿
 gsne	末尾
 gsng	琴棋书画
-gsnk	⋸
+gsng	⋸
 gsnm	天可怜见
 gsnn	一本书
 gsns	瓦楞屋顶
@@ -85138,10 +85186,10 @@ gtdi	平衡感觉
 gtdj	𮴓
 gtdk	下自成蹊
 gtdk	𤩝
-gtdm	⇟
 gtdp	平行研究
 gtdp	㻱
 gtdq	麦克
+gtdq	⇟
 gtdr	死得其所
 gtdt	下第三系
 gtdu	下笔成章
@@ -85647,6 +85695,7 @@ gttu	救生船
 gttu	球鼻艏
 gttw	救生筏
 gttw	平衡条件
+gttw	⨋
 gttw	𱋩
 gtty	一篇篇
 gtty	𱋌
@@ -85746,10 +85795,10 @@ gtxg	玻利维亚
 gtxg	平行线
 gtxi	𤦰
 gtxk	𤪝
-gtxk	♼
 gtxn	𱋅
 gtxo	麦片粥
 gtxq	列奥纳多
+gtxq	♼
 gtxs	平行结构
 gtxt	𤨨
 gtxu	珻
@@ -86713,9 +86762,9 @@ gvty	𭅍
 gvty	𱮪
 gvty	𱮫
 gvug	天灵盖
-gvuk	✃
 gvuk	𫅞
 gvuv	妻妾
+gvuv	✃
 gvux	妻弟
 gvv	𡿧
 gvvd	一九九三
@@ -86812,8 +86861,6 @@ gwds	敖伦布拉格
 gwdt	青化砭
 gwdu	两全其美
 gwdu	天公不作美
-gwdu	⇇
-gwdu	⇉
 gwdw	五谷丰登
 gwdw	一代不如一代
 gwdw	五谷不分
@@ -87155,6 +87202,7 @@ gwrv	裂谷热
 gwrx	下颌后缩
 gwry	末代皇帝
 gwry	𮴆
+gwsf	⍖
 gwsg	珍本
 gwsg	瓦伦西亚
 gwsg	裂合酶
@@ -87742,6 +87790,8 @@ gydq	一文不名
 gydt	一望而知
 gydt	裂变碎片
 gydu	死记硬背
+gydu	⤶
+gydu	⤷
 gydw	琼斯
 gydw	一文不值
 gydw	开诚布公
@@ -88697,6 +88747,7 @@ hbwc	齡
 hbwc	𪙅
 hbwc	𫠙
 hbwg	𪘠
+hbwg	⊈
 hbwj	齘
 hbwj	𪙮
 hbwk	𪘁
@@ -88704,7 +88755,6 @@ hbwk	𪘒
 hbwk	𪙎
 hbwk	𲎢
 hbwk	⊄
-hbwk	⊈
 hbwn	䶖
 hbwn	𪗗
 hbwo	𮈀
@@ -88717,7 +88767,6 @@ hbwv	𱌜
 hbww	䶨
 hbwy	𪗔
 hbwy	𪘮
-hbwy	⪽
 hbxe	上皮细胞
 hbxi	瞳孔缩小
 hbxj	𪗷
@@ -88909,8 +88958,6 @@ hdg	䀦
 hdgb	𣦫
 hdgb	𨞣
 hdgc	𬆎
-hdgc	⇋
-hdgc	⇌
 hdge	𢒱
 hdge	𦡖
 hdgf	桌面环境
@@ -88935,7 +88982,6 @@ hdgo	𮭘
 hdgp	┡
 hdgp	┩
 hdgq	𲲟
-hdgq	⟓
 hdgq	⧎
 hdgs	龈成形术
 hdgw	𣤠
@@ -89093,6 +89139,8 @@ hdmw	雌雄同体
 hdmy	頉
 hdmy	𥈗
 hdnc	悲惨
+hdnc	⥜
+hdnc	⥠
 hdnd	悲剧
 hdnf	悲愤
 hdnf	悲恸
@@ -89164,6 +89212,8 @@ hdty	䀹
 hdu	狊
 hdu	𰥍
 hduc	悲痛
+hduc	⥔
+hduc	⥘
 hdud	非减
 hduf	悲壮
 hduf	𥇝
@@ -89537,7 +89587,7 @@ hfw	睦
 hfwc	𥋞
 hfwf	睦
 hfwg	歧途
-hfwk	⊉
+hfwg	⊉
 hfws	频域分析
 hfwt	睖
 hfwt	𣥻
@@ -89596,8 +89646,8 @@ hgdg	眼球破裂
 hgdh	𭼃
 hgdi	彪形大汉
 hgdi	𱵜
-hgdk	⎗
 hgdl	凸面
+hgdm	⎗
 hgdn	𭞗
 hgdo	𮇬
 hgdp	忐忑不安
@@ -89859,8 +89909,6 @@ hgkm	𮨜
 hgkn	𮓬
 hgkq	覻
 hgkq	𰴞
-hgkq	⦡
-hgkq	⦦
 hgkr	𣥱
 hgku	䖒
 hgku	𥆖
@@ -90412,7 +90460,6 @@ hhlf	𰥀
 hhlg	上车
 hhlg	卡车
 hhlg	上国
-hhlg	⩑
 hhlh	步甲
 hhlh	𥍗
 hhlh	⢘
@@ -90669,7 +90716,6 @@ hhth	上竹
 hhtj	上篮
 hhtj	上香
 hhtk	上和
-hhtk	⨰
 hhtl	止血
 hhtm	上身
 hhto	上翻
@@ -90822,6 +90868,7 @@ hhxn	眦
 hhxn	𥆢
 hhxq	卡纸
 hhxr	上缴
+hhxr	⌢
 hhxs	𥈐
 hhxt	瞠目结舌
 hhxt	卡乡
@@ -93386,7 +93433,6 @@ hrww	虚拟人
 hrwx	虚拟化
 hrwy	上兵伐谋
 hrxq	𬑦
-hrxr	⌢
 hrxs	䁻
 hrxu	虚拟终端
 hrya	虚拟方式
@@ -93439,7 +93485,6 @@ hsgd	上西天
 hsgg	𥆺
 hsgg	𬑊
 hsgq	盯死
-hsgt	⫧
 hsh	盯
 hsh	𱤼
 hshc	𧇆
@@ -93508,7 +93553,6 @@ hstg	目标管理
 hstj	紫丁香
 hstk	⪮
 hsto	目标程序
-hstw	⨛
 hsu	𣏔
 hsu	𣐥
 hsu	𬂞
@@ -93755,6 +93799,7 @@ htua	𢧶
 htub	𨝘
 htuc	𨝞
 htuc	𥉟
+htud	↑
 htue	睡前
 htuf	虖
 htug	睡行症
@@ -93868,7 +93913,6 @@ hugh	眫
 hugh	𰦀
 hugi	𥉋
 hugi	𥇫
-hugi	≂
 hugk	⎲
 hugk	𥊳
 hugo	非交替烃
@@ -99450,7 +99494,6 @@ igab	𲩎
 igad	清苦
 igad	举荐
 igaf	兴革
-igag	≲
 igag	≶
 igah	清雅
 igah	汧
@@ -99482,6 +99525,7 @@ igat	清规戒律
 igaw	清茶
 igaw	清芬
 igaw	常青花园新区管理委员会
+igaw	≲
 igax	消毒药
 igay	浅
 igay	光芒
@@ -99521,13 +99565,13 @@ igce	清通
 igcf	洷
 igcg	光驱
 igcg	兴马
+igcg	⪋
 igci	𣹳
 igci	𣹭
 igcj	𪶌
 igcj	𭲒
 igck	𣴑
 igck	𪶝
-igck	⪋
 igcn	洛班巴
 igco	水平能见度
 igco	𪃂
@@ -99547,6 +99591,7 @@ igdf	洪玛奈
 igdg	光感
 igdg	辉石
 igdg	𪶍
+igdg	≨
 igdg	𣵍
 igdh	潜在
 igdh	清还
@@ -99562,8 +99607,6 @@ igdi	𣸸
 igdj	㴁
 igdk	𣵞
 igdk	𣾏
-igdk	≨
-igdk	⪉
 igdl	兴奋
 igdl	海平面
 igdl	光面
@@ -99583,12 +99626,12 @@ igdr	兴原
 igds	清奇
 igdt	兴邦
 igdt	兴寿
+igdt	⪉
 igdu	𮰴
 igdu	⥶
 igdw	温带大陆性气候
 igdw	兴泰
 igdw	𬈲
-igdw	⋦
 igdx	潜龙
 igdx	兴龙
 igdy	小碧布依族
@@ -99611,7 +99654,6 @@ igeg	漳平县
 igeg	耀县
 igeg	𲎄
 igeg	𲪯
-igeg	⪇
 igeh	瀞
 igeh	𬈴
 igej	瀦
@@ -99631,6 +99673,7 @@ iges	添彩
 iget	滞胀
 iget	兴胜
 iget	𰛞
+iget	⪇
 igeu	𡭷
 igew	举办
 igew	兴办
@@ -99729,6 +99772,7 @@ iggg	兴替
 iggg	小平王
 iggh	清正
 iggh	𤄵
+iggh	⋖
 iggj	清理
 iggj	潜
 iggj	没天理
@@ -99911,7 +99955,6 @@ igjg	海王星环
 igjg	洹
 igjh	清早
 igjj	𤄉
-igjk	♆
 igjl	澑
 igjm	辉映
 igjn	光电
@@ -99931,6 +99974,7 @@ igjt	光临
 igjt	海王星
 igjt	耀星
 igjt	满天星
+igjt	♆
 igju	满天星斗
 igjv	光照
 igjy	光影
@@ -100064,6 +100108,7 @@ ignt	浅表性
 ignt	兴发
 ignt	流平性
 ignu	满天飞
+ignu	⎚
 igny	潜心
 igny	清心
 igny	光致发光谱
@@ -100329,6 +100374,7 @@ igsf	汪村
 igsg	清醒
 igsg	治理整顿
 igsg	添丁
+igsg	⪍
 igsh	𣲇
 igsj	光棍
 igsj	清查
@@ -100337,7 +100383,6 @@ igsk	光束
 igsk	清歌
 igsk	清整
 igsk	𮳌
-igsk	⪍
 igsk	𣷵
 igsm	光栅
 igsn	水平极性
@@ -100521,6 +100566,7 @@ igww	清人
 igww	活死人
 igww	没事人
 igww	兴谷
+igww	⋦
 igwx	清华
 igwx	光华
 igwx	小型化
@@ -101178,6 +101224,7 @@ ihsg	小梗
 ihsg	泸西
 ihsg	小酌
 ihsg	小西
+ihsg	⋷
 ihsj	小榄
 ihsk	小哥
 ihsk	小可
@@ -101198,6 +101245,7 @@ ihsv	小根
 ihsw	涉枪
 ihsw	小松
 ihsw	小樵
+ihsw	⋾
 ihsx	小楷
 ihsy	小柱
 ihsy	小核
@@ -101855,6 +101903,7 @@ iift	流水过程
 iift	消雾
 iift	溯源堆积
 iift	沙埠
+iift	∼
 iifu	水培
 iifu	湮没无闻
 iifu	𣾙
@@ -101894,6 +101943,7 @@ iigg	水王
 iigg	誉满天下
 iigh	水下
 iigh	水政
+iigh	⍨
 iigi	浙江理工大学
 iigi	济济一堂
 iigi	汉学与中国学
@@ -102063,6 +102113,7 @@ iiim	泄洪洞
 iiin	水泥
 iiin	沙漏
 iiin	活泼泼
+iiin	⌛
 iiio	湿漉漉
 iiio	溶液浓度
 iiio	海水温度
@@ -102823,7 +102874,6 @@ iitk	𣸌
 iitk	𣹇
 iitk	𣾾
 iitk	𪶼
-iitk	⌛
 iitl	𥁲
 iitm	𤅓
 iitn	消消乐
@@ -102856,6 +102906,7 @@ iits	海洋科学与技术
 iits	桬
 iitt	沙
 iitt	滴滴答答
+iitt	⧤
 iitu	潜水艇
 iitu	津津乐道
 iitu	清洁生产
@@ -102880,7 +102931,6 @@ iitx	污水系统
 iitx	测光系统
 iitx	滴灌系统
 iitx	𰈌
-iitx	⧤
 iity	水涨船高
 iity	光滑簇
 iity	潎
@@ -103545,14 +103595,8 @@ ijq	渴
 ijqb	𡭪
 ijqc	混色
 ijqc	𱨱
-ijqd	⦪
-ijqd	⦫
 ijqe	滥觞
 ijqf	𡐀
-ijqg	⦮
-ijqg	⦯
-ijqh	⦬
-ijqh	⦭
 ijqk	𬈌
 ijqk	⦛
 ijqn	温饱
@@ -103832,7 +103876,6 @@ ikgx	水中毒
 ikh	溃
 ikh	汌
 ikhg	𣳄
-ikhg	⋷
 ikhh	沖
 ikhh	𰜪
 ikhj	𰜔
@@ -103851,7 +103894,6 @@ ikhp	瀢
 ikhp	𬉋
 ikhq	𬇡
 ikhu	𲃕
-ikhw	⋾
 ikhy	浞
 ikia	河口港
 ikia	潞江
@@ -105458,7 +105500,6 @@ inti	学习算法
 inti	深层生态学
 intj	𣷋
 intk	活性种
-intk	⎚
 intl	学习策略
 intl	㴵
 intn	小快乐
@@ -106090,7 +106131,6 @@ ipdj	深厚
 ipdj	浓厚
 ipdj	浑厚
 ipdk	𲩵
-ipdk	ъ
 ipdm	学而
 ipdm	掌布
 ipdm	𱨺
@@ -106103,6 +106143,7 @@ ipdr	党原
 ipdr	𤀿
 ipds	温室大棚
 ipdt	掌故
+ipdt	ъ
 ipdw	学期
 ipdw	演奏
 ipdw	常泰
@@ -108017,13 +108058,13 @@ irtf	渒
 irtg	派生
 irtg	流控制
 irtg	水质管理
+irtg	≃
 irth	派息
 irth	小盾片
 irti	清热利湿
 irti	漫反射光
 irtj	法拉利
 irtk	澔
-irtk	≃
 irtl	𭳐
 irtm	漫反射
 irtm	汽笛
@@ -108252,7 +108293,6 @@ isfd	沭城
 isfd	溧城
 isfd	潭城
 isfe	河埒
-isfe	☨
 isff	少林寺
 isff	渣土
 isff	酒坛
@@ -108287,6 +108327,7 @@ isfn	渣场
 isfo	河西走廊
 isfo	河塘
 isfp	酒壶
+isfp	☨
 isfq	渣元
 isfq	𲪸
 isft	当权者
@@ -109030,7 +109071,6 @@ itdk	𭲆
 itdk	𱩺
 itdk	𲪁
 itdk	⋚
-itdk	⪓
 itdl	海面
 itdl	洗面
 itdm	活页
@@ -109058,6 +109098,7 @@ itds	省厅
 itds	𤁰
 itds	𪎤
 itdt	流年不利
+itdt	⪓
 itdu	法律顾问
 itdu	獘
 itdu	𡭟
@@ -109961,6 +110002,7 @@ ittj	洛香
 ittj	海复
 ittk	劣种
 ittk	流行舞蹈
+ittk	⧢
 ittl	活血
 ittn	流行乐
 itto	法律制度
@@ -109975,7 +110017,6 @@ itts	沉积微相
 ittt	水利科学与工程
 ittt	法向入射
 ittt	澓
-ittt	⧢
 ittu	海航
 ittu	洗盘
 ittu	小算盘
@@ -114411,7 +114452,13 @@ jcdh	贤慧
 jcdh	紧蹙
 jcdj	坚厚
 jcdp	贤达
+jcdp	╟
+jcdp	╢
 jcdq	星巴克
+jcdq	╓
+jcdq	╖
+jcdq	╙
+jcdq	╜
 jcdw	蛹期
 jce	肾
 jcee	𧍛
@@ -114567,12 +114614,6 @@ jcru	紧接
 jcsf	竖杆
 jcsh	贤相
 jcsn	景观格局
-jcsp	╟
-jcsp	╢
-jcsq	╓
-jcsq	╖
-jcsq	╙
-jcsq	╜
 jcsv	紧要
 jct	蛑
 jctd	𱢈
@@ -118768,6 +118809,8 @@ jodm	𲊿
 jodp	临床研究
 jodp	旷达
 jodp	显达
+jodp	┠
+jodp	┨
 jodq	┎
 jodq	┒
 jodq	┖
@@ -118878,8 +118921,6 @@ josd	𳀍
 josg	电麻醉
 josi	临床检验诊断学
 joso	颗粒材料
-josp	┠
-josp	┨
 josr	颗粒板
 josr	时序模拟
 joss	䗫
@@ -119370,6 +119411,7 @@ jqhk	晚点
 jqhq	晚餐
 jqht	晚睡
 jqhx	晚些
+jqhx	⦚
 jqhy	时钟频率
 jqhy	𫊰
 jqi	晁
@@ -120313,6 +120355,7 @@ jtga	䗗
 jtgb	𧌋
 jtgb	𰖳
 jtgc	临到
+jtgc	↦
 jtgd	昨天
 jtgd	星系形成
 jtgd	星环
@@ -120640,7 +120683,6 @@ jtqt	星儿
 jtqt	蟠猫
 jtqu	显微镜
 jtqu	显微解剖
-jtqx	⦚
 jtqy	景德镇市
 jtr	蛾
 jtrb	星报
@@ -121762,7 +121804,6 @@ jxat	电缆工程
 jxb	㫐
 jxbj	昆阳
 jxbw	电缆附件
-jxbw	⍧
 jxcj	𫋙
 jxct	昆牧
 jxct	⫤
@@ -131011,7 +131052,6 @@ ksqg	𲍹
 ksqj	𫬕
 ksql	𡂆
 ksqo	𪁣
-ksqv	↹
 ksqw	呵欠
 ksrc	𫪒
 ksrd	𡃎
@@ -133244,6 +133284,7 @@ lagg	軭
 lags	胃切开术
 lags	⧱
 lagt	㪤
+lagu	⧪
 lagw	𠔓
 lagw	𨎩
 lagy	图式理论
@@ -133650,7 +133691,6 @@ lccu	𨋌
 lccv	𡢑
 lccw	𰹚
 lccy	𨊿
-lccy	⦻
 lcdc	𭻒
 lcdl	輽
 lcdp	四通达
@@ -133957,11 +133997,11 @@ ldga	畸形
 ldga	较大型
 ldgc	固玛
 ldgf	囿于
+ldgf	⪫
 ldgg	四大天王
 ldgj	恩惠
 ldgk	輱
 ldgk	𭍩
-ldgk	⪫
 ldgk	⪭
 ldgl	⧂
 ldgn	轗
@@ -133971,6 +134011,7 @@ ldgq	╯
 ldgq	╰
 ldgs	罪大恶极
 ldgs	甲基丙烯酸甲酯
+ldgs	⧃
 ldgt	连成一片
 ldgu	回不来
 ldgu	恩平
@@ -134118,6 +134159,7 @@ ldqd	固然
 ldqf	固镇
 ldqi	默克尔
 ldqj	四大名旦
+ldqk	⨨
 ldqm	四大金刚
 ldqn	黑面包
 ldqo	𮬴
@@ -134647,6 +134689,7 @@ lffi	默示
 lffj	软塌塌
 lffj	黑井
 lffj	墨翰
+lffj	✹
 lffj	𡈥
 lffk	圆鼓鼓
 lffk	𡈉
@@ -134684,6 +134727,7 @@ lfgf	置于
 lfgf	𦥁
 lfgg	黑球
 lfgg	四十一
+lfgg	♚
 lfgh	转正
 lfgj	轰动一时
 lfgk	黑豆
@@ -135336,7 +135380,6 @@ lftp	𰺹
 lftq	转移
 lftr	𱑈
 lfts	黑箱
-lftt	∘
 lftu	转盘
 lftu	转科
 lftu	累进税
@@ -135927,7 +135970,7 @@ lgtg	国行
 lgtg	车行
 lgtg	男青年
 lgtg	图形处理
-lgtg	⦷
+lgtg	▰
 lgth	车牌
 lgtk	车程
 lgtk	囤积
@@ -136074,6 +136117,7 @@ lgyu	国事访问
 lgyu	车旁
 lgyu	四平市铁东区北门
 lgyu	四平市铁东区山门
+lgyu	➥
 lgyy	国文
 lgyy	图形语言
 lgyy	四平市铁东区叶赫满族
@@ -136467,6 +136511,7 @@ lhyn	四望
 lhyn	四户
 lhyt	四族
 lhyu	四旁
+lhyu	➦
 lhyv	甲良
 lhyw	甲亢
 lhyw	四诊
@@ -137173,7 +137218,6 @@ llal	田薯
 llam	田黄
 llap	田营
 llar	毗连区
-llas	⩣
 llat	车辆工程
 llat	田蓬
 llau	𨏺
@@ -137183,6 +137227,7 @@ llbb	辅因子
 llbj	田阳
 llbk	⨸
 llbu	田联
+llcc	⦻
 llcf	四轮驱动
 llck	逻辑驱动器
 llcq	田鸡
@@ -137197,7 +137242,6 @@ lldl	𤴌
 lldm	逻辑页
 lldn	逻辑布局
 lldp	罢黜百家
-llds	⧃
 lldu	➲
 lldy	默默不语
 lldy	𨋳
@@ -137233,6 +137277,7 @@ llft	逻辑运算
 llft	回转直径
 llft	车轮直径
 llft	田埠
+llft	∘
 llfu	默默无闻
 llfy	默默无语
 llfy	默默无言
@@ -137257,6 +137302,7 @@ llgn	逻辑与
 llgn	𤳍
 llgs	囫囵吞枣
 llgs	⍜
+llgt	⦷
 llgu	车辆更新
 llh	䡛
 llhd	𲱊
@@ -137486,7 +137532,6 @@ llss	⦵
 llst	田桥
 llsw	转辙机
 llsw	车辆检修
-llsy	↵
 lltc	田径
 llte	田租
 lltf	田畈街
@@ -137497,13 +137542,14 @@ lltk	田和
 lltk	𨎟
 lltk	𫏾
 lltk	⊺
-lltk	⏎
 lltl	𤴊
 lltl	𦉩
 llto	逻辑程序
 lltr	轮回选择
+lltu	↵
 lltw	轻车简从
 lltw	逻辑移位
+lltw	⏎
 lltx	逻辑系统
 llty	𮝜
 lluc	轻轨交通
@@ -137748,7 +137794,6 @@ lndm	顋
 lndm	𱂲
 lndq	四乙基铅
 lndu	男性不育症
-lndu	➴
 lndw	回收期
 lndw	思春
 lndw	轴心期
@@ -137760,12 +137805,12 @@ lnfb	思坡
 lnfd	图书城
 lnff	罻
 lnfh	軐
-lnfk	♬
 lnfm	思南
 lnfp	思索
 lnfp	思过
 lnfq	思远
 lnft	思考
+lnft	♬
 lnfy	国民教育
 lng	翈
 lng	𨋾
@@ -138343,6 +138388,7 @@ lpxt	连络
 lpxt	国家经贸委
 lpxx	连比
 lpyf	连读
+lpyf	▣
 lpyh	𲘪
 lpyi	𦌟
 lpyj	固定剂
@@ -138693,7 +138739,6 @@ lqrt	𨋊
 lqru	罗拉
 lqrv	软垫
 lqry	𲘡
-lqsa	▢
 lqsc	署名权
 lqsd	软椅
 lqsf	圆金柑
@@ -138805,6 +138850,7 @@ lqyn	𭜪
 lqyp	软膏
 lqyp	转危为安
 lqyp	罗亭
+lqys	▢
 lqyt	软话
 lqyt	罗州
 lqyt	蜀州
@@ -138880,8 +138926,8 @@ lrgd	连接环
 lrgd	𡈁
 lrgf	置换表示
 lrgg	𨍧
-lrgg	✣
 lrgh	𨎉
+lrgk	✣
 lrgm	转换规则
 lrgu	转换开关
 lrh	斩
@@ -138932,6 +138978,8 @@ lrkk	回热器
 lrkk	转接器
 lrkk	四氢呋喃
 lrkk	四氧嘧啶
+lrkk	⎜
+lrkk	⎟
 lrks	四氢叶酸
 lrle	轻手轻脚
 lrlf	胃扭转
@@ -139078,6 +139126,7 @@ lsab	固相萃取
 lsad	困苦
 lsah	园林工具
 lsak	困惑
+lsak	✥
 lsat	轮机工程
 lsat	园林工程
 lsbb	黑林子
@@ -139128,7 +139177,6 @@ lsgf	𦊚
 lsgg	輏
 lsgg	𤱙
 lsgg	𰹍
-lsgg	♚
 lsgh	辅政
 lsgk	四棱豆
 lsgn	𫅉
@@ -139179,7 +139227,6 @@ lskr	思想史
 lskt	𦌉
 lskw	𦌊
 lslg	𤲭
-lslk	✥
 lsll	圃田
 lsll	圃
 lsll	𰣟
@@ -139487,6 +139534,7 @@ lthy	𰺤
 lti	囷
 ltia	罗德洛世
 ltid	辐射源
+ltid	✒
 ltif	输入法
 ltif	图算法
 ltif	国籍法
@@ -139615,13 +139663,13 @@ ltpy	𲰻
 ltqe	图解
 ltqe	转向角
 ltqk	图名
-ltqk	⎆
 ltqm	罗德岛
 ltqm	罗得岛
 ltqp	辐射危害
 ltqs	图钉
 ltqs	𦌫
 ltqt	国务卿
+ltqv	⎆
 ltqy	罗得岛州
 ltqy	罗德岛州
 ltrb	图报
@@ -140548,11 +140596,11 @@ lwuk	软件产品
 lwuq	轮次
 lwuq	团体奖
 lwut	界首
+lwut	♩
 lwuu	𱰪
 lwuw	⩊
 lwuw	⩋
 lwux	软件总线
-lwuy	♩
 lwv	𭍚
 lwve	𡇇
 lwvf	轮奸
@@ -140720,11 +140768,11 @@ lxga	圆弧形
 lxga	连续灭菌
 lxge	连线表
 lxgg	团结一致
-lxgk	⎁
 lxgn	团结一心
 lxgq	累死
 lxgq	累赘
 lxgt	思绪万千
+lxgt	⎁
 lxhg	连续卡环
 lxhh	𮝅
 lxhj	羄
@@ -155201,8 +155249,6 @@ nsce	司可巴比妥
 nscs	𡳨
 nsd	𧟢
 nsdb	飞机故障
-nsdc	⥞
-nsdc	⥟
 nsdg	心术不正
 nsdg	买椟还珠
 nsdg	快速成型
@@ -155244,8 +155290,6 @@ nsgq	异核现象
 nsgq	𦑷
 nsgs	乙酰丙酮
 nsh	忊
-nshc	⥜
-nshc	⥠
 nshd	𱎈
 nshh	怵目
 nshh	异相睡眠
@@ -159001,6 +159045,8 @@ odgp	╆
 odgq	烦死
 odgq	粝
 odgq	𤇃
+odgq	┗
+odgq	┛
 odhb	𤈊
 odhd	𤊴
 odhd	𤋸
@@ -159034,8 +159080,6 @@ odig	数不清
 odig	类光
 odig	庞光
 odij	烦渴
-odik	❮
-odik	❯
 odik	❰
 odik	❱
 odip	粗感觉
@@ -159139,6 +159183,8 @@ odqe	精确解
 odqi	康奈尔大学
 odqi	康克尔
 odqk	类名
+odqk	❮
+odqk	❯
 odqm	库页岛
 odqn	𭴨
 odqn	𢉮
@@ -160670,6 +160716,7 @@ oiij	燃油消耗量
 oiij	𢊓
 oiik	✽
 oiik	❃
+oiik	⨦
 oiio	粉尘浓度
 oiip	应滨
 oiir	应激
@@ -161729,7 +161776,6 @@ ojrs	数量指标
 ojru	焊接
 ojrv	爆热
 ojrx	烛影摇红
-ojsa	❚
 ojse	爆棚
 ojsk	爆速
 ojsw	焊枪
@@ -161747,6 +161793,7 @@ ojtl	𬖮
 ojtn	𤒫
 ojtq	度量衡
 ojts	焊条
+ojts	❚
 ojtt	爆笑
 ojtu	焊盘
 oju	煜
@@ -162007,6 +162054,7 @@ olh	𱹄
 olhd	䊫
 olhf	𥺛
 olhk	烟点
+olhk	⦁
 olhw	烟具
 olhw	𤎏
 olib	烟波
@@ -162049,7 +162097,6 @@ olna	烟民
 olng	𤇆
 olng	𮋒
 olnn	库局
-olnu	➷
 olnv	㐣
 olny	𤋘
 olny	𥻏
@@ -163397,7 +163444,6 @@ opmp	精神财富
 opna	火宫殿
 opnd	𢉂
 opng	迷情
-opnh	⦁
 opnm	迷惘
 opnm	𬖵
 opnn	迷局
@@ -164328,7 +164374,6 @@ osbb	麻陂
 osbd	麻陇
 osbi	广西职业技术大学
 osbi	𤍭
-osbi	⍶
 osbj	麻阳
 osbt	麻孜
 osbu	魔障
@@ -164350,6 +164395,8 @@ osdg	𤋹
 osdi	磨砂
 osdi	广西大学
 osdk	粗枝大叶
+osdk	⦋
+osdk	⦌
 osdl	床面
 osdl	麻面
 osdm	麻布
@@ -164358,7 +164405,6 @@ osdm	𱂖
 osdn	磨成
 osdn	广西布政使司
 osdo	磨矿
-osdq	⍙
 osdt	摩根斯坦利
 osdw	麻木不仁
 osdw	摩斯
@@ -164620,7 +164666,6 @@ osrv	床垫
 osrv	𭚅
 oss	麻
 ossa	𪎙
-ossa	━
 ossb	𦗕
 ossb	𨟖
 ossb	𪎛
@@ -164838,6 +164883,7 @@ osww	庲
 osxa	磨练
 osxa	麻绒
 osxg	麻线
+osxg	━
 osxj	糜费
 osxk	麻绳
 osxl	磨细
@@ -165628,8 +165674,8 @@ ouud	粒状
 ouuf	料斗
 ouuh	𤏽
 ouuk	㷽
-ouuk	⨲
 ouus	火辣辣
+ouut	⨲
 ouuu	𭚎
 ouuy	爆冷门
 ouv	廉
@@ -166529,8 +166575,6 @@ oxdg	鹿厂
 oxdm	庼
 oxdm	廎
 oxdo	烧结矿
-oxdq	┗
-oxdq	┛
 oxdr	鹿原
 oxdw	底比斯
 oxdw	粗线期
@@ -170764,7 +170808,6 @@ pnao	被导工业
 pnap	官营
 pnar	家属区
 pnar	安居区
-pnau	⧪
 pnav	密切
 pnb	𬼛
 pnb	𭁳
@@ -170792,7 +170835,6 @@ pndf	实心砖
 pndf	𡫍
 pndf	𡨢
 pndg	官厂
-pndk	⨨
 pndl	突尼斯共和国
 pndm	密布
 pndn	官成
@@ -170833,7 +170875,6 @@ pnfd	神臂城
 pnff	密封
 pnfg	官圩
 pnfi	官垱
-pnfj	✹
 pnfk	蜜露
 pnfm	官坝
 pnfm	官垌
@@ -170857,13 +170898,10 @@ pngb	官屯
 pngf	𫳬
 pngg	实心球
 pngg	𡩃
-pngg	▰
-pngg	▱
 pngj	寓情于景
 pngk	官吏
 pngk	𡩺
 pngu	⇩
-pngu	➥
 pngw	突发事件
 pngy	补习班
 pngy	定性理论
@@ -170873,7 +170911,6 @@ pnhk	定居点
 pnhq	农民战争
 pnhu	⇧
 pnhu	⇳
-pnhu	➦
 pnhx	𡪥
 pnia	官港
 pnia	密江
@@ -170899,7 +170936,6 @@ pnjg	▯
 pnjj	𧒧
 pnjn	密电
 pnjt	蜜蜂
-pnjy	☏
 pnkf	突发噪声
 pnkg	𡪕
 pnkh	富民路
@@ -170934,7 +170970,6 @@ pnls	寧
 pnlu	𡬗
 pnlu	𮄽
 pnlu	𰍡
-pnlu	⧬
 pnlu	⧭
 pnlv	𭔨
 pnlw	𪧴
@@ -171010,9 +171045,10 @@ pnrb	密报
 pnrc	蜜瓜
 pnrf	密技
 pnrp	密探
+pnrp	✙
+pnrp	✟
 pnrq	家书抵万金
 pnrr	视蛋白
-pnrr	☟
 pnrt	官气
 pnru	密接
 pnrw	官兵
@@ -171047,11 +171083,9 @@ pntg	实习生
 pntg	官制
 pntg	农发行
 pntg	𪧠
-pntg	▭
 pnth	䁇
 pnth	𪾺
 pnti	✑
-pnti	✒
 pntj	蜜
 pntj	𧓫
 pntj	𭄋
@@ -178218,7 +178252,6 @@ pyye	𫀊
 pyye	𲴾
 pyye	≜
 pyyf	祽
-pyyf	⌗
 pyyg	社评
 pyyg	神主
 pyyg	禅语
@@ -178261,6 +178294,7 @@ pyyo	神迹
 pyyp	𮂝
 pyyr	礼义
 pyys	官方文档
+pyys	⌗
 pyyt	福州
 pyyt	神话
 pyyt	神州
@@ -181279,7 +181313,6 @@ qggq	𫚜
 qggr	鲠
 qggs	𱇚
 qggs	𱇭
-qggs	⦤
 qggt	鱼珠
 qggt	𲍓
 qggu	留下来
@@ -181612,6 +181645,7 @@ qgoj	𨫌
 qgol	钱库
 qgom	钱庙
 qgon	𰾪
+qgos	⦤
 qgot	錽
 qgot	𫓸
 qgou	鲕粒
@@ -187734,7 +187768,6 @@ qqkg	铭
 qqkg	鉤
 qqkg	銘
 qqkg	𰽭
-qqkg	⦟
 qqkh	多嘴
 qqkh	金贵
 qqkh	多链路
@@ -191424,6 +191457,7 @@ quqd	铁闪锌矿
 quqe	多姿多彩
 quqe	锐角
 quqe	昏头昏脑
+quqe	⦟
 quqf	铸道针
 quqf	锵
 quqf	鏘
@@ -194493,6 +194527,7 @@ rcrx	挨批
 rcry	反抗
 rcry	𢫺
 rcsa	抬杠
+rcsa	☒
 rcsc	授予权
 rcsd	折叠椅
 rcse	瓜棚
@@ -194529,7 +194564,6 @@ rctm	反身
 rctq	反对称
 rctq	把稳
 rctr	把我
-rcts	☒
 rctt	氢能科学与工程
 rctu	返航
 rctx	热能系
@@ -196468,6 +196502,7 @@ rgab	后节
 rgad	后项
 rgae	扶苏
 rgaf	希吾勒
+rgag	≽
 rgah	后牙
 rgah	挵
 rgah	𭠴
@@ -196478,7 +196513,6 @@ rgak	后燕
 rgan	后世
 rgar	白下区
 rgat	反求工程
-rgat	≽
 rgaw	抹茶
 rgaw	𪏓
 rgaw	≿
@@ -196521,6 +196555,7 @@ rgcj	𦓝
 rgcj	𪮌
 rgck	后台
 rgck	皇台
+rgck	⪴
 rgcn	拉夫桑贾尼
 rgco	撞击参数
 rgcq	热烈欢迎
@@ -196528,7 +196563,6 @@ rgcq	扶欢
 rgcq	㧤
 rgct	㨖
 rgct	𢸩
-rgct	⪴
 rgct	⪶
 rgcv	巵
 rgcy	扎赉特旗
@@ -196552,7 +196586,6 @@ rgdm	抹布
 rgdm	𢶄
 rgdm	𩔇
 rgdm	𱂳
-rgdm	⎘
 rgdn	掭
 rgdo	抹灰
 rgdp	捷达
@@ -196587,7 +196620,6 @@ rgeq	后胸
 rger	𤽖
 rges	后腰
 rget	捷胜
-rget	⪲
 rgeu	后塍
 rgev	后腿
 rgew	抹脸
@@ -197024,6 +197056,7 @@ rgtg	挟制
 rgtg	近两年来
 rgtg	近一年来
 rgtg	后箐
+rgtg	▱
 rgth	后段
 rgth	后一段
 rgtk	打击乐器
@@ -197205,6 +197238,7 @@ rgus	皇亲
 rgus	扶新
 rgus	𫼲
 rgut	后首
+rgut	⪲
 rguw	挟
 rgux	后背
 rgux	皇弟
@@ -197232,7 +197266,6 @@ rgwd	杀一儆百
 rgwd	热带低压
 rgwf	后会
 rgwg	扶余
-rgwi	⋩
 rgwj	热带风暴
 rgwn	后现代性
 rgwn	𢪁
@@ -197251,6 +197284,7 @@ rgwv	扶贫
 rgww	后人
 rgww	接班人
 rgww	手下人
+rgww	⋩
 rgwx	氰化
 rgwx	热裂化
 rgwx	皇华
@@ -198339,7 +198373,6 @@ rjcp	𰊭
 rjd	氜
 rjdb	揭破
 rjdf	殷鉴不远
-rjdf	❏
 rjdg	热电厂
 rjdg	质量感
 rjdh	提挈
@@ -198682,6 +198715,7 @@ rjyp	提亮
 rjyr	投影变换
 rjyt	打电话
 rjyt	抗虫育种
+rjyt	☏
 rjyw	反映论
 rjyw	后果论
 rjyx	反照率
@@ -198986,7 +199020,7 @@ rlad	𰛁
 rlag	摑
 rlah	𢮅
 rlai	摆荡
-rlak	☙
+rlan	☙
 rlay	撂荒
 rlbb	抬轿子
 rlbb	兜圈子
@@ -199061,6 +199095,7 @@ rlgp	𭣌
 rlgq	摆列
 rlgs	氨甲环酸
 rlgu	摆平
+rlgu	⧬
 rlgy	掴
 rlh	押
 rlh	捙
@@ -199524,6 +199559,7 @@ rnbl	拟阵
 rnbm	掘
 rnbm	拨出
 rnbm	所出
+rnbm	⊢
 rnbt	撖
 rnbv	所限
 rnbv	㦾
@@ -201286,7 +201322,6 @@ rqgo	热猝灭
 rqgq	掐死
 rqgq	抵死
 rqgs	搩
-rqgs	⦥
 rqgt	气象万千
 rqgu	换来
 rqgu	按钮开关
@@ -201899,6 +201934,8 @@ rrdp	白达
 rrdq	希拉克
 rrdq	打扑克
 rrdr	誓愿
+rrdr	☜
+rrdr	☞
 rrdt	撒手不管
 rrdt	折寿
 rrdu	𡘭
@@ -201925,7 +201962,6 @@ rren	魄力
 rren	排斥力
 rren	白鼠
 rrep	白边
-rrep	✙
 rreq	白豹
 rres	折腰
 rret	白毛
@@ -202032,6 +202068,7 @@ rrgo	白垩
 rrgq	誓死
 rrgq	折裂
 rrgr	抑扬顿挫
+rrgr	☟
 rrgs	白琳
 rrgu	扳平
 rrgu	氯氮平
@@ -202183,6 +202220,7 @@ rrlf	折转
 rrlf	白团
 rrlg	手推车
 rrlg	措折罗玛
+rrlg	♖
 rrlh	白甲
 rrlh	手指甲
 rrlk	扳回
@@ -202397,8 +202435,6 @@ rrrc	𢴛
 rrrc	𱥘
 rrrd	热插拔
 rrrd	𤾪
-rrrd	☜
-rrrd	☞
 rrrf	白质
 rrrf	皛
 rrrf	皨
@@ -202484,7 +202520,6 @@ rrsi	拍档
 rrsj	𠜽
 rrsn	白杨
 rrso	白楼
-rrsp	✟
 rrsq	白桃
 rrsq	白柳
 rrsr	白皙
@@ -202710,6 +202745,7 @@ rrxg	白线
 rrxg	折线
 rrxg	扫描线
 rrxg	措折强玛
+rrxg	⎺
 rrxi	白纱
 rrxi	䋢
 rrxi	𥾥
@@ -202890,6 +202926,7 @@ rsfp	打过
 rsfp	手机壳
 rsfp	技术博客
 rsfp	技术专家
+rsfp	✝
 rsfr	技术支持
 rsft	投机者
 rsft	投票者
@@ -203553,7 +203590,6 @@ rtds	𣕔
 rtdt	托故
 rtdu	𢵦
 rtdu	𬐇
-rtdu	⇲
 rtdw	杀身成仁
 rtdw	播种期
 rtdw	拉各斯
@@ -203701,6 +203737,7 @@ rtg	气
 rtga	抑制型
 rtga	搬弄
 rtga	控制环节
+rtga	▭
 rtgb	捶击
 rtgc	看得到
 rtgc	搬到
@@ -203941,7 +203978,6 @@ rtkg	﹙
 rtkg	﹚
 rtkg	﹝
 rtkg	﹞
-rtkg	⎀
 rtkh	手中
 rtkh	手足
 rtkh	插嘴
@@ -204132,7 +204168,6 @@ rtpg	手写
 rtpg	接待室
 rtpg	控制室
 rtpg	气室
-rtpk	⦰
 rtpl	后备军
 rtpn	执行官
 rtpn	热稳定性
@@ -204149,6 +204184,7 @@ rtpu	遁入空门
 rtpu	𬐆
 rtpw	气窗
 rtpw	气穴
+rtpw	⦰
 rtpy	托福
 rtpy	插入突变
 rtpy	热稳定剂
@@ -204186,11 +204222,13 @@ rtqq	拖钩
 rtqq	𢴐
 rtqs	托钵
 rtqs	白箬铺
+rtqs	⦥
 rtqt	托儿
 rtqu	反射镜
 rtqu	气管镜
 rtqv	气急
 rtqv	控制键
+rtqv	⌃
 rtqw	拖欠
 rtr	乒
 rtra	播撒
@@ -204345,6 +204383,7 @@ rtti	控制算法
 rtti	反躬自省
 rttj	气得
 rttk	播种
+rttk	⎀
 rttl	气血
 rttl	控制策略
 rttm	插秧
@@ -205801,9 +205840,9 @@ rwae	𭢨
 rwaf	兵革
 rwag	兵戈
 rwag	鬼伞菌素
+rwag	⩰
 rwai	氧化汞
 rwaj	热风幕
-rwak	⩰
 rwal	接合菌
 rwal	白僵菌
 rwap	兵营
@@ -205889,6 +205928,7 @@ rwdf	氧分压
 rwdf	氮化硅
 rwdf	推压
 rwdg	投石
+rwdg	≆
 rwdh	投在
 rwdh	拴在
 rwdh	杀人不眨眼
@@ -205896,7 +205936,6 @@ rwdh	投契
 rwdh	𢰰
 rwdj	氯化石蜡
 rwdk	氧传感器
-rwdk	≆
 rwdl	接合面
 rwdn	扮成
 rwdn	损人不利己
@@ -206394,7 +206433,6 @@ rwtm	投身
 rwtm	投射
 rwtm	投币
 rwtm	推射
-rwtm	⌅
 rwtn	损人利己
 rwtn	氧化稳定性
 rwto	推翻
@@ -206536,15 +206574,14 @@ rwwx	近代化
 rwwy	指令集
 rwwy	𪭢
 rwx	抡
-rwxa	⧷
 rwxb	拾级
+rwxb	⫮
 rwxc	撥
 rwxe	杀伤细胞
 rwxf	𫼧
 rwxf	▧
 rwxj	摊位费
 rwxk	气体继电器
-rwxk	⫮
 rwxm	𲣀
 rwxn	抡
 rwxn	拉伸纪
@@ -207193,7 +207230,6 @@ ryle	𢸬
 rylg	擅
 rylg	护国
 rylg	𢷆
-rylg	♖
 rylh	护甲
 rylh	护罩
 rylk	撤回
@@ -208029,6 +208065,7 @@ sars	𣟿
 saru	格萨拉
 sarv	横扫
 sarx	横批
+sarx	⧷
 sary	枢
 sary	𱣏
 sasa	框框
@@ -209047,6 +209084,7 @@ sdgc	想不到
 sdgc	𮗁
 sdgd	顶天
 sdgf	橱
+sdgf	⋙
 sdgg	棒球
 sdgg	顶替
 sdgg	棋王
@@ -209056,7 +209094,6 @@ sdgi	西太平洋
 sdgk	西大吾
 sdgk	椷
 sdgk	𭪅
-sdgk	⋙
 sdgm	杖责
 sdgn	𣛴
 sdgn	𬅂
@@ -209317,7 +209354,6 @@ sdtg	顶牛
 sdtg	𣒟
 sdth	櫪
 sdtj	要不得
-sdtk	⍯
 sdtp	顶管
 sdtq	柱面透镜
 sdts	极其重要
@@ -209904,7 +209940,6 @@ sfgt	𭪶
 sfgu	想起来
 sfgu	飘来
 sfgu	桂平
-sfgu	⤪
 sfgx	西南夷
 sfgx	栈元素
 sfgy	相干斑
@@ -210262,6 +210297,7 @@ sfst	杜梅
 sfst	杜桥
 sfst	杨嘉桥
 sfsu	楠梓
+sfsu	⤪
 sfsv	植根
 sfsw	标枪
 sfsw	西南桦
@@ -210954,7 +210990,6 @@ sghh	醒目
 sghh	配上
 sghh	醉步
 sghh	𨤌
-sghi	⍨
 sghk	槽点
 sghk	酣战
 sghk	西点
@@ -211765,7 +211800,6 @@ sgtu	本科
 sgtu	整形科
 sgtu	西航
 sgtu	𨠌
-sgtu	⍗
 sgtv	西魏
 sgtv	𨡌
 sgtw	酬答
@@ -212115,8 +212149,8 @@ shbc	相聚
 shbd	相随
 shbd	相承
 shbg	相隔
+shbg	⫃
 shbi	杰斐逊
-shbk	⫃
 shbl	顶点子图
 shbm	想出
 shbm	西卓子山
@@ -212169,10 +212203,10 @@ shfc	相去
 shfd	相城
 shfg	相干
 shfg	相士
+shfg	⫄
 shfh	想起
 shfh	椒盐
 shfh	极目远眺
-shfk	⫄
 shfm	相南
 shfn	相声
 shfn	相违
@@ -212233,7 +212267,6 @@ shhy	𭩦
 shi	椒
 shia	椒江
 shic	椒
-shid	⍓
 shif	想法
 shif	配点法
 shii	相消
@@ -212285,6 +212318,7 @@ shle	㯭
 shlf	椒园
 shlg	相国
 shlg	相畏
+shlg	⩑
 shlh	𣘭
 shlh	𣡣
 shll	櫨
@@ -212426,6 +212460,7 @@ shth	相处
 shti	相簿
 shtj	相得
 shtk	标点符号
+shtk	⨰
 shtm	相向
 shtq	相称
 shtq	相移
@@ -212465,9 +212500,9 @@ shwf	相会
 shwf	相传
 shwg	相合
 shwg	相叙
+shwg	⪁
+shwg	⪂
 shwk	⩭
-shwk	⪁
-shwk	⪂
 shwl	禁止停车
 shwn	相似
 shwn	椃
@@ -212621,9 +212656,9 @@ sifw	检测元件
 sig	榉
 sigb	李源屯
 sigf	相当于
+sigf	⋘
 sigg	西小王
 sigg	榉
-sigk	⋘
 sigl	西洋画
 sigm	Σ
 sigm	ς
@@ -213764,7 +213799,6 @@ skwv	可分
 skww	机器人
 skww	整人
 skww	可人
-skwx	⧄
 skwy	可信
 skwy	速食
 skwy	敕令
@@ -214647,6 +214681,10 @@ sodl	横断面
 sodp	┝
 sodp	┥
 sodq	杰克
+sodq	┍
+sodq	┑
+sodq	┕
+sodq	┙
 sods	林业厅
 sods	横断面调查
 sodt	材料成型及控制工程
@@ -214711,10 +214749,6 @@ soiu	杨米涧
 soiy	𣚠
 sojf	楼里
 sojh	㔄
-sojq	┍
-sojq	┑
-sojq	┕
-sojq	┙
 sojw	可度量化
 soks	𥽹
 sokw	酮康唑
@@ -214813,6 +214847,7 @@ sosu	楼梯
 sosw	棒磨机
 sosy	𪲝
 sot	𰗓
+sotb	∇
 sotf	楼德
 sotf	楼街
 soti	材料科学
@@ -216462,6 +216497,7 @@ ssgo	𬄇
 ssgs	模棱两可
 ssgs	𰘚
 ssgt	植株再生
+ssgt	⫧
 ssgu	𧯴
 ssgx	禁毒
 ssgx	木素
@@ -217078,6 +217114,7 @@ sstu	木材生产
 sstu	𭐧
 sstw	木筏
 sstw	机械制造及其自动化
+sstw	⨛
 sstx	梦系
 sstx	机械系
 sstx	森林生态系统
@@ -217204,6 +217241,7 @@ ssww	棶
 sswx	机械化
 sswx	焚化
 sswx	梦华
+sswx	⧶
 sswy	禁令
 sswy	禁食
 sswy	禁售
@@ -218047,6 +218085,7 @@ suaa	样式
 suab	杆关节
 suab	木头营子
 suac	根状茎
+suac	⤲
 suaf	西北勒
 suag	柱状节理
 suag	西兰蒂亚
@@ -218073,7 +218112,6 @@ suat	校董
 suau	西北英格兰
 suau	⤡
 suau	⤧
-suau	⤲
 suaw	西兰花
 suaw	校花
 suaw	木兰花
@@ -218302,8 +218340,6 @@ sukg	棓
 sukg	㭣
 sukg	𣙎
 sukg	⇌
-sukg	⊟
-sukg	⍰
 sukh	校中
 sukh	西兰路
 sukh	𬃪
@@ -219173,7 +219209,6 @@ swkk	松口
 swkk	检偏器
 swkk	柘岱口
 swkk	𲦕
-swkk	⩬
 swkq	松鸣
 swkq	梲
 swks	椺
@@ -219395,6 +219430,7 @@ swtm	枪身
 swto	相似系数
 swtp	枪管
 swtp	椎管
+swtp	♰
 swts	机箱
 swtu	机舱
 swtu	整体失效
@@ -219419,6 +219455,7 @@ swur	桦郊
 swus	松新
 swuu	检阅
 swuw	检疫
+swuw	⩬
 swux	松北
 swux	松兹
 swuy	西华门
@@ -219904,7 +219941,6 @@ sxjm	𣙿
 sxjm	𬃮
 sxju	根线虫病
 sxke	㯞
-sxkg	⍞
 sxkh	棉纺路
 sxkj	𣚦
 sxkk	棉织品
@@ -220433,7 +220469,6 @@ sywf	核仁
 sywf	椊
 sywn	杭
 sywn	可证伪性
-sywp	♰
 sywr	概率传播
 syws	概率分析
 syws	柱体
@@ -220746,13 +220781,13 @@ taif	长法
 taif	番茄汁
 taig	长兴
 taig	长清
+taig	⋜
 taii	长沙
 taii	升水
 taii	香蕉水
 taii	长水
 taij	升温
 taik	𮆗
-taik	⋜
 taim	香茅油
 taio	血药浓度
 taip	升学
@@ -221055,6 +221090,7 @@ tatg	长征
 tatg	长年
 tatg	长生
 tatg	年薪制
+tatg	⋞
 tath	长处
 tath	升息
 tath	簧片
@@ -222134,8 +222170,6 @@ tdck	敌台
 tdcl	和硕特汗国
 tdcl	科威特国
 tdcl	𭽽
-tdcn	⤛
-tdcn	⤜
 tdcq	生成物
 tdcq	雉鸡
 tdcq	𦧊
@@ -222146,8 +222180,6 @@ tdcs	𥱘
 tdcs	𪿌
 tdct	智慧牧业科学与工程
 tdct	智慧能源工程
-tdcu	↞
-tdcu	↠
 tdcw	私有观念
 tdcw	乌夏巴什
 tdcx	生成对抗网络
@@ -222334,7 +222366,6 @@ tdft	稳压二极管
 tdft	生态地段
 tdft	等压过程
 tdfu	𱷫
-tdfu	⤳
 tdfw	敏感元件
 tdfy	智慧城市
 tdfy	生态城市
@@ -222421,8 +222452,6 @@ tdgu	短
 tdgu	乱来
 tdgu	适来
 tdgu	𥐍
-tdgu	↘
-tdgu	↙
 tdgu	⇺
 tdgu	⇻
 tdgv	𥐇
@@ -222440,10 +222469,6 @@ tdhb	𥞘
 tdhb	𩇫
 tdhc	𠮋
 tdhc	𢼤
-tdhc	↼
-tdhc	⇀
-tdhc	⥒
-tdhc	⥓
 tdhc	𢻨
 tdhc	𩐅
 tdhc	𨛬
@@ -222524,14 +222549,10 @@ tdhq	䂓
 tdhq	𧻬
 tdhq	𩇲
 tdhr	𩇮
-tdht	✐
 tdhu	奥斯卡奖
 tdhu	奥斯卡金像奖
 tdhu	𧺆
 tdhu	𮅁
-tdhu	➚
-tdhu	➹
-tdhu	⤑
 tdhv	篲
 tdhw	智齿
 tdhw	适龄
@@ -223009,8 +223030,6 @@ tdql	𥏵
 tdqn	矫饰
 tdqn	稀有金属
 tdqn	𫀲
-tdqn	⥼
-tdqn	⥽
 tdqn	𥯓
 tdqo	鴁
 tdqo	鴙
@@ -223024,10 +223043,7 @@ tdqs	第三铺
 tdqt	香奈儿
 tdqt	舔狗
 tdqt	自大狂
-tdqu	↩
-tdqu	↪
 tdqu	➺
-tdqu	➾
 tdqw	𥎯
 tdqw	𣢯
 tdqy	舚
@@ -223221,7 +223237,6 @@ tdtt	各有千秋
 tdtt	失而复得
 tdtt	得而复失
 tdtt	𮍼
-tdtt	⥵
 tdtu	知乎
 tdtu	敌舰
 tdtu	适航
@@ -223229,8 +223244,6 @@ tdtu	短简
 tdtu	短舱
 tdtu	朱碌科
 tdtu	矪
-tdtu	←
-tdtu	→
 tdtv	矮
 tdtv	𡠅
 tdtw	第三种人
@@ -223441,8 +223454,6 @@ tdws	舌体
 tdws	𥶺
 tdws	𥷕
 tdws	𣜫
-tdws	⍅
-tdws	⍆
 tdwt	得不偿失
 tdwt	刮伤
 tdwt	生态修复
@@ -223572,7 +223583,6 @@ tdyu	智商
 tdyu	乱说
 tdyu	稳态误差
 tdyu	𥫵
-tdyu	⤵
 tdyu	𮅇
 tdyv	矫诏
 tdyw	第三方支付
@@ -225897,7 +225907,6 @@ tgaf	制革
 tgaf	制鞋
 tgaf	矫形鞋
 tgag	生巧
-tgag	⋞
 tgah	重臣
 tgah	管理工具
 tgah	管形牙
@@ -226023,6 +226032,7 @@ tgcj	𠟅
 tgcj	𥰸
 tgck	舞台
 tgck	禹王台
+tgck	⪳
 tgcm	生死观
 tgcn	生理特性
 tgco	𩢫
@@ -226036,17 +226046,13 @@ tgcr	血型物质
 tgcs	𥮧
 tgct	𥠽
 tgct	𰐴
-tgct	⪳
 tgct	⪵
-tgcu	↡
 tgd	生
 tgd	⽣
 tgdb	𲰬
 tgdc	重码
 tgdc	条形码
 tgdc	循环码
-tgdc	⇂
-tgdc	⇃
 tgdc	⥕
 tgdc	⥙
 tgdd	重大
@@ -226497,7 +226503,6 @@ tgip	生理学家
 tgip	重学
 tgip	管理学家
 tgip	繁殖温室
-tgiq	⌄
 tgir	乐天派
 tgir	循环注气
 tgis	生漆
@@ -226705,6 +226710,7 @@ tgkt	𢖉
 tgku	生殖器疱疹
 tgku	䇺
 tgku	𭐞
+tgkw	⨒
 tgl	舞
 tglb	鄦
 tglb	𬪡
@@ -227051,7 +227057,6 @@ tgqm	重负
 tgqm	舞钢
 tgqn	牛饮
 tgqn	行包
-tgqn	⥿
 tgqo	鴩
 tgqo	鵇
 tgqo	䲼
@@ -227073,6 +227078,7 @@ tgqt	生儿
 tgqt	𢕟
 tgqt	𮅻
 tgqu	先天免疫
+tgqv	↹
 tgqw	𢆘
 tgqw	𣢡
 tgqy	年久
@@ -227095,7 +227101,6 @@ tgrf	𮅩
 tgrg	年后
 tgrg	先来后到
 tgrg	𲰩
-tgrg	⪷
 tgrh	牛排
 tgrh	重排
 tgrh	失掉
@@ -227146,7 +227151,6 @@ tgrw	重拾
 tgrw	牛扒
 tgrw	牛掰
 tgrx	先下手为强
-tgrx	⎺
 tgrx	╲
 tgs	行
 tgsa	简正模式
@@ -227298,6 +227302,7 @@ tgtk	制程
 tgtk	失和
 tgtk	制种
 tgtk	𤚻
+tgtk	☮
 tgtk	𠲱
 tgtl	制备
 tgtl	失血
@@ -227567,7 +227572,6 @@ tgwr	籋
 tgws	繁殖体
 tgws	简正坐标
 tgws	𧗡
-tgws	⍖
 tgwt	制作
 tgwt	重伤
 tgwt	重任
@@ -227657,6 +227661,7 @@ tgxr	征缴
 tgxs	䘘
 tgxt	年终
 tgxt	生疑
+tgxt	⪷
 tgxu	重弹
 tgxu	循环缓冲
 tgxu	生殖细胞瘤
@@ -227736,8 +227741,6 @@ tgyu	年谱
 tgyu	行商
 tgyu	循环衰竭
 tgyu	𬔵
-tgyu	⤶
-tgyu	⤷
 tgyu	𥫻
 tgyv	牛郎
 tgyv	𲰭
@@ -227848,8 +227851,6 @@ thdc	𦤡
 thdc	𠭊
 thdc	⥌
 thdc	⥍
-thdc	⥔
-thdc	⥘
 thdc	𦤁
 thdd	自大
 thdd	徘
@@ -228921,7 +228922,6 @@ thtu	竹简
 thtu	㣠
 thtu	𠗆
 thtu	𮶖
-thtu	↑
 thtv	自律
 thtv	竹笋
 thtv	𩝶
@@ -228955,6 +228955,7 @@ thuj	鼾音
 thuj	辠
 thuk	自问
 thuk	鼻部
+thuk	⨬
 thun	处决
 thun	自决
 thun	𦤥
@@ -230437,6 +230438,7 @@ tjtj	𩡐
 tjtk	复种
 tjtk	向量积
 tjtk	朱日和
+tjtk	⨯
 tjtl	篮
 tjtm	段映射
 tjtm	𳌂
@@ -230775,7 +230777,6 @@ tkgt	籔
 tkgu	和平
 tkgu	☮
 tkgv	簍
-tkgw	⨋
 tkgy	舞蹈班
 tkh	种
 tkh	𰐬
@@ -232529,6 +232530,7 @@ tmjt	𢖄
 tmjw	𠔙
 tmjy	身影
 tmjy	射影
+tmjy	⌅
 tmk	向
 tmkd	向
 tmkf	䈑
@@ -237919,6 +237921,7 @@ tulu	𦩝
 tulv	艛
 tulw	舵轮
 tulw	𥣕
+tulw	⎈
 tum	舰
 tuma	盘曲
 tuma	舟曲
@@ -238344,7 +238347,6 @@ tutu	舴艋
 tutu	舲舫
 tutu	𲻝
 tutu	𲻞
-tutu	⎈
 tutv	科委
 tutv	冬笋
 tutv	各部委
@@ -239494,6 +239496,7 @@ twft	造假者
 twft	备份过程
 twft	等价运算
 twft	徐埠
+twft	∘
 twfu	符
 twfu	颓丧
 twfu	箪食壶浆
@@ -239533,6 +239536,8 @@ twge	篟
 twge	𠢡
 twgf	适合于
 twgf	筌
+twgf	≍
+twgf	⨏
 twgf	䇮
 twgg	签
 twgg	管风琴
@@ -239563,7 +239568,6 @@ twgk	秴
 twgk	㣛
 twgk	𪽆
 twgk	𮅛
-twgk	≍
 twgk	⨘
 twgk	䅮
 twgl	乱作一团
@@ -242449,7 +242453,6 @@ ubwg	⫑
 ubwk	头孢他啶
 ubwk	冷子堡
 ubwk	阈限人口
-ubwk	⫏
 ubwl	竟陵侯国
 ubwq	塑像
 ubwr	逆风
@@ -242466,6 +242469,7 @@ ubwy	美联储
 ubwy	新陈代谢
 ubwy	北陈集
 ubwy	闻集
+ubwy	⫏
 ubxe	间皮细胞
 ubxq	羊皮纸
 ubxu	疲弱
@@ -243029,6 +243033,7 @@ udeg	新丰县
 udeg	新泰县
 udeg	新龙县
 udei	痮
+udek	∓
 uden	美不胜收
 uden	总压力
 udep	关爱
@@ -244036,7 +244041,6 @@ ueka	𱝗
 uekd	痂
 uekf	前叶
 uekg	前吴
-uekg	∓
 uekh	前路
 uekh	前蹄
 uekh	前足
@@ -248108,7 +248112,6 @@ ukgg	𰠔
 ukgh	部下
 ukgh	总政
 ukgh	问政
-ukgh	⨬
 ukgj	总理
 ukgk	问事
 ukgl	⍝
@@ -248164,6 +248167,7 @@ ukig	道路沥青
 ukii	痛哭流涕
 ukii	冲水
 ukii	冰川河流
+ukii	≂
 ukik	冲澡
 ukio	冲淡
 ukip	新史学
@@ -248393,6 +248397,7 @@ uksd	冲顶
 uksf	竞标
 uksf	单口相声
 uksh	竞相
+uksh	☍
 uksi	𤶭
 uksk	竞速
 uksk	美味可口
@@ -248419,6 +248424,7 @@ uktf	竞选
 uktf	痛哭失声
 uktg	总行
 uktg	总重
+uktg	≟
 ukth	总算
 ukth	养路段
 ukth	总段
@@ -248732,6 +248738,7 @@ ulkk	曾口
 ulkr	曾听
 ulks	𤹄
 ulku	⥁
+ulkw	⨓
 ullb	美国国务院
 ulld	曾因
 ulld	㿙
@@ -249798,8 +249805,6 @@ updn	𤼂
 updq	新罕布什尔
 updr	慈禧太后
 upds	美容厅
-updu	￩
-updu	￫
 updw	产褥期
 updy	新罕布什尔州
 upef	将军肚
@@ -249849,7 +249854,6 @@ upgj	逆定理
 upgk	准军事
 upgn	𭂦
 upgr	装神弄鬼
-upgu	￬
 upgx	前寒武纪
 uphh	音视频
 upho	新官上任三把火
@@ -250149,6 +250153,8 @@ uqdp	将达
 uqdp	瓷碗
 uqdu	奖
 uqdu	𤟒
+uqdu	￩
+uqdu	￫
 uqdv	恣肆
 uqdw	将其
 uqdw	关键期
@@ -250262,6 +250268,7 @@ uqgq	新鲜事儿
 uqgt	𱱩
 uqgu	将来
 uqgu	癣
+uqgu	￬
 uqgw	总负责人
 uqgw	道尔顿体
 uqgw	𤕶
@@ -250595,7 +250602,6 @@ uqti	𨷱
 uqtj	酱香
 uqtj	净利
 uqtj	𭼛
-uqtk	❡
 uqtm	净身
 uqtn	将乐
 uqtn	𤺐
@@ -251900,11 +251906,11 @@ usuj	新单
 usuj	闲章
 usuj	新章
 usuj	新韶
-usuk	⩈
 usul	新闸
 usuq	辣椒酱
 usuq	辣酱
 usur	新交
+usur	⩈
 usus	亲亲
 usus	半梦半醒
 usus	新新
@@ -252539,7 +252545,6 @@ utkf	𠱫
 utkg	门牌号
 utkg	着重号
 utkg	𠗂
-utkg	≟
 utkh	道路
 utkh	新航路
 utkh	单行路
@@ -252761,9 +252766,9 @@ utrf	新科技
 utrf	并行搜索
 utrf	装卸搬运
 utrg	产后
+utrg	⊱
 utri	音乐欣赏
 utri	道德哲学
-utrk	⊱
 utro	逆向反应
 utrq	单选按钮
 utrr	道白
@@ -262199,6 +262204,7 @@ waie	黛溪
 waig	借光
 waii	供水
 waii	人工泪液
+waii	∾
 waik	人工混响
 wail	公共汽车
 waim	供油
@@ -262210,7 +262216,6 @@ wait	岱海
 waiu	人工流产
 waiu	八项注意
 waiu	公共汽车站
-waix	∾
 waiy	㑈
 waiy	㒑
 waj	借
@@ -263262,6 +263267,7 @@ wcon	公断
 wcor	𭁜
 wcow	人马座
 wcow	公府
+wcow	♐
 wcox	公鹿
 wcoy	公粮
 wcoy	傌
@@ -263640,6 +263646,7 @@ wdgf	优于
 wdgf	公布于
 wdgg	供大于求
 wdgg	八面玲珑
+wdgg	⩾
 wdgh	伏下
 wdgi	华盛顿大学
 wdgj	优惠
@@ -266380,6 +266387,7 @@ wgo	俨
 wgoa	全烧
 wgoa	斜度
 wgoa	合度
+wgoa	⌳
 wgob	𬪏
 wgoc	倒序
 wgoc	全序
@@ -266696,6 +266704,7 @@ wgsh	倒想
 wgsh	𣥳
 wgsh	𬽣
 wgsh	𱎻
+wgsh	☌
 wgsi	伊夫林省
 wgsk	便可
 wgsk	全速
@@ -266793,6 +266802,7 @@ wgtk	例程
 wgtk	登程
 wgtk	途程
 wgtk	余积
+wgtk	∐
 wgtl	便血
 wgtm	全身
 wgtm	合身
@@ -267979,6 +267989,7 @@ wige	体温表
 wige	分派表
 wigg	人浮于事
 wigg	𠌏
+wigg	⩽
 wigk	化学武器
 wigm	俏丽
 wigo	食少事烦
@@ -269494,6 +269505,7 @@ wmru	侧撞
 wmsd	登山杖
 wmsf	侧枝
 wmsf	仙村
+wmsf	▩
 wmsg	𲐹
 wmsh	𲐝
 wmsi	贪赃枉法
@@ -269501,7 +269513,6 @@ wmsq	仙桃
 wmsr	侧板
 wmsr	侧柏
 wmss	仙林
-wmss	▩
 wmst	仙桥
 wmsv	侧根
 wmsy	仙术
@@ -270741,7 +270752,6 @@ wqfi	伏尔塔瓦河
 wqfj	八角井
 wqfj	✷
 wqfk	𭕍
-wqfk	⦧
 wqfn	低声
 wqfo	低塘
 wqfq	像元
@@ -270771,6 +270781,7 @@ wqgf	低于
 wqgg	伍尔夫
 wqgh	低下
 wqgh	𠈞
+wqgk	⦧
 wqgl	𫣔
 wqgn	𱏚
 wqgo	𪝨
@@ -270787,6 +270798,7 @@ wqhg	倒钩卡环
 wqhh	低频
 wqhj	𫵑
 wqhk	低点
+wqhk	⦦
 wqhv	人多眼杂
 wqhw	低龄
 wqhx	分外眼红
@@ -272082,7 +272094,6 @@ wsti	贪婪算法
 wstj	休得
 wstk	体积
 wstk	何种
-wstk	☌
 wstl	𰂥
 wstn	风格各异
 wsto	何愁
@@ -272221,12 +272232,12 @@ wtad	几项
 wtaf	人造革
 wtaf	凭藉
 wtag	人身攻击
+wtag	⪕
+wtag	⪖
 wtah	㐼
 wtah	𬿉
 wtai	作东
 wtai	全科医学
-wtak	⪕
-wtak	⪖
 wtal	侮蔑
 wtam	侨英
 wtan	八世
@@ -272528,7 +272539,6 @@ wtgj	风行一时
 wtgj	𠉳
 wtgk	件事
 wtgk	傻事
-wtgk	⋱
 wtgl	作画
 wtgm	𠏤
 wtgn	𪜓
@@ -272970,7 +272980,6 @@ wtke	作别
 wtkg	八号
 wtkg	佫
 wtkg	俰
-wtkg	∐
 wtkg	⨿
 wtkh	八路
 wtkh	人生路
@@ -273498,6 +273507,7 @@ wtwv	八分
 wtwv	体积分
 wtwv	全微分
 wtwv	八岔
+wtwv	∂
 wtww	候选人
 wtww	伤人
 wtww	几人
@@ -276215,7 +276225,6 @@ wwuj	优化问题
 wwuj	人意
 wwuj	几个问题
 wwuk	合作部
-wwuk	♪
 wwum	仙风道骨
 wwun	个体差异
 wwuo	价值判断
@@ -276235,6 +276244,7 @@ wwus	偷闲
 wwut	人道
 wwut	谷道
 wwut	凤凰北街
+wwut	♪
 wwuu	耸立
 wwuu	从善
 wwuu	人立
@@ -276438,7 +276448,6 @@ wwxi	集体经济
 wwxi	个体经济
 wwxj	伙食费
 wwxj	仓储费
-wwxk	∺
 wwxn	伦
 wwxn	从母
 wwxn	公分母
@@ -276452,6 +276461,7 @@ wwxt	倾倒综合征
 wwxu	人弹
 wwxw	风华绝代
 wwxw	优化组合
+wwxw	∺
 wwxx	人缘
 wwxx	仔仔细细
 wwxx	愈伤组织
@@ -276628,6 +276638,7 @@ wxeq	体细胞
 wxeq	领细胞
 wxeq	佐细胞
 wxes	华彩
+wxes	⌿
 wxet	化用
 wxet	㑃
 wxeu	体细胞杂交
@@ -276680,8 +276691,6 @@ wxgk	佛事
 wxgm	华丽
 wxgo	华严
 wxgq	货殖
-wxgs	⌿
-wxgs	⧶
 wxgt	佛珠
 wxgu	华来
 wxgx	华夷
@@ -283861,8 +283870,6 @@ xsh	𰫼
 xshg	缃
 xshg	緗
 xshs	终极目标
-xshw	⨒
-xshw	⨓
 xsid	红枫湖
 xsid	纳木湖
 xsie	𦄏
@@ -284597,7 +284604,6 @@ xtwg	缝合
 xtwg	张登
 xtwh	縱
 xtwh	𢐔
-xtwh	⨔
 xtwn	疑似
 xtwn	𲟘
 xtwq	绣像
@@ -284730,10 +284736,10 @@ xudf	弹压
 xudg	𰬊
 xudg	⪧
 xudk	缓冲存储器
-xudk	⪩
 xudl	纵剖面
 xudq	弗兰克
 xudt	绕道而行
+xudt	⪩
 xudw	弹奏
 xudw	缓冲期
 xudw	结冰期
@@ -284806,11 +284812,11 @@ xuhk	弹着点
 xuhs	弹道目标
 xuib	缓冲池
 xuig	弱光
+xuig	⪦
 xuih	弱小
 xuii	纯净水
 xuii	弱水
 xuii	缓冲溶液
-xuik	⪦
 xuip	弹道学
 xuis	母亲河
 xuit	⪨
@@ -285413,11 +285419,11 @@ xwpx	给它
 xwqa	缑氏
 xwqd	纵然
 xwqg	给钱
-xwqk	⎄
 xwqn	纪念馆
 xwqs	组合钢模板
 xwqu	强化免疫
 xwqv	纷争
+xwqv	⎄
 xwrc	强人所难
 xwrd	纷扰
 xwrd	线偏振
@@ -286466,6 +286472,7 @@ xyth	絒
 xyth	縼
 xyth	𰬵
 xytk	编程
+xytk	⎃
 xytm	纹身
 xytn	弦乐
 xyto	编译程序
@@ -286474,7 +286481,6 @@ xytq	统称
 xytt	统御
 xytt	统计算符
 xytv	编委
-xytw	⎃
 xytx	统计系
 xyty	编入
 xyty	比率智商
@@ -287281,6 +287287,7 @@ ybwc	离子化合物
 ybwf	敦仁
 ybwf	𡭅
 ybwf	𧨽
+ybwg	⊑
 ybwj	𠜇
 ybwk	敦促
 ybwl	义阳侯国
@@ -287822,6 +287829,8 @@ ydkk	变感器
 ydkw	旋磁器件
 ydld	主基因
 ydlf	𧩤
+ydlk	❪
+ydlk	❫
 ydln	放大转发
 ydlr	语码转换
 ydm	斋
@@ -288554,7 +288563,6 @@ yffj	诗刊
 yffj	𧮚
 yffk	讨喜
 yffk	高超声速飞行器
-yffk	⋥
 yffk	𧪆
 yffl	言者无罪
 yffl	主动运输
@@ -288586,6 +288594,7 @@ yfft	齐干吉迭
 yfft	𧪋
 yffu	诗境
 yffw	言无二价
+yffw	⋥
 yffy	诗
 yffy	詩
 yffy	䜕
@@ -288951,10 +288960,9 @@ yfwe	褻
 yfwf	记者会
 yfwf	诗会
 yfwg	讨债
+yfwg	⊒
 yfwh	永无休止
 yfwk	刘二堡
-yfwk	⊐
-yfwk	⊒
 yfwl	高城侯国
 yfwm	诗仙
 yfwn	诸侯
@@ -288990,6 +288998,7 @@ yfwx	诸佛
 yfwx	𮙉
 yfwy	诗集
 yfwy	谢坝仡佬族
+yfwy	⊐
 yfxa	主教练
 yfxc	诗经
 yfxc	讲经
@@ -289079,7 +289088,6 @@ ygay	𬣡
 ygay	𬢣
 ygbb	主子
 ygbb	这下子
-ygbg	⊑
 ygbm	评出
 ygbm	语出
 ygbm	评聘
@@ -289116,8 +289124,6 @@ ygdg	𧬩
 ygdh	主存
 ygdi	主泵
 ygdi	文武砂
-ygdk	❪
-ygdk	❫
 ygdl	主面
 ygdl	主平面
 ygdm	主页
@@ -289573,6 +289579,7 @@ ygxw	请给
 ygxx	评比
 ygxx	语丝
 ygxx	方形丝
+ygxx	∎
 ygxy	主编
 ygxy	𧦚
 ygy	𧥱
@@ -295226,6 +295233,7 @@ ys	订
 ys	谭
 ys	谏
 ysaf	齐格勒
+ysag	⌺
 ysal	调速范围
 ysap	高桥营
 ysar	主校区
@@ -295246,10 +295254,10 @@ yscy	⌧
 ysdd	高楼大厦
 ysdd	主极大
 ysde	主要有
-ysdf	▣
 ysdg	方柱石
 ysdi	京杭大运河
 ysdk	⍄
+ysdk	⍯
 ysdn	𳁸
 ysdp	调查研究
 ysdp	𧭱
@@ -295264,6 +295272,7 @@ ysdw	调整期
 ysdw	主桥基
 ysed	变本加厉
 yseg	高要县
+ysek	⊞
 ysen	高可用性
 yser	扁桃腺
 yset	高可用
@@ -295298,10 +295307,12 @@ ysgi	⍌
 ysgk	调整带
 ysgl	高速列车
 ysgn	𬀎
+ysgu	⍗
 ysh	订
 ysh	訂
 yshg	𮘢
 yshi	望梅止渴
+yshi	⍓
 yshk	颏顶点
 yshk	⊡
 yshq	订餐
@@ -295359,14 +295370,12 @@ yslg	谏
 yslg	諫
 yslp	主权国家
 yslu	⌼
-ysmg	⌺
 ysmm	刻木山
 ysmm	谭山
 ysmn	𧧒
 ysmp	主要内容
 ysmq	订购
 ysmt	文森峰
-ysmx	⍁
 ysmy	䜖
 ysmy	𫟢
 ysnf	高速层
@@ -295442,6 +295451,8 @@ ysud	望柱头
 ysui	放松疗法
 ysuj	订单
 ysuj	主要问题
+ysuk	⊟
+ysuk	⍰
 ysus	订亲
 ysuu	订阅
 ysuu	订立
@@ -295470,11 +295481,14 @@ yswv	诺森伯兰郡
 ysww	订价
 ysww	誺
 yswx	订货
+yswx	⍁
+yswx	⧄
 yswy	词概念
 ysxd	高速缓存
 ysxe	调查组
 ysxk	文本编辑器
 ysxk	文档级别
+ysxk	⍞
 ysxq	订约
 ysxt	文档编制
 ysxy	文本细读
@@ -295519,6 +295533,7 @@ ytai	旌东
 ytaj	谢幕
 ytaj	主管药师
 ytak	诱惑
+ytak	❡
 ytal	方程式赛车
 ytal	试管苗
 ytam	高黎贡山
@@ -298595,6 +298610,7 @@ yyah	文臣
 yyah	调试工具
 yyai	设计艺术学
 yyai	文东
+yyai	⊨
 yyal	认识世界
 yyam	文英
 yyan	文艺
@@ -299141,7 +299157,6 @@ yyqu	诡计多端
 yyqy	诡谲多变
 yyr	议
 yyrb	𧧣
-yyrb	⊨
 yyrc	謧
 yyrd	论文抄袭
 yyrf	文质

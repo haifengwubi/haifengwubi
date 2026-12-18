@@ -14,7 +14,7 @@ Linux 版直接用系统自带的码表引擎：IBus 的 ibus-table 和 Fcitx5 �
 | 状态栏符号 | 海（上游原有） | 海98 |
 | 图标 | `wubi-haifeng86.svg`，深蓝底 | `wubi-haifeng98.svg`，深红底 |
 
-IBus 码表就是提交给上游 ibus-table-chinese 的那一份，逐字节相同，编译方法也与上游相同（`ibus-table-createdb -n … -s …`）。所以不论从哪里装，系统里都只有一个“海峰五笔86”，已经添加的输入源、自造词（`~/.local/share/ibus-table/tables/wubi-haifeng86-user.db`）和设置都通用。上游的规矩是不收 CJK 兼容表意文字（见 [ibus-table#76](https://github.com/kaio/ibus-table/issues/76)），IBus 码表因此少了含这些字的条目（86 版 1,163 条，98 版 1,056 条），其余与中词库逐条相同。发行版里没有 Fcitx5 的海峰五笔，Fcitx5 码表与主码表的中词库逐条相同。
+IBus 码表就是提交给上游 ibus-table-chinese 的那一份，逐字节相同，编译方法也与上游相同（`ibus-table-createdb -n … -s …`）。所以不论从哪里装，系统里都只有一个“海峰五笔86”，已经添加的输入源、自造词（`~/.local/share/ibus-table/tables/wubi-haifeng86-user.db`）和设置都通用。IBus、Fcitx5 码表都与主码表的中词库逐条相同。主码表本来就不收与统一汉字重复的 1,002 个 CJK 兼容汉字，与上游的规矩一致（见 [ibus-table#76](https://github.com/kaio/ibus-table/issues/76)）；兼容汉字区里 U+FA0E 等 12 个本身就是统一汉字，不与任何字重复，照收。发行版里没有 Fcitx5 的海峰五笔。
 
 ## 本项目的安装包
 

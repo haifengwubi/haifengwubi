@@ -1,0 +1,125 @@
+name: 临时：探查发行版的海峰五笔包
+
+on: push
+
+jobs:
+  deb:
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ['ubuntu:22.04', 'ubuntu:24.04', 'ubuntu:26.04', 'debian:12', 'debian:13', 'debian:sid']
+    runs-on: ubuntu-latest
+    container: ${{ matrix.image }}
+    steps:
+      - name: probe
+        shell: bash
+        run: |
+          export DEBIAN_FRONTEND=noninteractive
+          . /etc/os-release; echo "=== $PRETTY_NAME"
+          apt-get update -qq >/dev/null
+          apt-cache policy ibus-table-wubi ibus-table ibus fcitx5 fcitx5-table fcitx5-table-extra fcitx5-chinese-addons 2>&1 | grep -E '^[a-z0-9]|Candidate'
+          echo "=== show"; apt-cache show ibus-table-wubi 2>&1 | grep -E '^(Package|Version|Source|Maintainer|Depends|Recommends|Suggests|Replaces|Conflicts|Breaks|Provides|Installed-Size|Architecture)'
+          echo "=== rdepends"; apt-cache rdepends ibus-table-wubi 2>&1 | head -20
+          cd /tmp
+          if apt-get download ibus-table-wubi >/dev/null 2>&1; then
+            echo "=== contents"; dpkg-deb -c ibus-table-wubi_*.deb | awk '{print $3, $6, $7, $8}'
+            dpkg-deb -e ibus-table-wubi_*.deb ctl; for f in ctl/*; do echo "--- $f"; cat "$f"; done
+            apt-get install -y -qq ibus-table-wubi >/dev/null 2>&1
+            echo "=== installed"; dpkg -l | awk '/^ii/ && /ibus|python3 |sqlite/ {print $2, $3}'
+            python3 - <<'PY'
+          import sqlite3, glob
+          for p in sorted(glob.glob('/usr/share/ibus-table/tables/*.db')):
+              db = sqlite3.connect('file:%s?mode=ro' % p, uri=True)
+              attrs = dict(db.execute('select attr,val from ime'))
+              n = db.execute('select count(*) from phrases').fetchone()[0]
+              idx = [r[0] for r in db.execute("select name from sqlite_master where type in ('index','table')")]
+              print(p, n, idx, {k: attrs.get(k) for k in ('name', 'name.zh_cn', 'uuid', 'serial_number', 'icon', 'symbol', 'status_prompt', 'language_filter', 'license', 'dynamic_adjust', 'description')})
+          PY
+            echo "=== icons"; ls -la /usr/share/ibus-table/icons | grep -i -E 'haifeng|jidian'
+            echo "=== metainfo"; ls /usr/share/metainfo /usr/share/appdata 2>/dev/null | grep -i -E 'haifeng|wubi|ibus-table'
+            echo "=== triggers"; for f in /var/lib/dpkg/info/ibus*.triggers; do echo "--- $f"; cat "$f"; done
+            ls /var/lib/dpkg/info | grep -E '^ibus'
+            echo "=== table.xml"; cat /usr/share/ibus/component/table.xml
+            dpkg -S /usr/share/ibus-table/icons/wubi-haifeng86.svg /usr/share/ibus-table/tables/wubi-haifeng86.db 2>&1
+            ls -la /usr/share/ibus-table/tables/
+          fi
+          echo "=== fcitx5-table-extra"
+          apt-get download fcitx5-table-extra >/dev/null 2>&1 && dpkg-deb -c fcitx5-table-extra_*.deb | awk '{print $6}' | grep -E 'inputmethod/|table/'
+          echo "=== fcitx5-table"
+          apt-cache show fcitx5-table 2>&1 | grep -E '^(Package|Version|Source|Depends)'
+          apt-get download fcitx5-table >/dev/null 2>&1 && dpkg-deb -c fcitx5-table_*.deb | awk '{print $6}' | head -40
+          apt-cache search --names-only 'fcitx5-table' 2>&1
+
+  rpm-fedora:
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ['fedora:42', 'fedora:43', 'fedora:44', 'fedora:rawhide']
+    runs-on: ubuntu-latest
+    container: ${{ matrix.image }}
+    steps:
+      - name: probe
+        shell: bash
+        run: |
+          . /etc/os-release; echo "=== $PRETTY_NAME"
+          dnf --version | head -2
+          dnf -q -y makecache >/dev/null 2>&1
+          dnf -q repoquery --qf '%{name} %{evr} %{arch}\n' 'ibus-table-chinese*' ibus-table ibus 'fcitx5-table*' 'fcitx5-chinese-addons*' 2>&1 | sort -u
+          P=ibus-table-chinese-wubi-haifeng
+          echo "=== files"; dnf -q repoquery -l $P
+          for k in provides requires obsoletes conflicts recommends supplements; do echo "=== $k"; dnf -q repoquery --$k $P; done
+          for k in whatrequires whatrecommends whatsuggests whatsupplements; do echo "=== $k"; dnf -q repoquery --$k $P; done
+          echo "=== base files"; dnf -q repoquery -l ibus-table-chinese
+          echo "=== base requires"; dnf -q repoquery --requires ibus-table-chinese
+          echo "=== jidian files"; dnf -q repoquery -l ibus-table-chinese-wubi-jidian
+          cd /tmp && dnf -q -y download $P ibus-table-chinese >/dev/null 2>&1; for f in *.rpm; do echo "--- scripts $f"; rpm -qp --scripts --triggers --filetriggers $f; done
+          echo "=== comps"; dnf -q group info chinese-support 2>&1 | grep -i -E 'haifeng|wubi|table|Default|Optional|Mandatory' | head -30
+          dnf -q -y install $P >/dev/null 2>&1
+          python3 - <<'PY'
+          import sqlite3, glob
+          for p in sorted(glob.glob('/usr/share/ibus-table/tables/*.db')):
+              db = sqlite3.connect('file:%s?mode=ro' % p, uri=True)
+              attrs = dict(db.execute('select attr,val from ime'))
+              n = db.execute('select count(*) from phrases').fetchone()[0]
+              idx = [r[0] for r in db.execute("select name from sqlite_master where type in ('index','table')")]
+              print(p, n, idx, {k: attrs.get(k) for k in ('name', 'name.zh_cn', 'uuid', 'serial_number', 'icon', 'symbol', 'language_filter', 'license', 'dynamic_adjust')})
+          PY
+          echo "=== ibus rpm file triggers"; rpm -q --filetriggers ibus ibus-table 2>&1 | head -40
+          echo "=== fcitx5-table-extra"; dnf -q repoquery -l fcitx5-table-extra | grep -E 'inputmethod/'
+
+  rpm-opensuse:
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ['opensuse/tumbleweed', 'opensuse/leap:15.6', 'opensuse/leap:16.0']
+    runs-on: ubuntu-latest
+    container: ${{ matrix.image }}
+    steps:
+      - name: probe
+        shell: bash
+        run: |
+          . /etc/os-release; echo "=== $PRETTY_NAME"
+          zypper -n --gpg-auto-import-keys refresh >/dev/null 2>&1
+          zypper -n se -s 'ibus-table*' 'fcitx5-table*' 2>&1
+          cd /tmp
+          for P in $(zypper -n --no-refresh se 'ibus-table-chinese*' 2>/dev/null | awk -F'|' 'NR>3 {gsub(/ /, "", $2); print $2}' | sort -u | grep -i -E 'wubi|^ibus-table-chinese$'); do
+            echo "=== $P"
+            zypper -n --no-refresh download $P >/dev/null 2>&1
+            f=$(find /var/cache/zypp/packages -name "$P-[0-9]*.rpm" | head -1)
+            [ -n "$f" ] || continue
+            rpm -qpl "$f"; echo "--- relations"; rpm -qp --provides --obsoletes --conflicts --requires "$f"; echo "--- scripts"; rpm -qp --scripts --triggers --filetriggers "$f"
+          done
+
+  arch:
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      - name: probe
+        shell: bash
+        run: |
+          pacman -Sy --noconfirm >/dev/null
+          pacman -Si ibus-table-chinese ibus-table fcitx5-table-extra 2>&1 | grep -E '^(Name|Version|Provides|Depends On|Conflicts With|Replaces)'
+          pacman -Fy --noconfirm >/dev/null 2>&1
+          pacman -Fl ibus-table-chinese | grep -i -E 'haifeng|jidian|metainfo'
+          pacman -Sw --noconfirm ibus-table-chinese >/dev/null 2>&1; for f in /var/cache/pacman/pkg/ibus-table-chinese-*.pkg.tar.zst; do bsdtar -tf "$f" | grep -E '^\.'; bsdtar -xOf "$f" .INSTALL 2>/dev/null; done
+          pacman -Fl fcitx5-table-extra | grep inputmethod/

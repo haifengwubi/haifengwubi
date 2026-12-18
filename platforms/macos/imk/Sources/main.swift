@@ -108,7 +108,7 @@ func selftest() -> Int32 {
     let probes = [("86", "itxu", "海"), ("86", "ggtt", "五笔"), ("98", "itxy", "海"), ("98", "ggte", "五笔")]
     var failed = false
     // 各档条数须与主码表一致：无词库只留单字，小词库 18,231 条词组，中词库 72,034 条，大词库 172,648 条
-    let expected: [String: [Int]] = ["86": [121_233, 139_464, 193_267, 293_881], "98": [125_492, 143_723, 197_526, 298_140]]
+    let expected: [String: [Int]] = ["86": [120_083, 138_314, 192_117, 292_731], "98": [124_448, 142_679, 196_482, 297_096]]
     for version in ["86", "98"] {
         let table = CodeTables.table(version)
         let counts = Lexicon.menuOrder.map { table.count(lexicon: $0) }

@@ -9,7 +9,9 @@
 四档的单字完全相同；无词库 ⊂ 小词库 ⊂ 中词库 ⊂ 大词库：较小一档每个编码下的全部条目，按原先后出现在较大一档里，
 多出来的全是词组。macOS、Windows 输入法在设置里四档可选；Linux 的 IBus、Fcitx5 码表用中词库。
 Linux 版的标识与发行版 ibus-table-chinese 里的海峰五笔相同（wubi-haifeng86、wubi-haifeng98）：IBus 码表就是提交给
-上游的那一份，与它逐字节相同（照上游规矩不含 CJK 兼容表意文字）；Fcitx5 码表与主码表逐条相同。
+上游的那一份，与它逐字节相同；IBus、Fcitx5 码表都与主码表的中词库逐条相同。
+主码表不收与统一汉字重复的 CJK 兼容汉字（1,002 个，一经 Unicode 规范化就变成对应的统一汉字，校验时拦下）；
+兼容汉字区里 U+FA0E 等 12 个本身就是统一汉字，照收。
 造词正码表（tables/zhengma86.txt、tables/zhengma98.txt）每行“字<Tab>正码”，用户自造词时按它取码。
 各平台的码表全部由本脚本生成，生成物一律不要手改。
 
@@ -59,6 +61,21 @@ TIERS = ('none', 'small', 'medium', 'large')          # 档位 0–3：无词库
 TIER_NAMES = {'none': '无词库', 'small': '小词库', 'medium': '中词库', 'large': '大词库'}
 
 
+def is_dup_compat(ch):
+    """与某个统一汉字重复的 CJK 兼容汉字：有规范分解，一经规范化（NFC 等）就变成那个统一汉字。
+
+    兼容汉字区里 U+FA0E、FA0F、FA11 等 12 个没有分解，本身就是统一汉字，不在此列。
+    """
+    return 'CJK COMPATIBILITY IDEOGRAPH' in unicodedata.name(ch, '') and bool(unicodedata.decomposition(ch))
+
+
+def check_word(word, where):
+    for ch in word:
+        if is_dup_compat(ch):
+            raise TableError('%s 含重复的兼容汉字 %s（U+%04X），它与 %s（U+%04X）规范等价，码表不收'
+                             % (where, ch, ord(ch), unicodedata.normalize('NFC', ch), ord(unicodedata.normalize('NFC', ch))))
+
+
 def load(variant, tier='medium'):
     """读入某一档的主码表，返回 [(编码, 字词), ...]，保持文件顺序。"""
     path = ROOT / 'tables' / ('haifengwubi%s-%s.txt' % (variant, tier))
@@ -76,6 +93,7 @@ def load(variant, tier='medium'):
                 raise TableError('%s:%d 编码不合法：%r' % (path.name, n, code))
             if not word or word != word.strip(' ') or '\r' in word:
                 raise TableError('%s:%d 字词为空或首尾有空格：%r' % (path.name, n, word))
+            check_word(word, '%s:%d' % (path.name, n))
             rows.append((code, word))
     return rows
 
@@ -91,6 +109,7 @@ def load_zhengma(variant):
                 raise TableError('%s:%d 应为“字<Tab>正码”' % (path.name, n))
             if parts[0] in zm:
                 raise TableError('%s:%d 字重复：%s' % (path.name, n, parts[0]))
+            check_word(parts[0], '%s:%d' % (path.name, n))
             zm[parts[0]] = parts[1]
     return zm
 
@@ -253,11 +272,6 @@ def ibus_head(v):
         maxkey=MAX_CODE, keys=VALID_KEYS, rules=RULES_IBUS)
 
 
-def has_compat(word):
-    """含 CJK 兼容表意文字（U+F900–FAFF、U+2F800–2FA1F 等）的条目，上游 ibus-table-chinese 不收。"""
-    return any(unicodedata.name(ch, '').startswith('CJK COMPATIBILITY IDEOGRAPH') for ch in word)
-
-
 def ibus_gouci(zm):
     """构词码：明确给出每个字的造词正码，避免 ibus-table 自己拿“最长编码”去猜。"""
     return ['BEGIN_GOUCI'] + ['%s\t%s' % (ch, code) for ch, code in sorted(zm.items(), key=lambda kv: (kv[1], ord(kv[0])))
@@ -265,16 +279,14 @@ def ibus_gouci(zm):
 
 
 def ibus_trio(rows, zm, v):
-    """上游 ibus-table-chinese 的三件套 .head / .UTF-8 / .tail 的内容。
+    """上游 ibus-table-chinese 的三件套 .head / .UTF-8 / .tail 的内容，与中词库逐条相同。
 
-    照上游的规矩去掉含 CJK 兼容表意文字的条目（见 https://github.com/kaio/ibus-table/issues/76），
-    其余与中词库逐条相同。
+    上游不收与统一汉字重复的兼容汉字（见 https://github.com/kaio/ibus-table/issues/76），主码表本来就不收；
+    兼容汉字区里本身就是统一汉字的 12 个照收。
     """
-    up_rows = [(c, w) for c, w in rows if not has_compat(w)]
-    up_zm = {ch: c for ch, c in zm.items() if not has_compat(ch)}
     return {'.head': ibus_head(v) + 'BEGIN_TABLE\n',
-            '.UTF-8': '\n'.join(ibus_body(up_rows)) + '\n',
-            '.tail': 'END_TABLE\n' + '\n'.join(ibus_gouci(up_zm)) + '\n'}
+            '.UTF-8': '\n'.join(ibus_body(rows)) + '\n',
+            '.tail': 'END_TABLE\n' + '\n'.join(ibus_gouci(zm)) + '\n'}
 
 
 UPSTREAM_DIR = Path('upstream') / 'ibus-table-chinese' / 'tables' / 'wubi-haifeng'
@@ -649,16 +661,16 @@ def roundtrip(tables, made):
             'inputplugin': parse_inputplugin(made[v]['macos'][0]),
             'cin': parse_cin(made[v]['macos'][1]),
         }
-        zm_ibus = {ch: c for ch, c in made[v]['zm'].items() if not ch.isspace() and not has_compat(ch)}
+        zm_ibus = {ch: c for ch, c in made[v]['zm'].items() if not ch.isspace()}
         if parse_ibus_gouci(made[v]['ibus']) != zm_ibus or parse_fcitx5_construct(made[v]['fcitx5']) != made[v]['zm']:
             raise TableError('%s 版造词正码还原后不一致' % v)
-        # IBus：Linux 安装包用的码表源文件就是上游三件套按序拼接，去掉兼容表意文字后与中词库逐条相同
+        # IBus：Linux 安装包用的码表源文件就是上游三件套按序拼接，与中词库逐条相同
         up = made[v]['ibus'].parent.parent.parent / UPSTREAM_DIR / IDS[v]['name']
         trio = ''.join(Path(str(up) + ext).read_text(encoding='utf-8') for ext in ('.head', '.UTF-8', '.tail'))
         if made[v]['ibus'].read_text(encoding='utf-8') != trio:
             raise TableError('%s 版 Linux 的 IBus 码表与提交上游的三件套拼接结果不一致' % v)
-        if parse_ibus(made[v]['ibus']) != [(c, w) for c, w in rows if not has_compat(w)]:
-            raise TableError('%s 版 IBus 码表还原后与中词库（去掉兼容表意文字）不一致' % v)
+        if parse_ibus(made[v]['ibus']) != rows:
+            raise TableError('%s 版 IBus 码表还原后与中词库不一致' % v)
         for k, got in checks.items():
             if got != rows:
                 bad = next((i for i, (a, b) in enumerate(zip(got, rows)) if a != b), min(len(got), len(rows)))
@@ -674,7 +686,7 @@ def roundtrip(tables, made):
             if dict(grouped(sorted(filter_level(win, level), key=lambda cw: cw[0]))) != dict(grouped(sorted(want, key=lambda cw: cw[0]))):
                 raise TableError('%s 版 Windows 码表第 %d 档与主码表不一致' % (v, level))
         msgs.append('%s 版：Fcitx5、.inputplugin、.cin 逐条还原一致，造词正码一致；macOS、Windows 码表无词库、小词库、中词库、大词库四档逐条还原一致；'
-                    'IBus 码表与提交上游的三件套逐字节相同，去掉兼容表意文字 %d 条，其余与中词库逐条一致' % (v, sum(1 for _, w in rows if has_compat(w))))
+                    'IBus 码表与提交上游的三件套逐字节相同，与中词库逐条一致' % v)
     lines = read_extra_lines('assoc.txt')
     if parse_hfwa(made['extras']) != lines:
         raise TableError('Windows 联想词表还原后与 assoc.txt 不一致')

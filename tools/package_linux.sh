@@ -78,16 +78,16 @@ done
 
 DESC_IBUS="Haifeng Wubi 86 and 98 for IBus (ibus-table)"
 DESC_FCITX="Haifeng Wubi 86 and 98 for Fcitx5"
-LONG_IBUS=" Haifeng Wubi v10: 86 and 98 code tables with the Unicode Han
- repertoire and a mid-size lexicon. These are the same input methods as
- wubi-haifeng86 in the distribution's ibus-table-chinese, with newer tables:
- installing this package replaces the old Haifeng Wubi files, and removing
- it brings them back. Other tables are not touched.
- 海峰五笔 v10：86、98 两版码表，配中词库。与发行版里的海峰五笔是同一个输入法，
- 装上即换成新版，卸载后恢复旧版；其他码表不受影响。"
-LONG_FCITX=" Haifeng Wubi v10: 86 and 98 code tables with the full Unicode Han
- repertoire and a mid-size lexicon, for the Fcitx5 table engine.
- 海峰五笔 v10：86、98 两版码表，收全 Unicode 汉字，配中词库。"
+LONG_IBUS=" Haifeng Wubi v10: 86 and 98 code tables covering more than 100,000
+ Unicode Han characters, with a mid-size lexicon. These are the same input
+ methods as wubi-haifeng86 in the distribution's ibus-table-chinese, with newer
+ tables: installing this package replaces the old Haifeng Wubi files, and
+ removing it brings them back. Other tables are not touched.
+ 海峰五笔 v10：86、98 两版码表，收 Unicode 汉字十万余个，配中词库。与发行版里的
+ 海峰五笔是同一个输入法，装上即换成新版，卸载后恢复旧版；其他码表不受影响。"
+LONG_FCITX=" Haifeng Wubi v10: 86 and 98 code tables covering more than 100,000
+ Unicode Han characters, with a mid-size lexicon, for the Fcitx5 table engine.
+ 海峰五笔 v10：86、98 两版码表，收 Unicode 汉字十万余个，配中词库。"
 
 # ---- deb
 deb() {  # $1 包名 $2 依赖 $3 简介 $4 说明

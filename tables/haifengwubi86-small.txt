@@ -31956,6 +31956,7 @@ ggal	璢
 ggam	𭹥
 ggan	一世
 ggan	𤥗
+ggap	王莹
 ggaq	一匹
 ggav	一切
 ggaw	一共
@@ -42880,6 +42881,7 @@ ifyg	𤁳
 ifyh	𬉈
 ifym	小城市
 ifym	济南市
+ifyn	洁麟
 ifyn	𰝃
 ifyt	法庭
 ifyt	潮州
@@ -84647,6 +84649,7 @@ qntt	饿
 qntt	铋
 qntt	鉍
 qntv	𫗪
+qntx	邬敏
 qnty	饿
 qnty	䥽
 qnty	𠓨

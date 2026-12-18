@@ -16,14 +16,27 @@ enum : DWORD { HFWB_CHARSET_ALL = 0, HFWB_CHARSET_GBK = 1, HFWB_CHARSET_TGHZ = 2
 
 // 五笔方案
 enum : DWORD { HFWB_SCHEME_86 = 0, HFWB_SCHEME_98 = 1 };
-// 词库档位：无词库（只出单字）、标准词库、大词库；与码表里每条的档位比较
-enum : DWORD { HFWB_LEXICON_NONE = 0, HFWB_LEXICON_STANDARD = 1, HFWB_LEXICON_LARGE = 2 };
+// 词库档位：无词库（只出单字）、小词库、中词库、大词库。存进设置的数沿用旧版（0 无词库、1 中词库即原标准词库、
+// 2 大词库），小词库是新加的 3；与码表里每条的档位（0 单字，1 小词库，2 中词库，3 大词库）比较时用 HfwbLexiconLevel 换算。
+enum : DWORD { HFWB_LEXICON_NONE = 0, HFWB_LEXICON_MEDIUM = 1, HFWB_LEXICON_LARGE = 2, HFWB_LEXICON_SMALL = 3 };
+inline DWORD HfwbLexiconLevel(DWORD lexicon)
+{
+    switch (lexicon)
+    {
+    case HFWB_LEXICON_NONE:  return 0;
+    case HFWB_LEXICON_SMALL: return 1;
+    case HFWB_LEXICON_LARGE: return 3;
+    default:                 return 2;
+    }
+}
+// 联想词语列到哪一档：无词库按中词库列（与旧版相同）
+inline DWORD HfwbAssocLevel(DWORD lexicon) { return lexicon == HFWB_LEXICON_NONE ? 2 : HfwbLexiconLevel(lexicon); }
 
 struct HfwbSettings
 {
     // 方案与词库
     DWORD scheme;                // 五笔方案（默认 86）
-    DWORD lexicon;               // 词库档位（默认标准词库）
+    DWORD lexicon;               // 词库档位（默认中词库）
     // 外观
     DWORD vertical;              // 候选窗垂直排列（默认水平）
     DWORD fontSize;              // 候选字号（与设备无关的像素）

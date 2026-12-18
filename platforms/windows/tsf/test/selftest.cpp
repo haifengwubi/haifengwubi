@@ -161,24 +161,26 @@ int wmain(int argc, wchar_t **argv)
             }
             return false;
         };
-        CSampleImeArray<CCandidateListItem> none, standard, large;
-        table.Lookup(v ? L"ggte" : L"ggtt", 4, HFWB_LEXICON_NONE, &none);
-        table.Lookup(v ? L"ggte" : L"ggtt", 4, HFWB_LEXICON_STANDARD, &standard);
+        CSampleImeArray<CCandidateListItem> none, smallTier, medium, large;
+        table.Lookup(v ? L"ggte" : L"ggtt", 4, HfwbLexiconLevel(HFWB_LEXICON_NONE), &none);
+        table.Lookup(v ? L"ggte" : L"ggtt", 4, HfwbLexiconLevel(HFWB_LEXICON_SMALL), &smallTier);
         bool singlesOnly = true;
         for (UINT i = 0; i < none.Count(); i++)
         {
             singlesOnly = singlesOnly && none.GetAt(i)->_ItemString.GetLength() <= 2;   // 扩展区单字占两个码元
         }
-        Check(singlesOnly && !contains(none, L"五笔") && contains(standard, L"五笔"), "无词库只出单字，标准词库有“五笔”");
-        standard.Clear();
-        table.Lookup(L"aaaa", 4, HFWB_LEXICON_STANDARD, &standard);
-        table.Lookup(L"aaaa", 4, HFWB_LEXICON_LARGE, &large);
-        Check(!contains(standard, L"茉莉花茶") && contains(large, L"茉莉花茶") && large.Count() > standard.Count(),
-              "大词库比标准词库多出词组");
+        Check(singlesOnly && !contains(none, L"五笔") && contains(smallTier, L"五笔"), "无词库只出单字，小词库有“五笔”");
+        smallTier.Clear();
+        table.Lookup(L"aaaa", 4, HfwbLexiconLevel(HFWB_LEXICON_SMALL), &smallTier);
+        table.Lookup(L"aaaa", 4, HfwbLexiconLevel(HFWB_LEXICON_MEDIUM), &medium);
+        table.Lookup(L"aaaa", 4, HfwbLexiconLevel(HFWB_LEXICON_LARGE), &large);
+        Check(!contains(smallTier, L"恭恭敬敬") && contains(medium, L"恭恭敬敬") && !contains(medium, L"茉莉花茶") && contains(large, L"茉莉花茶")
+              && smallTier.Count() < medium.Count() && medium.Count() < large.Count(),
+              "小、中、大词库依次多出词组");
 
         // Z 键万能查询：z 代任意字母，带完整编码；名次在前的先列
         std::vector<CHfwbTable::WildcardHit> hits;
-        table.LookupWildcard(L"itzu", 4, L'z', HFWB_LEXICON_STANDARD, 300, &hits);
+        table.LookupWildcard(L"itzu", 4, L'z', HfwbLexiconLevel(HFWB_LEXICON_MEDIUM), 300, &hits);
         bool hasHai = false;
         for (const CHfwbTable::WildcardHit &hit : hits)
         {
@@ -186,11 +188,11 @@ int wmain(int argc, wchar_t **argv)
         }
         Check(hasHai, "万能键：itzu 查到“海”，标出编码 itxu");
         hits.clear();
-        table.LookupWildcard(L"z", 1, L'z', HFWB_LEXICON_STANDARD, 300, &hits);
+        table.LookupWildcard(L"z", 1, L'z', HfwbLexiconLevel(HFWB_LEXICON_MEDIUM), 300, &hits);
         Check(hits.size() >= 25 && hits[0].length == 1 && hits[0].text[0] == L'工' && hits[0].code[0] == 'a' && hits[0].code[1] == 0,
               "万能键：单打 z 先列各键的一级简码（a 工）");
         hits.clear();
-        table.LookupWildcard(L"zzzz", 4, L'z', HFWB_LEXICON_STANDARD, 300, &hits);
+        table.LookupWildcard(L"zzzz", 4, L'z', HfwbLexiconLevel(HFWB_LEXICON_MEDIUM), 300, &hits);
         Check(hits.size() == 300, "万能键：zzzz 至多列 300 个");
     }
 
@@ -210,14 +212,20 @@ int wmain(int argc, wchar_t **argv)
     Hfwb::LookupAssociations(L"中国", 2, 3, &words);
     Check(!words.empty() && wcsncmp(words[0].text, L"中国", 2) == 0 && words[0].length > 2, "联想词表查“中国”");
     words.clear();
-    Hfwb::LookupAssociations(L"茉莉", 2, 30, &words, FALSE);
-    bool standardHasTea = false;
-    for (const auto &w : words) standardHasTea = standardHasTea || (w.length == 4 && wcsncmp(w.text, L"茉莉花茶", 4) == 0);
+    Hfwb::LookupAssociations(L"茉莉", 2, 30, &words, HfwbAssocLevel(HFWB_LEXICON_MEDIUM));
+    bool mediumHasTea = false;
+    for (const auto &w : words) mediumHasTea = mediumHasTea || (w.length == 4 && wcsncmp(w.text, L"茉莉花茶", 4) == 0);
     words.clear();
-    Hfwb::LookupAssociations(L"茉莉", 2, 30, &words, TRUE);
+    Hfwb::LookupAssociations(L"茉莉", 2, 30, &words, HfwbAssocLevel(HFWB_LEXICON_LARGE));
     bool largeHasTea = false;
     for (const auto &w : words) largeHasTea = largeHasTea || (w.length == 4 && wcsncmp(w.text, L"茉莉花茶", 4) == 0);
-    Check(!standardHasTea && largeHasTea, "联想词语按词库档位筛选");
+    Check(!mediumHasTea && largeHasTea, "联想词语按词库档位筛选");
+    words.clear();
+    Hfwb::LookupAssociations(L"中", 1, 5000, &words, HfwbAssocLevel(HFWB_LEXICON_SMALL));
+    size_t smallCount = words.size();
+    words.clear();
+    Hfwb::LookupAssociations(L"中", 1, 5000, &words, HfwbAssocLevel(HFWB_LEXICON_MEDIUM));
+    Check(smallCount > 0 && words.size() > smallCount, "联想词语：小词库比中词库少");
 
     // 自定义短语
     Hfwb::PhraseSet phrases;
@@ -245,7 +253,7 @@ int wmain(int argc, wchar_t **argv)
     HfwbSettingsDefaults(&defaults);
     Check(defaults.adjustFrequency == 1 && defaults.pageSize == 5 && defaults.fontSize == 16 && defaults.switchKey == HFWB_SWITCH_SHIFT
           && defaults.halfWidthPunctuation == 0 && defaults.customPhrases == 1 && defaults.associations == 0
-          && defaults.wildcardZ == 1 && defaults.scheme == HFWB_SCHEME_86 && defaults.lexicon == HFWB_LEXICON_STANDARD,
+          && defaults.wildcardZ == 1 && defaults.scheme == HFWB_SCHEME_86 && defaults.lexicon == HFWB_LEXICON_MEDIUM,
           "设置默认值");
     Check(!HfwbSettingsSetDWORD(HFWB_S_PAGESIZE, 12), "每页个数越界不写");
     Check(!HfwbSettingsSetDWORD(HFWB_S_FONTSIZE, 17), "字号不在可选值里不写");

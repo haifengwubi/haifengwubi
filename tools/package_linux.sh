@@ -61,7 +61,7 @@ Installed-Size: $(du -ks "$root" | cut -f1)
 Description: $3
  Haifeng Wubi v10: 86 and 98 code tables with the full Unicode Han
  repertoire and a mid-size lexicon.
- 海峰五笔 v10：86、98 两版码表，收全 Unicode 汉字，配中档词库。
+ 海峰五笔 v10：86、98 两版码表，收全 Unicode 汉字，配中词库。
 EOF
   dpkg-deb --root-owner-group --build "$work" "$OUT/$1.deb" >/dev/null
 }

@@ -1,6 +1,7 @@
 // 码表：程序包里的 haifengwubi86.lex、haifengwubi98.lex，由 tools/hfwb.py 从主码表生成并逐条核对。
-// 每行“编码<Tab>字词<Tab>档”，按大词库的上屏顺序排列；档 0 是单字，1 是标准词库的词组，2 是只在大词库里的词组。
-// 设置里选无词库只出 0 档，选标准词库出 0、1 档，选大词库全出；同码候选的先后与相应的主码表完全一致。
+// 每行“编码<Tab>字词<Tab>档”，按大词库的上屏顺序排列；档 0 是单字，1 是小词库的词组，2 是中词库才有的词组，
+// 3 是大词库才有的词组。设置里选无词库只出 0 档，小词库出 0、1 档，中词库出 0–2 档，大词库全出；
+// 四档依次完全包含，同码候选的先后与相应的主码表完全一致。
 
 import Foundation
 
@@ -26,8 +27,8 @@ final class CodeTable {
     }
 
     /// 某编码在某档词库下的候选，按上屏顺序。
-    func candidates(for code: String, lexicon: Lexicon = .standard) -> [String] {
-        let maxLevel = UInt8(lexicon.rawValue)
+    func candidates(for code: String, lexicon: Lexicon = .medium) -> [String] {
+        let maxLevel = lexicon.maxLevel
         return (entries[code] ?? []).filter { $0.level <= maxLevel }.map { $0.word }
     }
 
@@ -36,7 +37,7 @@ final class CodeTable {
 
     /// Z 键万能查询：pattern 里的 wildcard 字母可代任意一个字母，只配同样长度的编码。
     /// 按名次排列：先列各编码的首选（编码按字母顺序），再列各编码的第二个候选，依次类推，至多 limit 个。
-    func wildcard(_ pattern: String, wildcard: Character = "z", lexicon: Lexicon = .standard, limit: Int = 300)
+    func wildcard(_ pattern: String, wildcard: Character = "z", lexicon: Lexicon = .medium, limit: Int = 300)
         -> [(word: String, code: String)] {
         let chars = Array(pattern.lowercased())
         guard (1...4).contains(chars.count) else { return [] }
@@ -48,7 +49,7 @@ final class CodeTable {
         let matches = sortedCodes![chars.count].filter { code in
             zip(chars, code).allSatisfy { pair in pair.0 == wildcard || pair.0 == pair.1 }
         }
-        let maxLevel = UInt8(lexicon.rawValue)
+        let maxLevel = lexicon.maxLevel
         var result: [(word: String, code: String)] = []
         var rank = 0
         while result.count < limit {
@@ -69,7 +70,7 @@ final class CodeTable {
 
     /// 各档的条数（自检用）。
     func count(lexicon: Lexicon) -> Int {
-        let maxLevel = UInt8(lexicon.rawValue)
+        let maxLevel = lexicon.maxLevel
         return entries.values.reduce(0) { $0 + $1.filter { $0.level <= maxLevel }.count }
     }
 }

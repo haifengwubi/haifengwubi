@@ -25,7 +25,7 @@ namespace
     const Desc kDescs[] =
     {
         { HFWB_S_SCHEME,       HFWB_FIELD(scheme),               HFWB_SCHEME_86, 0, 1 },
-        { HFWB_S_LEXICON,      HFWB_FIELD(lexicon),              HFWB_LEXICON_STANDARD, 0, 2 },
+        { HFWB_S_LEXICON,      HFWB_FIELD(lexicon),              HFWB_LEXICON_MEDIUM, 0, 3 },
         { HFWB_S_VERTICAL,     HFWB_FIELD(vertical),             0,  0, 1 },
         { HFWB_S_FONTSIZE,     HFWB_FIELD(fontSize),             16, 12, 28 },
         { HFWB_S_PAGESIZE,     HFWB_FIELD(pageSize),             5,  HFWB_PAGESIZE_MIN, HFWB_PAGESIZE_MAX },

@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """海峰五笔码表工具。
 
-主码表是唯一的数据源，每行“编码<Tab>字词”，同一编码的候选按上屏顺序排列：
-  tables/haifengwubi86.txt、tables/haifengwubi98.txt               标准词库（原中档）
-  tables/haifengwubi86-large.txt、tables/haifengwubi98-large.txt   大词库：标准词库原样不动，插入更多词组
-“无词库”即标准词库去掉词组、只留单字（含容错码和符号）。macOS、Windows 输入法在设置里三档可选；
-Linux 的 IBus、Fcitx5 码表用标准词库。造词正码表（tables/zhengma86.txt、
-tables/zhengma98.txt）每行“字<Tab>正码”，用户自造词时按它取码。各平台的码表全部由
-本脚本生成，生成物一律不要手改。
+主码表是唯一的数据源，86、98 两版各分四档，共八个码表，每行“编码<Tab>字词”，同一编码的候选按上屏顺序排列：
+  tables/haifengwubi86-none.txt、tables/haifengwubi98-none.txt       无词库：只有单字（含容错码和符号）
+  tables/haifengwubi86-small.txt、tables/haifengwubi98-small.txt     小词库
+  tables/haifengwubi86-medium.txt、tables/haifengwubi98-medium.txt   中词库
+  tables/haifengwubi86-large.txt、tables/haifengwubi98-large.txt     大词库
+四档的单字完全相同；无词库 ⊂ 小词库 ⊂ 中词库 ⊂ 大词库：较小一档每个编码下的全部条目，按原先后出现在较大一档里，
+多出来的全是词组。macOS、Windows 输入法在设置里四档可选；Linux 的 IBus、Fcitx5 码表用中词库。
+造词正码表（tables/zhengma86.txt、tables/zhengma98.txt）每行“字<Tab>正码”，用户自造词时按它取码。
+各平台的码表全部由本脚本生成，生成物一律不要手改。
 
 用法：
   python3 tools/hfwb.py check            校验主码表，生成全部文本产物，再逐条反向还原比对
@@ -52,9 +54,13 @@ class TableError(Exception):
     pass
 
 
-def load(variant, large=False):
-    """读入主码表，返回 [(编码, 字词), ...]，保持文件顺序。large 为真时读大词库。"""
-    path = ROOT / 'tables' / ('haifengwubi%s%s.txt' % (variant, '-large' if large else ''))
+TIERS = ('none', 'small', 'medium', 'large')          # 档位 0–3：无词库、小词库、中词库、大词库
+TIER_NAMES = {'none': '无词库', 'small': '小词库', 'medium': '中词库', 'large': '大词库'}
+
+
+def load(variant, tier='medium'):
+    """读入某一档的主码表，返回 [(编码, 字词), ...]，保持文件顺序。"""
+    path = ROOT / 'tables' / ('haifengwubi%s-%s.txt' % (variant, tier))
     rows = []
     with open(path, encoding='utf-8') as f:
         for n, line in enumerate(f, 1):
@@ -126,38 +132,50 @@ def validate(tables):
     return report
 
 
-LEVEL_SINGLE, LEVEL_STANDARD, LEVEL_LARGE = 0, 1, 2   # 单字（三档都有）、标准词库的词组、大词库才有的词组
-
-
-def validate_large(std, large, v):
-    """大词库：无重复、同码连续；标准词库的每个编码的全部条目按原先后出现在大词库里；
-    多出来的全是词组；两档单字完全相同。返回按大词库顺序的 [(编码, 字词, 档), ...]。"""
-    validate({v + '大': large})
-    std_groups = dict(grouped(std))
-    leveled = []
-    for code, words in grouped(large):
-        pending = list(std_groups.get(code, []))
+def nest(inner, outer, v, inner_name, outer_name):
+    """较小一档须完全包含在较大一档里：每个编码下的全部条目按原先后出现在较大一档里，多出来的只能是词组。
+    返回较大一档里属于较小一档的条目集合。"""
+    inner_groups = dict(grouped(inner))
+    seen = set()
+    for code, words in grouped(outer):
+        pending = list(inner_groups.get(code, []))
         for word in words:
             if pending and pending[0] == word:
                 pending.pop(0)
-                leveled.append((code, word, LEVEL_SINGLE if len(word) == 1 else LEVEL_STANDARD))
+                seen.add((code, word))
             elif len(word) == 1:
-                raise TableError('%s 版大词库多出单字：%s %s' % (v, code, word))
-            else:
-                leveled.append((code, word, LEVEL_LARGE))
+                raise TableError('%s 版%s比%s多出单字：%s %s' % (v, outer_name, inner_name, code, word))
         if pending:
-            raise TableError('%s 版编码 %s 的标准词库条目在大词库里缺失或先后变了：%s' % (v, code, ' '.join(pending)))
-    missing = set(std_groups) - {code for code, _ in grouped(large)}
+            raise TableError('%s 版编码 %s 的%s条目在%s里缺失或先后变了：%s' % (v, code, inner_name, outer_name, ' '.join(pending)))
+    missing = set(inner_groups) - {code for code, _ in grouped(outer)}
     if missing:
-        raise TableError('%s 版大词库缺编码：%s' % (v, ' '.join(sorted(missing)[:20])))
-    extra = sum(1 for *_, lv in leveled if lv == LEVEL_LARGE)
-    singles = sum(1 for *_, lv in leveled if lv == LEVEL_SINGLE)
-    report = '%s 版大词库：%d 条，比标准词库多 %d 条词组；无词库（只留单字）%d 条' % (v, len(large), extra, singles)
+        raise TableError('%s 版%s缺%s的编码：%s' % (v, outer_name, inner_name, ' '.join(sorted(missing)[:20])))
+    return seen
+
+
+def validate_tiers(tiers, v):
+    """四档依次完全包含：无词库 ⊂ 小词库 ⊂ 中词库 ⊂ 大词库，无词库只有单字。
+    返回按大词库顺序的 [(编码, 字词, 档), ...]（档 0 单字，1 小词库的词组，2 中词库才有的词组，3 大词库才有的词组）。"""
+    for t in TIERS:
+        validate({v + ' 版' + TIER_NAMES[t]: tiers[t]})
+    if any(len(w) != 1 for _, w in tiers['none']):
+        raise TableError('%s 版无词库里有词组' % v)
+    for a, b in zip(TIERS, TIERS[1:]):
+        nest(tiers[a], tiers[b], v, TIER_NAMES[a], TIER_NAMES[b])
+    in_small = set(tiers['small']); in_medium = set(tiers['medium'])
+    leveled = []
+    for code, word in tiers['large']:
+        lv = 0 if len(word) == 1 else 1 if (code, word) in in_small else 2 if (code, word) in in_medium else 3
+        leveled.append((code, word, lv))
+    n = {t: len(tiers[t]) for t in TIERS}
+    w = {t: sum(1 for _, x in tiers[t] if len(x) > 1) for t in TIERS}
+    report = '%s 版四档依次完全包含：无词库 %d 条；小词库 %d 条（词组 %d）；中词库 %d 条（词组 %d）；大词库 %d 条（词组 %d）' % (
+        v, n['none'], n['small'], w['small'], n['medium'], w['medium'], n['large'], w['large'])
     return leveled, report
 
 
 def filter_level(leveled, max_level):
-    """取某一档：0 无词库，1 标准词库，2 大词库。"""
+    """取某一档：0 无词库，1 小词库，2 中词库，3 大词库。"""
     return [(code, word) for code, word, lv in leveled if lv <= max_level]
 
 
@@ -442,7 +460,7 @@ def parse_cin(path):
 def build_windows(leveled, v, out):
     """Windows 输入法用的二进制码表（.hfwb 第 2 版），格式见 platforms/windows/tsf/HfwbTable.h。
 
-    收大词库的全部条目，每条带一个字节的档位（0 单字，1 标准词库词组，2 大词库才有的词组），
+    收大词库的全部条目，每条带一个字节的档位（0 单字，1 小词库的词组，2 中词库才有的词组，3 大词库才有的词组），
     输入法按设置里的词库档位筛选。编码按字节序升序排列（不足 4 位补 0），供二分查找；同码候选保持上屏顺序。
     """
     d = out / 'windows'
@@ -500,7 +518,7 @@ def parse_hfwb(path):
 
 
 def build_macos_lex(leveled, v, out):
-    """macOS 输入法用的码表：每行“编码<Tab>字词<Tab>档”，按大词库顺序，输入法按设置里的词库档位筛选。"""
+    """macOS 输入法用的码表：每行“编码<Tab>字词<Tab>档”（档 0–3 同 Windows），按大词库顺序，输入法按设置里的词库档位筛选。"""
     d = out / 'macos'
     d.mkdir(parents=True, exist_ok=True)
     path = d / ('haifengwubi%s.lex' % v)
@@ -537,7 +555,7 @@ def build_windows_extras(out):
     d.mkdir(parents=True, exist_ok=True)
     entries = [line.split('\t') for line in read_extra_lines('assoc.txt')]
     words = [e[0] for e in entries]
-    large_only = [len(e) > 1 and e[1] == '2' for e in entries]
+    level = [int(e[1]) if len(e) > 1 else 1 for e in entries]          # 1 小词库，2 中词库才有，3 大词库才有
     if len(set(words)) != len(words):
         raise TableError('assoc.txt 有重复的词')
     ranked = sorted(range(len(words)), key=lambda i: utf16_key(words[i]))
@@ -546,7 +564,7 @@ def build_windows_extras(out):
     for i in ranked:
         enc = words[i].encode('utf-16-le')
         offsets.append(units)
-        ranks.append(i | (0x80000000 if large_only[i] else 0))   # 最高位标“只在大词库里”
+        ranks.append(i | {1: 0, 2: 0x40000000, 3: 0x80000000}[level[i]])   # 最高位标“大词库才有”，次高位标“中词库才有”
         blob.append(enc)
         units += len(enc) // 2
     offsets.append(units)
@@ -576,22 +594,22 @@ def parse_hfwa(path):
         raise TableError('%s 词没有按 UTF-16 升序排列' % path.name)
     restored = [None] * n
     for w, r in zip(words, ranks):
-        restored[r & 0x7FFFFFFF] = w + ('\t2' if r & 0x80000000 else '')
+        restored[r & 0x3FFFFFFF] = w + ('\t3' if r & 0x80000000 else '\t2' if r & 0x40000000 else '')
     return restored
 
 
 # ---------------------------------------------------------------- 主流程
 def build(out):
-    tables = {v: load(v) for v in ('86', '98')}
-    larges = {v: load(v, large=True) for v in tables}
+    tables = {v: load(v) for v in ('86', '98')}                       # 中词库：Linux 码表和 macOS 轻量版用它
+    tiers = {v: {t: (tables[v] if t == 'medium' else load(v, t)) for t in TIERS} for v in tables}
     zms = {v: load_zhengma(v) for v in tables}
     report = validate(tables)
     report += [validate_zhengma(tables[v], zms[v], v) for v in tables]
     leveled = {}
     for v in tables:
-        leveled[v], line = validate_large(tables[v], larges[v], v)
+        leveled[v], line = validate_tiers(tiers[v], v)
         report.append(line)
-        report.append(validate_zhengma(larges[v], zms[v], v + ' 版大词库').replace('版大词库 版', '版大词库'))
+        report.append(validate_zhengma(tiers[v]['large'], zms[v], v + ' 版大词库').replace('版大词库 版', '版大词库'))
     made = {}
     for v, rows in tables.items():
         made[v] = {
@@ -601,7 +619,7 @@ def build(out):
             'lex': build_macos_lex(leveled[v], v, out),
             'windows': build_windows(leveled[v], v, out),
             'zm': zms[v],
-            'large': larges[v],
+            'tiers': tiers[v],
             'leveled': leveled[v],
         }
     made['extras'] = build_windows_extras(out)
@@ -625,8 +643,7 @@ def roundtrip(tables, made):
             if got != rows:
                 bad = next((i for i, (a, b) in enumerate(zip(got, rows)) if a != b), min(len(got), len(rows)))
                 raise TableError('%s 版 %s 还原后与主码表不一致，第 %d 条起' % (v, k, bad + 1))
-        singles_only = [(c, w) for c, w in rows if len(w) == 1]
-        expect = {0: singles_only, 1: rows, 2: made[v]['large']}
+        expect = {i: made[v]['tiers'][t] for i, t in enumerate(TIERS)}
         win = parse_hfwb(made[v]['windows'])
         lex = parse_macos_lex(made[v]['lex'])
         if lex != made[v]['leveled']:
@@ -636,16 +653,22 @@ def roundtrip(tables, made):
                 raise TableError('%s 版 macOS 码表第 %d 档与主码表不一致' % (v, level))
             if dict(grouped(sorted(filter_level(win, level), key=lambda cw: cw[0]))) != dict(grouped(sorted(want, key=lambda cw: cw[0]))):
                 raise TableError('%s 版 Windows 码表第 %d 档与主码表不一致' % (v, level))
-        msgs.append('%s 版：ibus、Fcitx5、.inputplugin、.cin 逐条还原一致，造词正码一致；macOS、Windows 码表无词库、标准、大词库三档逐条还原一致' % v)
+        msgs.append('%s 版：ibus、Fcitx5、.inputplugin、.cin 逐条还原一致，造词正码一致；macOS、Windows 码表无词库、小词库、中词库、大词库四档逐条还原一致' % v)
     lines = read_extra_lines('assoc.txt')
     if parse_hfwa(made['extras']) != lines:
         raise TableError('Windows 联想词表还原后与 assoc.txt 不一致')
-    standard_words = {w for rows in tables.values() for _, w in rows if len(w) >= 2}
-    all_words = standard_words | {w for v in tables for _, w in made[v]['large'] if len(w) >= 2}
-    marked = {line.split('\t')[0] for line in lines if line.endswith('\t2')}
-    if {line.split('\t')[0] for line in lines} != all_words or marked != all_words - standard_words:
-        raise TableError('assoc.txt 与码表里的词语不一致，请重跑 tools/make_extras.py')
-    msgs.append('联想词表 %d 词（其中只在大词库里的 %d 词），与码表词语一致；Windows 联想词表还原一致' % (len(lines), len(marked)))
+    tier_words = {t: {w for v in tables for _, w in made[v]['tiers'][t] if len(w) >= 2} for t in TIERS}
+    want = {w: 3 for w in tier_words['large']}
+    want.update({w: 2 for w in tier_words['medium']})
+    want.update({w: 1 for w in tier_words['small']})
+    got = {}
+    for line in lines:
+        parts = line.split('\t')
+        got[parts[0]] = int(parts[1]) if len(parts) > 1 else 1
+    if got != want:
+        raise TableError('assoc.txt 与码表里的词语或档位不一致，请重跑 tools/make_extras.py')
+    c = {k: sum(1 for x in got.values() if x == k) for k in (1, 2, 3)}
+    msgs.append('联想词表 %d 词（小词库 %d，中词库另有 %d，大词库另有 %d），与码表词语一致；Windows 联想词表还原一致' % (len(lines), c[1], c[2], c[3]))
     return msgs
 
 

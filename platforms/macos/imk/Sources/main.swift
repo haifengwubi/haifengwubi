@@ -107,14 +107,14 @@ func uninstall() -> Int32 {
 func selftest() -> Int32 {
     let probes = [("86", "itxu", "海"), ("86", "ggtt", "五笔"), ("98", "itxy", "海"), ("98", "ggte", "五笔")]
     var failed = false
-    // 各档条数须与主码表一致：无词库只留单字，标准词库即原中档，大词库再加 28,667 条词组
-    let expected: [String: [Int]] = ["86": [121_233, 191_486, 220_153], "98": [125_492, 195_745, 224_412]]
+    // 各档条数须与主码表一致：无词库只留单字，小词库 18,231 条词组，中词库 72,034 条，大词库 172,648 条
+    let expected: [String: [Int]] = ["86": [121_233, 139_464, 193_267, 293_881], "98": [125_492, 143_723, 197_526, 298_140]]
     for version in ["86", "98"] {
         let table = CodeTables.table(version)
-        let counts = [Lexicon.none, .standard, .large].map { table.count(lexicon: $0) }
+        let counts = Lexicon.menuOrder.map { table.count(lexicon: $0) }
         let ok = counts == expected[version]!
         if !ok { failed = true }
-        print("\(version) 版：\(table.lineCount) 行；无词库、标准、大词库各 \(counts.map(String.init).joined(separator: "、")) 条\(ok ? "" : "（不对）")")
+        print("\(version) 版：\(table.lineCount) 行；无词库、小词库、中词库、大词库各 \(counts.map(String.init).joined(separator: "、")) 条\(ok ? "" : "（不对）")")
     }
     for (version, code, word) in probes {
         let found = CodeTables.table(version).candidates(for: code)
@@ -125,10 +125,13 @@ func selftest() -> Int32 {
     for version in ["86", "98"] {
         let table = CodeTables.table(version)
         let none = table.candidates(for: "ggtt", lexicon: .none)
-        let standard = table.candidates(for: "aaaa", lexicon: .standard)
+        let small = table.candidates(for: "aaaa", lexicon: .small)
+        let medium = table.candidates(for: "aaaa", lexicon: .medium)
         let large = table.candidates(for: "aaaa", lexicon: .large)
-        let ok = none.allSatisfy { $0.count == 1 } && !standard.contains("茉莉花茶") && large.contains("茉莉花茶")
-            && Array(large.filter { standard.contains($0) }) == standard
+        // 四档依次完全包含：较小一档的候选按原先后出现在较大一档里
+        let ok = none.allSatisfy { $0.count == 1 } && !small.contains("恭恭敬敬") && medium.contains("恭恭敬敬")
+            && !medium.contains("茉莉花茶") && large.contains("茉莉花茶")
+            && Array(medium.filter { small.contains($0) }) == small && Array(large.filter { medium.contains($0) }) == medium
         if !ok { failed = true }
         print("\(version) 分档：无词库 ggtt → \(none.prefix(3).joined(separator: " "))；大词库 aaaa → \(large.prefix(4).joined(separator: " "))\(ok ? "" : "（不对）")")
     }
@@ -147,16 +150,20 @@ func selftest() -> Int32 {
     // 附加数据：字集、联想词表、自定义短语解析
     let tghz = CharsetFilter.shared.tghzCount, gbk = CharsetFilter.shared.gbkCount, words = Associations.shared.wordCount
     print("通用规范汉字 \(tghz) 字，GBK 汉字 \(gbk) 字，联想词 \(words) 个")
-    if tghz != 8105 || gbk < 20000 || words != 98_886 { failed = true }
+    if tghz != 8105 || gbk < 20000 || words != 172_648 { failed = true }
     let filterOK = CharsetFilter.shared.allows("中国", .tghz) && !CharsetFilter.shared.allows("\u{20000}", .tghz)
         && CharsetFilter.shared.allows("\u{20000}", .all) && CharsetFilter.shared.allows("，", .gbk)
     print("字符集过滤：\(filterOK ? "正常" : "出错")")
     if !filterOK { failed = true }
     let assoc = Associations.shared.lookup("中", limit: 5, charset: .all)
     let assocLarge = Associations.shared.lookup("茉莉", limit: 20, charset: .all, lexicon: .large)
-    let assocStandard = Associations.shared.lookup("茉莉", limit: 20, charset: .all, lexicon: .standard)
-    print("联想 茉莉 → 标准词库 \(assocStandard.joined(separator: " "))；大词库 \(assocLarge.joined(separator: " "))")
-    if !assocLarge.contains("茉莉花茶") || assocStandard.contains("茉莉花茶") { failed = true }
+    let assocMedium = Associations.shared.lookup("茉莉", limit: 20, charset: .all, lexicon: .medium)
+    print("联想 茉莉 → 中词库 \(assocMedium.joined(separator: " "))；大词库 \(assocLarge.joined(separator: " "))")
+    if !assocLarge.contains("茉莉花茶") || assocMedium.contains("茉莉花茶") { failed = true }
+    let assocSmall = Associations.shared.lookup("中", limit: 5000, charset: .all, lexicon: .small)
+    let assocMediumAll = Associations.shared.lookup("中", limit: 5000, charset: .all, lexicon: .medium)
+    print("联想 中：小词库 \(assocSmall.count) 个，中词库 \(assocMediumAll.count) 个")
+    if assocSmall.isEmpty || assocSmall.count >= assocMediumAll.count { failed = true }
     print("联想 中 → \(assoc.joined(separator: " "))")
     if assoc.isEmpty || !assoc.allSatisfy({ $0.hasPrefix("中") && $0.count > 1 }) { failed = true }
     let parsed = CustomPhrases.parse("# 说明\nhfwb 海峰五笔\nqm\t孙\\n海峰\nbad\nTOOLONG x\n")

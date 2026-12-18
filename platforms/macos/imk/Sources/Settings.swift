@@ -19,11 +19,29 @@ enum CandidateTheme: String {
     case dark
 }
 
-/// 词库档位：无词库（只出单字）、标准词库、大词库。
+/// 词库档位：无词库（只出单字）、小词库、中词库、大词库，依次完全包含。
+/// 原始值是存进设置里的数，沿用旧版（0 无词库、1 中词库即原标准词库、2 大词库），小词库是新加的 3。
 enum Lexicon: Int {
     case none = 0
-    case standard = 1
+    case medium = 1
     case large = 2
+    case small = 3
+
+    /// 设置窗口里的排列顺序
+    static let menuOrder: [Lexicon] = [.none, .small, .medium, .large]
+
+    /// 与码表里每条的档位比较的上限：0 单字，1 小词库，2 中词库，3 大词库
+    var maxLevel: UInt8 {
+        switch self {
+        case .none: return 0
+        case .small: return 1
+        case .medium: return 2
+        case .large: return 3
+        }
+    }
+
+    /// 联想词语列到哪一档：无词库按中词库列（与旧版相同）
+    var associationLevel: UInt8 { self == .none ? 2 : maxLevel }
 }
 
 enum Charset: String {
@@ -69,7 +87,7 @@ final class Settings {
     private init() {
         defaults.register(defaults: [
             Key.scheme: "86",
-            Key.lexicon: Lexicon.standard.rawValue,
+            Key.lexicon: Lexicon.medium.rawValue,
             Key.orientation: CandidateOrientation.horizontal.rawValue,
             Key.fontSize: 16,
             Key.fontName: "",
@@ -99,7 +117,7 @@ final class Settings {
     }
 
     var lexicon: Lexicon {
-        get { Lexicon(rawValue: defaults.integer(forKey: Key.lexicon)) ?? .standard }
+        get { Lexicon(rawValue: defaults.integer(forKey: Key.lexicon)) ?? .medium }
         set { defaults.set(newValue.rawValue, forKey: Key.lexicon) }
     }
 

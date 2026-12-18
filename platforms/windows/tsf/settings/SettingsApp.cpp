@@ -201,10 +201,21 @@ namespace
         SaveIfChanged(HFWB_S_CHARSET, static_cast<DWORD>(ComboIndex(dlg, IDC_CHARSET)), &g_saved.charset);
     }
 
+    // 词库下拉框的排列：无词库、小词库、中词库、大词库；存进设置的数沿用旧版，见 HfwbSettings.h
+    const DWORD kLexiconOrder[] = { HFWB_LEXICON_NONE, HFWB_LEXICON_SMALL, HFWB_LEXICON_MEDIUM, HFWB_LEXICON_LARGE };
+
     void InitLexicon(HWND dlg)
     {
-        FillCombo(dlg, IDC_LEXICON, { L"无词库（只出单字）", L"标准词库（7 万词）", L"大词库（近 10 万词）" },
-                  static_cast<int>(g_saved.lexicon));
+        int selected = 2;
+        for (int i = 0; i < 4; i++)
+        {
+            if (kLexiconOrder[i] == g_saved.lexicon)
+            {
+                selected = i;
+            }
+        }
+        FillCombo(dlg, IDC_LEXICON, { L"无词库（只出单字）", L"小词库（1.8 万词）", L"中词库（7.2 万词）", L"大词库（17 万词）" },
+                  selected);
         Check(dlg, IDC_ADJUSTFREQ, g_saved.adjustFrequency);
         Check(dlg, IDC_ASSOC, g_saved.associations);
         Check(dlg, IDC_PHRASES, g_saved.customPhrases);
@@ -215,7 +226,8 @@ namespace
 
     void ApplyLexicon(HWND dlg)
     {
-        SaveIfChanged(HFWB_S_LEXICON, static_cast<DWORD>(ComboIndex(dlg, IDC_LEXICON)), &g_saved.lexicon);
+        int lexicon = ComboIndex(dlg, IDC_LEXICON);
+        SaveIfChanged(HFWB_S_LEXICON, kLexiconOrder[lexicon >= 0 && lexicon < 4 ? lexicon : 2], &g_saved.lexicon);
         SaveIfChanged(HFWB_S_ADJUSTFREQ, Checked(dlg, IDC_ADJUSTFREQ), &g_saved.adjustFrequency);
         SaveIfChanged(HFWB_S_ASSOC, Checked(dlg, IDC_ASSOC), &g_saved.associations);
         SaveIfChanged(HFWB_S_PHRASES, Checked(dlg, IDC_PHRASES), &g_saved.customPhrases);

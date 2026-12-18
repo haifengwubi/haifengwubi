@@ -3,7 +3,8 @@
 
   tghz2013.txt  《通用规范汉字表》（2013）8105 字，取自 Unihan 的 kTGHZ2013 字段
   gbk.txt       GBK 能编码的汉字（按 Python 的 gbk 编解码器判断）
-  assoc.txt     联想词语用的词表：码表里两字以上的词，按实测词频从高到低排列；只在大词库里的词后面标“<Tab>2”
+  assoc.txt     联想词语用的词表：码表里两字以上的词，按实测词频从高到低排列；中词库才有的词后面标“<Tab>2”，
+                大词库才有的标“<Tab>3”，小词库里的不标
 
 这三个文件随源码保存，构建时直接使用；只有更新 Unicode 版本、词频或码表词语时才需要重跑本脚本。
 “字符集过滤”只管汉字（中日韩统一表意文字及其扩展区、兼容表意文字），其余字符一律放行。
@@ -26,23 +27,22 @@ def is_han(cp):
 
 
 def table_chars_and_words():
-    """返回 (码表用字, {词: 码表里的先后}, 只在大词库里的词)。先读标准词库，再读大词库。"""
+    """返回 (码表用字, {词: 码表里的先后}, {词: 档})。档：1 小词库里有，2 中词库才有，3 大词库才有。"""
     chars, words, order = set(), {}, 0
-    standard = set()
-    for suffix in ('', '-large'):
+    level = {}
+    for lv, tier in ((1, 'small'), (2, 'medium'), (3, 'large')):
         for v in ('86', '98'):
-            for line in (ROOT / 'tables' / ('haifengwubi%s%s.txt' % (v, suffix))).read_text(encoding='utf-8').splitlines():
+            for line in (ROOT / 'tables' / ('haifengwubi%s-%s.txt' % (v, tier))).read_text(encoding='utf-8').splitlines():
                 if not line or line.startswith('#') or '\t' not in line:
                     continue
                 word = line.split('\t', 1)[1]
                 chars.update(word)
                 if len(word) >= 2:
-                    if not suffix:
-                        standard.add(word)
+                    level.setdefault(word, lv)
                     if word not in words:
                         words[word] = order
                         order += 1
-    return chars, words, set(words) - standard
+    return chars, words, level
 
 
 def write(path, header, lines):
@@ -67,7 +67,7 @@ def main():
     if len(tghz) != 8105:
         raise SystemExit('kTGHZ2013 应有 8105 字，实得 %d' % len(tghz))
 
-    chars, words, large_only = table_chars_and_words()
+    chars, words, level = table_chars_and_words()
     han = sorted(ord(c) for c in chars if is_han(ord(c)))
     gbk = []
     for cp in han:
@@ -96,11 +96,11 @@ def main():
         '码表中 GBK 能编码的汉字，每行一字，按码位排列。由 tools/make_extras.py 生成。',
     ], [chr(cp) for cp in gbk])
     write(OUT / 'assoc.txt', [
-        '联想词语词表：码表里两字以上的词，按词频从高到低排列，每行一词；只在大词库里的词后面标“<Tab>2”，',
-        '输入法用标准词库或无词库时不列这些词。',
+        '联想词语词表：码表里两字以上的词，按词频从高到低排列，每行一词；中词库才有的词后面标“<Tab>2”，大词库才有的标“<Tab>3”，',
+        '小词库里的不标。输入法只列所选词库档位以内的词；选无词库时按中词库列。',
         '词频为知乎语料（2011–2023）分词统计的词次；语料里没出现的词（%d 个）按码表顺序排在后面。' % (len(words) - counted),
         '由 tools/make_extras.py 生成。',
-    ], [w + '\t2' if w in large_only else w for w in ranked])
+    ], [w + ('\t%d' % level[w] if level[w] > 1 else '') for w in ranked])
 
 
 if __name__ == '__main__':

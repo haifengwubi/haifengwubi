@@ -120,7 +120,7 @@ final class SettingsWindowController: NSWindowController {
         enterKey.addItems(withTitles: ["上屏所打的编码字母", "清除编码"])
         charset.addItems(withTitles: ["全部汉字（十万多字）", "GBK 汉字（两万多字）", "通用规范汉字（8105 字）"])
         scheme.addItems(withTitles: ["86 版", "98 版"])
-        lexicon.addItems(withTitles: ["无词库（只出单字）", "标准词库（7 万词）", "大词库（近 10 万词）"])
+        lexicon.addItems(withTitles: ["无词库（只出单字）", "小词库（1.8 万词）", "中词库（7.2 万词）", "大词库（17 万词）"])
 
         let controls: [NSControl] = [orientation, fontFamily, fontSize, pageSize, theme, switchKey, switchCode, enterKey,
                                      halfWidthPunctuation, semicolonQuote, autoCommit, topCommit, emptyClear, emptyBeep,
@@ -179,7 +179,7 @@ final class SettingsWindowController: NSWindowController {
         let footer = note("海峰五笔 \(appVersion)　码表与程序以 0BSD 许可发布")
         let lexiconPage = page([
             grid([[label("词库："), lexicon]]),
-            indented(note("标准词库即原来的中档词库；大词库在它的基础上再加近 3 万词，标准词库的词序不变。")),
+            indented(note("四档依次完全包含：中词库即原来的中档词库，小词库收常用词，大词库再加十万词。")),
             frequencyRow,
             indented(clearFrequency),
             associations,
@@ -212,7 +212,7 @@ final class SettingsWindowController: NSWindowController {
     private func load() {
         let s = Settings.shared
         scheme.selectItem(at: s.scheme == "98" ? 1 : 0)
-        lexicon.selectItem(at: s.lexicon.rawValue)
+        lexicon.selectItem(at: Lexicon.menuOrder.firstIndex(of: s.lexicon) ?? 2)
         orientation.selectItem(at: s.orientation == .vertical ? 1 : 0)
         if let i = families.firstIndex(of: s.fontName) { fontFamily.selectItem(at: i + 1) } else { fontFamily.selectItem(at: 0) }
         fontSize.selectItem(at: Settings.fontSizes.firstIndex(of: s.fontSize) ?? 0)
@@ -241,7 +241,7 @@ final class SettingsWindowController: NSWindowController {
         guard let control = sender as? NSControl else { return }
         switch control {
         case scheme: s.scheme = scheme.indexOfSelectedItem == 1 ? "98" : "86"
-        case lexicon: s.lexicon = Lexicon(rawValue: max(0, lexicon.indexOfSelectedItem)) ?? .standard
+        case lexicon: s.lexicon = Lexicon.menuOrder[min(max(0, lexicon.indexOfSelectedItem), Lexicon.menuOrder.count - 1)]
         case orientation: s.orientation = orientation.indexOfSelectedItem == 1 ? .vertical : .horizontal
         case fontFamily:
             let i = fontFamily.indexOfSelectedItem

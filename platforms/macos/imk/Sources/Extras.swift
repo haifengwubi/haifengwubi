@@ -62,18 +62,18 @@ final class CharsetFilter {
 
 // MARK: 联想词语
 
-/// 码表里两字以上的词，按词频从高到低；只在大词库里的词带标记，用标准词库或无词库时不列。首次用到时读入。
+/// 码表里两字以上的词，按词频从高到低；中词库才有的词标 2，大词库才有的标 3，只列所选词库档位以内的。首次用到时读入。
 final class Associations {
     static let shared = Associations()
 
-    private var byFirst: [Character: [(word: String, largeOnly: Bool)]]?
+    private var byFirst: [Character: [(word: String, level: UInt8)]]?
 
-    private func load() -> [Character: [(word: String, largeOnly: Bool)]] {
-        var map: [Character: [(word: String, largeOnly: Bool)]] = [:]
+    private func load() -> [Character: [(word: String, level: UInt8)]] {
+        var map: [Character: [(word: String, level: UInt8)]] = [:]
         for line in resourceLines("assoc") {
             let parts = line.split(separator: "\t")
             guard let word = parts.first, let first = word.first else { continue }
-            map[first, default: []].append((String(word), parts.count > 1 && parts[1] == "2"))
+            map[first, default: []].append((String(word), parts.count > 1 ? UInt8(parts[1]) ?? 3 : 1))
         }
         return map
     }
@@ -84,12 +84,12 @@ final class Associations {
     }
 
     /// 以 prefix 开头且比它长的词，按词频从高到低，至多 limit 个。
-    func lookup(_ prefix: String, limit: Int, charset: Charset, lexicon: Lexicon = .standard) -> [String] {
+    func lookup(_ prefix: String, limit: Int, charset: Charset, lexicon: Lexicon = .medium) -> [String] {
         guard let first = prefix.first, prefix.count <= 8 else { return [] }
         if byFirst == nil { byFirst = load() }
         var result: [String] = []
         for entry in byFirst?[first] ?? [] where entry.word.count > prefix.count && entry.word.hasPrefix(prefix) {
-            guard lexicon == .large || !entry.largeOnly, CharsetFilter.shared.allows(entry.word, charset) else { continue }
+            guard entry.level <= lexicon.associationLevel, CharsetFilter.shared.allows(entry.word, charset) else { continue }
             result.append(entry.word)
             if result.count >= limit { break }
         }

@@ -462,7 +462,7 @@ void CCompositionProcessorEngine::GetCandidateList(_Inout_ CSampleImeArray<CCand
 
     // 2. 码表候选
     CSampleImeArray<CCandidateListItem> found;
-    _hfwbTable.Lookup(code, codeLen, settings.lexicon, &found);
+    _hfwbTable.Lookup(code, codeLen, HfwbLexiconLevel(settings.lexicon), &found);
     std::vector<CCandidateListItem> kept;
     for (UINT i = 0; i < found.Count(); i++)
     {
@@ -506,7 +506,7 @@ void CCompositionProcessorEngine::GetCandidateList(_Inout_ CSampleImeArray<CCand
     if (settings.wildcardZ && lower.find(L'z') != std::wstring::npos)
     {
         std::vector<CHfwbTable::WildcardHit> hits;
-        _hfwbTable.LookupWildcard(lower.c_str(), lower.size(), L'z', settings.lexicon, kWildcardMax, &hits);
+        _hfwbTable.LookupWildcard(lower.c_str(), lower.size(), L'z', HfwbLexiconLevel(settings.lexicon), kWildcardMax, &hits);
         _wildcardCodes.assign(hits.size() * 4, L'\0');
         for (size_t i = 0; i < hits.size(); i++)
         {
@@ -543,7 +543,7 @@ void CCompositionProcessorEngine::GetCandidateList(_Inout_ CSampleImeArray<CCand
         {
             next[codeLen] = *p;
             CSampleImeArray<CCandidateListItem> sub;
-            _hfwbTable.Lookup(next, codeLen + 1, settings.lexicon, &sub);
+            _hfwbTable.Lookup(next, codeLen + 1, HfwbLexiconLevel(settings.lexicon), &sub);
             for (UINT i = 0; i < sub.Count(); i++)
             {
                 CCandidateListItem *pSub = sub.GetAt(i);
@@ -583,7 +583,7 @@ void CCompositionProcessorEngine::RecordCommit(_In_reads_(len) const WCHAR *word
     }
     // 只记码表里有、且同码候选不止一个的字词（自定义短语不记）
     CSampleImeArray<CCandidateListItem> found;
-    _hfwbTable.Lookup(code.c_str(), code.size(), settings.lexicon, &found);
+    _hfwbTable.Lookup(code.c_str(), code.size(), HfwbLexiconLevel(settings.lexicon), &found);
     if (found.Count() < 2 || !ListContains(&found, word, len))
     {
         return;
@@ -608,7 +608,7 @@ void CCompositionProcessorEngine::GetCandidateStringInConverted(CStringRange &se
     }
     std::vector<Hfwb::WordRef> words;
     Hfwb::LookupAssociations(searchString.Get(), searchString.GetLength(), settings.pageSize * 6, &words,
-                             settings.lexicon == HFWB_LEXICON_LARGE);
+                             HfwbAssocLevel(settings.lexicon));
     UINT limit = settings.pageSize * 3;
     for (const Hfwb::WordRef &w : words)
     {

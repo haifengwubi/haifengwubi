@@ -75,7 +75,7 @@ FONT 9, "Microsoft YaHei UI", 400, 0, 0x86
 BEGIN
     LTEXT           "词库：", IDC_STATIC, 7, 10, 30, 10
     COMBOBOX        IDC_LEXICON, 40, 8, 130, 60, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
-    LTEXT           "标准词库即原来的中档词库；大词库在它的基础上再加近 3 万词，标准词库的词序不变。", IDC_STATIC, 7, 26, 238, 18
+    LTEXT           "四档依次完全包含：中词库即原来的中档词库，小词库收常用词，大词库再加十万词。", IDC_STATIC, 7, 26, 238, 18
     GROUPBOX        "调整词频", IDC_STATIC, 7, 48, 238, 52
     AUTOCHECKBOX    "常用的候选自动往前排（一码、二码简码不变）", IDC_ADJUSTFREQ, 18, 63, 216, 10
     PUSHBUTTON      "清除调频记录", IDC_CLEARFREQ, 18, 78, 84, 15

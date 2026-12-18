@@ -31,7 +31,7 @@ IBus 码表就是提交给上游 ibus-table-chinese 的那一份，逐字节相�
 
 自动构建（`.github/workflows/ci.yml`）在 Ubuntu 22.04、24.04、26.04，Debian 12、13、sid，Fedora，openSUSE Leap 16.0、Tumbleweed 的容器里逐一实测（`tools/test_linux_packages.sh`）：先装发行版的旧版，再装本项目的包，重装、升级发行版的包，卸载本项目的包，再反过来先装本项目的包后装发行版的包，最后全部卸载；每一步核对码表文件归谁、ibus-table 列出的输入法（每个只出现一次）、码表内容（用本机的 ibus-table、libime 读出来与源文件逐条比对）以及包管理器自己的校验。
 
-打包脚本是 `tools/package_linux.sh`，需要 ibus-table、libime-bin、dpkg-deb 和 rpm。图标由 `tools/make_linux_icons.py` 生成：与 Windows 版同一画法（底块占满图标，标志字形约占 65%，笔画与系统“五”同样粗，字用浅灰白），86 版深蓝底，98 版深红底；Fcitx5 另装 16 到 128 像素各尺寸单独对齐像素的 PNG。
+打包脚本是 `tools/package_linux.sh`，需要 ibus-table、libime-bin、dpkg-deb 和 rpm。Fcitx5 码表要用 libime 1.1.2 以前的 `libime_tabledict` 编成旧格式：之后的版本写 zstd 压缩的新格式，Debian 12、Ubuntu 22.04 的 libime 读不出，旧格式则新旧都能读；CI 里用 Ubuntu 22.04 容器里的 `libime_tabledict`。图标由 `tools/make_linux_icons.py` 生成：与 Windows 版同一画法（底块占满图标，标志字形约占 65%，笔画与系统“五”同样粗，字用浅灰白），86 版深蓝底，98 版深红底；Fcitx5 另装 16 到 128 像素各尺寸单独对齐像素的 PNG。
 
 ## 提交给上游 ibus-table-chinese
 

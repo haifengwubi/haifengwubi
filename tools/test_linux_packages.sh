@@ -38,28 +38,35 @@ else
   fail "不认识的发行版"
 fi
 
-pm() {  # pm 动作 包…
+pm() {  # pm 动作 包…；出错时显示包管理器的输出
+  local act=$1 out; shift
+  case $act in
+    has|installed) _pm "$act" "$@"; return ;;
+  esac
+  out=$(_pm "$act" "$@" 2>&1) || { echo "$out" | tail -n 30 >&2; return 1; }
+}
+_pm() {
   local act=$1; shift
   case $PM:$act in
     apt:refresh) apt-get update -qq ;;
-    apt:install) apt-get install -y -qq --no-install-recommends "$@" >/dev/null ;;
-    apt:reinstall) apt-get install -y -qq --reinstall "$@" >/dev/null ;;
-    apt:remove) apt-get purge -y -qq "$@" >/dev/null ;;
-    apt:upgrade) apt-get upgrade -y -qq >/dev/null || echo "  （系统升级没有完全成功，不影响本项检查）" ;;
+    apt:install) apt-get install -y -qq --no-install-recommends "$@" ;;
+    apt:reinstall) apt-get install -y -qq --reinstall "$@" ;;
+    apt:remove) apt-get purge -y -qq "$@" ;;
+    apt:upgrade) apt-get upgrade -y -qq || echo "  （系统升级没有完全成功，不影响本项检查）" ;;
     apt:has) apt-cache show "$1" >/dev/null 2>&1 ;;
     apt:installed) dpkg-query -W -f='${Status}' "$1" 2>/dev/null | grep -q 'ok installed' ;;
-    dnf:refresh) dnf -q -y makecache >/dev/null ;;
-    dnf:install) dnf -q -y install "$@" >/dev/null ;;
-    dnf:reinstall) dnf -q -y reinstall "$@" >/dev/null ;;
-    dnf:remove) dnf -q -y remove "$@" >/dev/null ;;
-    dnf:upgrade) { dnf -q -y upgrade >/dev/null && dnf -q -y distro-sync >/dev/null; } || echo "  （系统升级没有完全成功，不影响本项检查）" ;;
+    dnf:refresh) dnf -q -y makecache ;;
+    dnf:install) dnf -q -y install "$@" ;;
+    dnf:reinstall) dnf -q -y reinstall "$@" ;;
+    dnf:remove) dnf -q -y remove "$@" ;;
+    dnf:upgrade) { dnf -q -y upgrade && dnf -q -y distro-sync; } || echo "  （系统升级没有完全成功，不影响本项检查）" ;;
     dnf:has) dnf -q repoquery "$1" 2>/dev/null | grep -q . ;;
     dnf:installed) rpm -q "$1" >/dev/null 2>&1 ;;
-    zypper:refresh) zypper -n -q --gpg-auto-import-keys refresh >/dev/null ;;
-    zypper:install) zypper -n -q install --allow-unsigned-rpm --no-recommends "$@" >/dev/null ;;
-    zypper:reinstall) zypper -n -q install --force "$@" >/dev/null ;;
-    zypper:remove) zypper -n -q remove "$@" >/dev/null ;;
-    zypper:upgrade) zypper -n -q update >/dev/null || echo "  （系统升级没有完全成功，不影响本项检查）" ;;
+    zypper:refresh) zypper -n -q --gpg-auto-import-keys refresh ;;
+    zypper:install) zypper -n -q install --allow-unsigned-rpm --no-recommends "$@" ;;
+    zypper:reinstall) zypper -n -q install --force "$@" ;;
+    zypper:remove) zypper -n -q remove "$@" ;;
+    zypper:upgrade) zypper -n -q update || echo "  （系统升级没有完全成功，不影响本项检查）" ;;
     zypper:has) zypper -n -q search -x "$1" >/dev/null 2>&1 ;;
     zypper:installed) rpm -q "$1" >/dev/null 2>&1 ;;
   esac
@@ -88,7 +95,7 @@ for e in ET.fromstring(sys.stdin.buffer.read()).iter("engine"):
 }
 expect_engines() {  # $@ = 应列出的引擎名
   local got want
-  got=$(engines | awk '{print $1}' | sort | tr '\n' ' ')
+  got=$(engines | cut -d' ' -f1 | sort | tr '\n' ' ')
   want=$([ $# -eq 0 ] || printf '%s\n' "$@" | sort | tr '\n' ' ')
   [ "$got" = "$want" ] || fail "ibus-table 列出的海峰五笔是 [$got]，应为 [$want]"
   ok "ibus-table 列出的海峰五笔各一个：$got"
@@ -157,12 +164,15 @@ PY
 
 ibus_files() { for v in 86 98; do echo "$T/wubi-haifeng$v.db $I/wubi-haifeng$v.svg $M/ibus-table-chinese-wubi-haifeng$v.appdata.xml"; done; }
 
+verify() {  # dpkg --verify，略去容器镜像有意不装的文档（Ubuntu 镜像的 dpkg path-exclude）
+  dpkg --verify "$1" | grep -v ' /usr/share/doc/' || true
+}
 deb_checks_installed() {  # 本项目的 deb 装着时，diversion 与校验
   local n
   n=$(dpkg-divert --list | grep -c "by $OURS" || true)
   [ "$n" = 6 ] || fail "应有 6 条 diversion，实有 $n 条"
   ok "dpkg-divert 登记了 6 个文件"
-  [ -z "$(dpkg --verify $OURS)" ] || fail "dpkg --verify $OURS 有问题：$(dpkg --verify $OURS)"
+  [ -z "$(verify $OURS)" ] || fail "dpkg --verify $OURS 有问题：$(verify $OURS)"
   ok "dpkg --verify $OURS 无误"
 }
 distro_owned_haifeng_files() { dpkg -L $DISTRO 2>/dev/null | grep -E 'wubi-haifeng86\.(db|svg)$|wubi-haifeng86\.appdata\.xml$' || true; }
@@ -191,7 +201,7 @@ test_ibus() {
       for f in $(distro_owned_haifeng_files); do [ -f "$f.distrib" ] || fail "发行版的 $f 没有挪到 $f.distrib"; done
       ok "发行版的海峰五笔文件已改名挪开：$(distro_owned_haifeng_files | sed 's#.*/##; s#$#.distrib#' | tr '\n' ' ')"
       deb_checks_installed
-      [ -z "$(dpkg --verify $DISTRO)" ] || fail "dpkg --verify $DISTRO 有问题：$(dpkg --verify $DISTRO)"
+      [ -z "$(verify $DISTRO)" ] || fail "dpkg --verify $DISTRO 有问题：$(verify $DISTRO)"
       ok "dpkg --verify $DISTRO 无误（发行版的文件完好，只是换了位置）"
       pm reinstall "$pkg"
       deb_checks_installed
@@ -222,7 +232,7 @@ test_ibus() {
       expect_gone $T/wubi-haifeng98.db $I/wubi-haifeng98.svg $(ibus_files | tr ' ' '\n' | sed 's/$/.distrib/')
       [ -z "$(dpkg-divert --list | grep "by $OURS" || true)" ] || fail "diversion 没有撤销"
       ok "diversion 全部撤销"
-      [ -z "$(dpkg --verify $DISTRO)" ] || fail "dpkg --verify $DISTRO 有问题：$(dpkg --verify $DISTRO)"
+      [ -z "$(verify $DISTRO)" ] || fail "dpkg --verify $DISTRO 有问题：$(verify $DISTRO)"
       ok "dpkg --verify $DISTRO 无误"
     else
       expect_gone $T/wubi-haifeng86.db $T/wubi-haifeng98.db

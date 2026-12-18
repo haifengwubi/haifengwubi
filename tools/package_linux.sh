@@ -11,6 +11,9 @@
 # 发行版里没有 Fcitx5 的海峰五笔，Fcitx5 包只是用同样的名字。
 #
 # 依赖：python3、ibus-table（ibus-table-createdb）、libime-bin（libime_tabledict）、dpkg-deb；出 rpm 还需要 rpm（rpmbuild）。
+# Fcitx5 码表要用 libime 1.1.2 以前的 libime_tabledict 编：之后的版本写 zstd 压缩的新格式（版本 2），
+# Debian 12、Ubuntu 22.04 等发行版的 libime 读不出；旧格式（版本 1）新旧 libime 都能读。环境变量 LIBIME_TABLEDICT
+# 可以指定用哪个命令编，CI 里用 Ubuntu 22.04 容器里的（见 .github/workflows/ci.yml）。
 # 产物放在 build/release/，文件名不带版本号，主页的“最新版”链接因此可以固定不变。
 # 装好以后的实测见 tools/test_linux_packages.sh。
 set -euo pipefail
@@ -26,6 +29,7 @@ IBUS_PKG=ibus-table-wubi-haifeng
 FCITX_PKG=fcitx5-table-wubi-haifeng
 DISTRO_RPM=ibus-table-chinese-wubi-haifeng     # Fedora、openSUSE 的旧版海峰五笔
 PNG_SIZES="16 22 24 32 48 64 128"
+LIBIME_TABLEDICT="${LIBIME_TABLEDICT:-libime_tabledict}"
 
 rm -rf "$B"
 mkdir -p "$OUT" "$B/ibus" "$B/fcitx5"
@@ -34,7 +38,13 @@ python3 tools/hfwb.py check --out "$ROOT/dist"
 # ---- 编译码表。IBus 与上游 ibus-table-chinese 的 CMake 做法相同：ibus-table-createdb -n 库 -s 源
 for v in 86 98; do
   ibus-table-createdb -n "$B/ibus/wubi-haifeng$v.db" -s "dist/linux/ibus/wubi-haifeng$v.txt"
-  libime_tabledict "dist/linux/fcitx5/wubi-haifeng$v.txt" "$B/fcitx5/wubi-haifeng$v.main.dict"
+  $LIBIME_TABLEDICT "dist/linux/fcitx5/wubi-haifeng$v.txt" "$B/fcitx5/wubi-haifeng$v.main.dict"
+  ver=$(od -An -tx1 -j4 -N4 "$B/fcitx5/wubi-haifeng$v.main.dict" | tr -d ' \n')
+  if [ "$ver" != 00000001 ] && [ -z "${ALLOW_NEW_LIBIME_FORMAT:-}" ]; then
+    echo "Fcitx5 码表是新格式（版本 $ver），Debian 12、Ubuntu 22.04 等的 libime 读不出。" >&2
+    echo "请用 libime 1.1.2 以前的 libime_tabledict 编（设 LIBIME_TABLEDICT，见 .github/workflows/ci.yml）；只为本机试用可设 ALLOW_NEW_LIBIME_FORMAT=1。" >&2
+    exit 1
+  fi
 done
 
 # ---- 安装目录树

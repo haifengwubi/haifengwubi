@@ -8,6 +8,8 @@
   tables/haifengwubi86-large.txt、tables/haifengwubi98-large.txt     大词库
 四档的单字完全相同；无词库 ⊂ 小词库 ⊂ 中词库 ⊂ 大词库：较小一档每个编码下的全部条目，按原先后出现在较大一档里，
 多出来的全是词组。macOS、Windows 输入法在设置里四档可选；Linux 的 IBus、Fcitx5 码表用中词库。
+Linux 版的标识与发行版 ibus-table-chinese 里的海峰五笔相同（wubi-haifeng86、wubi-haifeng98）：IBus 码表就是提交给
+上游的那一份，与它逐字节相同（照上游规矩不含 CJK 兼容表意文字）；Fcitx5 码表与主码表逐条相同。
 造词正码表（tables/zhengma86.txt、tables/zhengma98.txt）每行“字<Tab>正码”，用户自造词时按它取码。
 各平台的码表全部由本脚本生成，生成物一律不要手改。
 
@@ -36,14 +38,12 @@ MAX_CODE = 4
 CODE_RE = re.compile('^[a-z]{1,%d}$' % MAX_CODE)
 AUTHOR = 'SUN Haifeng <okuc at 163.com>'
 
-# 标识一经发布永不改动：改了用户升级后会多出一个输入法或丢失设置。
+# Linux 输入法的标识，一经发布永不改动：改了用户升级后会多出一个输入法，自造词和设置也会丢。
+# 与发行版 ibus-table-chinese 里的海峰五笔相同：86 沿用上游已有的表名、UUID 和状态栏符号“海”，98 是新增的，
+# 同样提交上游。本项目的 Linux 安装包和发行版的包因此是同一个输入法，换装哪一个，自造词和设置都通用。
 IDS = {
-    # 本项目自己的安装包
-    ('own', '86'): {'name': 'haifengwubi86', 'uuid': '4c999bb5-aa19-47a2-90e9-c7f2432dffe0'},
-    ('own', '98'): {'name': 'haifengwubi98', 'uuid': '2aa1373e-0ee0-431c-b77c-ef21b3ecf66a'},
-    # 提交给 ibus-table-chinese 上游：86 沿用上游现有的表名和 UUID
-    ('upstream', '86'): {'name': 'wubi-haifeng86', 'uuid': 'b9ecb257-6d22-46db-9ad2-7e0cebb69df3'},
-    ('upstream', '98'): {'name': 'wubi-haifeng98', 'uuid': 'e5d878d4-ea85-4076-bd72-0b1cfc78bfdc'},
+    '86': {'name': 'wubi-haifeng86', 'uuid': 'b9ecb257-6d22-46db-9ad2-7e0cebb69df3', 'symbol': '海'},
+    '98': {'name': 'wubi-haifeng98', 'uuid': 'e5d878d4-ea85-4076-bd72-0b1cfc78bfdc', 'symbol': '海98'},
 }
 
 # 五笔构词规则，86、98 相同
@@ -244,16 +244,12 @@ def ibus_body(rows):
     return lines
 
 
-def ibus_head(kind, v):
-    ids = IDS[(kind, v)]
-    own = kind == 'own'
+def ibus_head(v):
+    ids = IDS[v]
     return IBUS_HEAD.format(
         v=v, version=VERSION, author=AUTHOR, uuid=ids['uuid'], serial=SERIAL,
-        name=ids['name'],
-        symbol=v if own else {'86': '海', '98': '海98'}[v],          # 上游沿用“海”，98 版加“98”以示区别
-        ename=('HaifengWubi%s' if own else 'WuBiHaifeng%s') % v,
-        cname='海峰五笔%s' % v + (' v10' if own else ''),
-        tname='海峰五筆%s' % v + (' v10' if own else ''),
+        name=ids['name'], symbol=ids['symbol'],          # 86 沿用上游的“海”，98 加“98”以示区别
+        ename='WuBiHaifeng%s' % v, cname='海峰五笔%s' % v, tname='海峰五筆%s' % v,
         maxkey=MAX_CODE, keys=VALID_KEYS, rules=RULES_IBUS)
 
 
@@ -268,26 +264,34 @@ def ibus_gouci(zm):
                              if not ch.isspace()] + ['END_GOUCI']
 
 
-def build_ibus(rows, zm, v, out):
-    d_own = out / 'linux' / 'ibus'
-    d_own.mkdir(parents=True, exist_ok=True)
-    name = IDS[('own', v)]['name']
-    body = ibus_body(rows)
-    gouci = ibus_gouci(zm)
-    (d_own / (name + '.txt')).write_text(
-        ibus_head('own', v) + 'BEGIN_TABLE\n' + '\n'.join(body) + '\nEND_TABLE\n'
-        + '\n'.join(gouci) + '\n', encoding='utf-8')
-    # 上游 ibus-table-chinese 的三件套：.head / .UTF-8 / .tail。照上游的规矩去掉含 CJK 兼容表意文字的条目
-    # （见 https://github.com/kaio/ibus-table/issues/76），其余与本项目的中词库逐条相同
-    d_up = out / 'upstream' / 'ibus-table-chinese' / 'tables' / 'wubi-haifeng'
-    d_up.mkdir(parents=True, exist_ok=True)
-    uname = IDS[('upstream', v)]['name']
+def ibus_trio(rows, zm, v):
+    """上游 ibus-table-chinese 的三件套 .head / .UTF-8 / .tail 的内容。
+
+    照上游的规矩去掉含 CJK 兼容表意文字的条目（见 https://github.com/kaio/ibus-table/issues/76），
+    其余与中词库逐条相同。
+    """
     up_rows = [(c, w) for c, w in rows if not has_compat(w)]
     up_zm = {ch: c for ch, c in zm.items() if not has_compat(ch)}
-    (d_up / (uname + '.head')).write_text(ibus_head('upstream', v) + 'BEGIN_TABLE\n', encoding='utf-8')
-    (d_up / (uname + '.UTF-8')).write_text('\n'.join(ibus_body(up_rows)) + '\n', encoding='utf-8')
-    (d_up / (uname + '.tail')).write_text('END_TABLE\n' + '\n'.join(ibus_gouci(up_zm)) + '\n', encoding='utf-8')
-    return [d_own / (name + '.txt')]
+    return {'.head': ibus_head(v) + 'BEGIN_TABLE\n',
+            '.UTF-8': '\n'.join(ibus_body(up_rows)) + '\n',
+            '.tail': 'END_TABLE\n' + '\n'.join(ibus_gouci(up_zm)) + '\n'}
+
+
+UPSTREAM_DIR = Path('upstream') / 'ibus-table-chinese' / 'tables' / 'wubi-haifeng'
+
+
+def build_ibus(rows, zm, v, out):
+    """IBus 码表：上游三件套，以及按上游的做法（cat .head .UTF-8 .tail）拼成的 Linux 安装包用的码表源文件。"""
+    name = IDS[v]['name']
+    trio = ibus_trio(rows, zm, v)
+    d_up = out / UPSTREAM_DIR
+    d_up.mkdir(parents=True, exist_ok=True)
+    for ext, text in trio.items():
+        (d_up / (name + ext)).write_text(text, encoding='utf-8')
+    d = out / 'linux' / 'ibus'
+    d.mkdir(parents=True, exist_ok=True)
+    (d / (name + '.txt')).write_text(''.join(trio[ext] for ext in ('.head', '.UTF-8', '.tail')), encoding='utf-8')
+    return [d / (name + '.txt')]
 
 
 def parse_ibus_gouci(path):
@@ -331,7 +335,7 @@ Name=Haifeng Wubi {v}
 Name[zh_CN]=海峰五笔{v}
 Name[zh_TW]=海峰五筆{v}
 Icon=fcitx-{name}
-Label={v}
+Label={symbol}
 LangCode=zh_CN
 Addon=table
 Configurable=True
@@ -378,12 +382,12 @@ HintSeparator=
 def build_fcitx5(rows, zm, v, out):
     d = out / 'linux' / 'fcitx5'
     d.mkdir(parents=True, exist_ok=True)
-    name = IDS[('own', v)]['name']
+    name = IDS[v]['name']
     head = ['KeyCode=' + VALID_KEYS, 'Length=%d' % MAX_CODE, 'ConstructPhrase=^', '[Rule]'] + RULES_FCITX + ['[Data]']
     construct = ['^%s %s' % (code, ch) for ch, code in sorted(zm.items(), key=lambda kv: (kv[1], ord(kv[0])))]
     src = d / (name + '.txt')
     src.write_text('\n'.join(head + ['%s %s' % cw for cw in rows] + construct) + '\n', encoding='utf-8')
-    (d / (name + '.conf')).write_text(FCITX_CONF.format(v=v, name=name), encoding='utf-8')
+    (d / (name + '.conf')).write_text(FCITX_CONF.format(v=v, name=name, symbol=IDS[v]['symbol']), encoding='utf-8')
     return [src]
 
 
@@ -641,14 +645,20 @@ def roundtrip(tables, made):
     msgs = []
     for v, rows in tables.items():
         checks = {
-            'ibus': parse_ibus(made[v]['ibus']),
             'fcitx5': parse_fcitx5(made[v]['fcitx5']),
             'inputplugin': parse_inputplugin(made[v]['macos'][0]),
             'cin': parse_cin(made[v]['macos'][1]),
         }
-        zm = {ch: c for ch, c in made[v]['zm'].items() if not ch.isspace()}
-        if parse_ibus_gouci(made[v]['ibus']) != zm or parse_fcitx5_construct(made[v]['fcitx5']) != made[v]['zm']:
+        zm_ibus = {ch: c for ch, c in made[v]['zm'].items() if not ch.isspace() and not has_compat(ch)}
+        if parse_ibus_gouci(made[v]['ibus']) != zm_ibus or parse_fcitx5_construct(made[v]['fcitx5']) != made[v]['zm']:
             raise TableError('%s 版造词正码还原后不一致' % v)
+        # IBus：Linux 安装包用的码表源文件就是上游三件套按序拼接，去掉兼容表意文字后与中词库逐条相同
+        up = made[v]['ibus'].parent.parent.parent / UPSTREAM_DIR / IDS[v]['name']
+        trio = ''.join(Path(str(up) + ext).read_text(encoding='utf-8') for ext in ('.head', '.UTF-8', '.tail'))
+        if made[v]['ibus'].read_text(encoding='utf-8') != trio:
+            raise TableError('%s 版 Linux 的 IBus 码表与提交上游的三件套拼接结果不一致' % v)
+        if parse_ibus(made[v]['ibus']) != [(c, w) for c, w in rows if not has_compat(w)]:
+            raise TableError('%s 版 IBus 码表还原后与中词库（去掉兼容表意文字）不一致' % v)
         for k, got in checks.items():
             if got != rows:
                 bad = next((i for i, (a, b) in enumerate(zip(got, rows)) if a != b), min(len(got), len(rows)))
@@ -663,14 +673,8 @@ def roundtrip(tables, made):
                 raise TableError('%s 版 macOS 码表第 %d 档与主码表不一致' % (v, level))
             if dict(grouped(sorted(filter_level(win, level), key=lambda cw: cw[0]))) != dict(grouped(sorted(want, key=lambda cw: cw[0]))):
                 raise TableError('%s 版 Windows 码表第 %d 档与主码表不一致' % (v, level))
-        up = made[v]['ibus'].parent.parent.parent / 'upstream' / 'ibus-table-chinese' / 'tables' / 'wubi-haifeng' / IDS[('upstream', v)]['name']
-        joined = Path(str(up) + '.joined.txt')
-        joined.write_text(''.join(Path(str(up) + ext).read_text(encoding='utf-8') for ext in ('.head', '.UTF-8', '.tail')), encoding='utf-8')
-        if parse_ibus(joined) != [(c, w) for c, w in rows if not has_compat(w)]:
-            raise TableError('%s 版上游 ibus-table-chinese 码表还原后与中词库（去掉兼容表意文字）不一致' % v)
-        joined.unlink()
-        msgs.append('%s 版：ibus、Fcitx5、.inputplugin、.cin 逐条还原一致，造词正码一致；macOS、Windows 码表无词库、小词库、中词库、大词库四档逐条还原一致；'
-                    '上游 ibus-table-chinese 三件套还原一致（去掉兼容表意文字 %d 条）' % (v, sum(1 for _, w in rows if has_compat(w))))
+        msgs.append('%s 版：Fcitx5、.inputplugin、.cin 逐条还原一致，造词正码一致；macOS、Windows 码表无词库、小词库、中词库、大词库四档逐条还原一致；'
+                    'IBus 码表与提交上游的三件套逐字节相同，去掉兼容表意文字 %d 条，其余与中词库逐条一致' % (v, sum(1 for _, w in rows if has_compat(w))))
     lines = read_extra_lines('assoc.txt')
     if parse_hfwa(made['extras']) != lines:
         raise TableError('Windows 联想词表还原后与 assoc.txt 不一致')

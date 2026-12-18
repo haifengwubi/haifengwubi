@@ -40,17 +40,26 @@ def _coverage(size, draw):
     return a.astype(np.float64) / 255
 
 
-def plate_icon(canvas, grey, body=None):
-    """画一张 canvas×canvas 的图标：边长 body 的底块居中（默认占满画布），字的灰度为 grey（0xFF 为纯白）。"""
-    body = canvas if body is None else body
-    off = (canvas - body) // 2
+def glyph_layout(body, off=0):
+    """边长 body 的底块（左上角在 off, off）上的标志字形，各笔画的上边、左边对齐整像素。"""
     t = body * STROKE
     pitch = max(2, round((body * FRACTION - t) / 2))   # 相邻两笔上边（左边）的距离，取整像素
     H = t + 2 * pitch
     start = off + int((body - H) // 2)
-    glyph = affinity.translate(shf_glyph.glyph_grid(t, pitch - t, t + min(0.1 * t, 0.2)), start, start)
+    return affinity.translate(shf_glyph.glyph_grid(t, pitch - t, t + min(0.1 * t, 0.2)), start, start)
 
-    def plate(ctx):
+
+def plate_icon(canvas, grey, body=None, plate=None):
+    """画一张 canvas×canvas 的图标：边长 body 的底块居中（默认占满画布），字的灰度为 grey（0xFF 为纯白）。
+
+    plate 是底块的颜色 (R, G, B)，默认为深灰 PLATE_GREY。
+    """
+    body = canvas if body is None else body
+    off = (canvas - body) // 2
+    glyph = glyph_layout(body, off)
+    plate_rgb = np.array(plate if plate is not None else (PLATE_GREY,) * 3, np.float64) / 255
+
+    def plate_shape(ctx):
         r = body * RADIUS
         x0, y0, x1, y1 = off, off, off + body, off + body
         ctx.arc(x1 - r, y0 + r, r, -math.pi / 2, 0)
@@ -70,9 +79,10 @@ def plate_icon(canvas, grey, body=None):
                 ctx.close_path()
         ctx.fill()
 
-    alpha, ink = _coverage(canvas, plate), _coverage(canvas, letter)
-    level = _to_srgb(ink * _to_linear(np.float64(grey / 255)) + (1 - ink) * _to_linear(np.float64(PLATE_GREY / 255)))
+    alpha, ink = _coverage(canvas, plate_shape), _coverage(canvas, letter)
+    ink = ink[..., None]
+    level = _to_srgb(ink * _to_linear(np.float64(grey / 255)) + (1 - ink) * _to_linear(plate_rgb))
     rgba = np.empty((canvas, canvas, 4), np.uint8)
-    rgba[..., :3] = np.round(level * 255)[..., None]
+    rgba[..., :3] = np.round(level * 255)
     rgba[..., 3] = np.round(alpha * 255)
     return Image.fromarray(rgba, 'RGBA')

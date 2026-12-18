@@ -88,20 +88,20 @@
 
 | 系统 | 现状 | 安装包 |
 |---|---|---|
-| Linux（IBus） | 可用 | `haifengwubi-ibus` 的 deb、rpm |
-| Linux（Fcitx5） | 可用 | `haifengwubi-fcitx5` 的 deb、rpm |
+| Linux（IBus） | 可用 | `ibus-table-wubi-haifeng` 的 deb、rpm |
+| Linux（Fcitx5） | 可用 | `fcitx5-table-wubi-haifeng` 的 deb、rpm |
 | macOS | 轻量版可用，正式版开发中 | `haifengwubi86.inputplugin`、`haifengwubi98.inputplugin` |
 | Windows | 开发中 | — |
 
 安装包在 [Releases](https://github.com/haifengwubi/haifengwubi/releases) 页面下载。
 
-**Linux（IBus，GNOME 等桌面）**：安装 `haifengwubi-ibus` 后注销重新登录，在“设置 → 键盘 → 输入源”里添加“汉语（海峰五笔86 v10）”或“汉语（海峰五笔98 v10）”。
+**Linux（IBus，GNOME 等桌面）**：安装 `ibus-table-wubi-haifeng` 后注销重新登录，在“设置 → 键盘 → 输入源”里添加“汉语（海峰五笔86）”或“汉语（海峰五笔98）”。
 
-**Linux（Fcitx5，KDE 等桌面）**：安装 `haifengwubi-fcitx5` 后重启 Fcitx5，在 Fcitx5 配置的输入法列表里添加“海峰五笔86”或“海峰五笔98”。
+**Linux（Fcitx5，KDE 等桌面）**：安装 `fcitx5-table-wubi-haifeng` 后重启 Fcitx5，在 Fcitx5 配置的输入法列表里添加“海峰五笔86”或“海峰五笔98”。
 
 **macOS 轻量版**：双击 `.inputplugin` 文件，再到“系统设置 → 键盘 → 文字输入 → 编辑”里启用。轻量版用的是 macOS 自带的码表引擎，没有专属图标，在设置里归入“Unicode”类。带图标、归在简体中文下的正式版正在开发。
 
-发行版自带的“海峰五笔86”是 9.x 旧版。新旧两版可以并存，建议在输入源里删掉旧版。
+各发行版自带的“海峰五笔86”是 9.x 旧版。本项目的 Linux 安装包与它是同一个输入法（标识都是 `wubi-haifeng86`），装上即换成 v10：输入法列表里不会多出一个，已经添加的输入源、自造词和设置照用；卸载后自动恢复发行版的旧版，极点五笔等其他码表不受影响。98 版（`wubi-haifeng98`）是新增的。v10 码表还会提交给各发行版共用的上游 ibus-table-chinese，各发行版跟进以后，不装本项目的包也是 v10。
 
 ## 码表
 

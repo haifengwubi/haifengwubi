@@ -180,6 +180,17 @@ cp dist/macos/haifengwubi86.inputplugin dist/macos/haifengwubi98.inputplugin "$O
 cp dist/macos/haifengwubi86.cin dist/macos/haifengwubi98.cin "$OUT/"
 (cd "$ROOT" && zip -q -r "$OUT/haifengwubi-tables.zip" tables LICENSE README.md CHANGELOG.md VERSION)
 
+# ---- 全汉字笔画码表
+# 文件名含汉字，用 Python 打包，压缩包里标明 UTF-8，各系统解压都不乱码
+python3 - "$ROOT" "$OUT/quanhanzi-bihua.zip" <<'PY'
+import os, sys, zipfile
+root, out = sys.argv[1], sys.argv[2]
+names = ['bihua/README.md', 'bihua/全汉字笔画码表_简化版.txt', 'LICENSE']
+with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+    for name in names:
+        z.write(os.path.join(root, name), name)
+PY
+
 (cd "$OUT" && sha256sum * > SHA256SUMS.txt)
 echo "海峰五笔 $VERSION 安装包："
 ls -l "$OUT"

@@ -3,7 +3,7 @@
 
 标志字形是直角 S 中间插一条略斜的竖线（见 tools/shf_glyph.py）：S、小写 h、f 暗含孙海峰 Shf，
 乍看又像“五”字。
-- icons/haifengwubi.svg：黑色圆角方块，白色标志字形（笔画粗、字较小的原版），主页的图标和标题栏用。
+- icons/haifengwubi.svg：黑色圆角方块，白色标志字形（字高为方块边长的一半，笔画较粗），主页的图标和标题栏用。
 - platforms/macos/imk/Resources/HaifengWubi.icns：Finder 里双击安装时看到的图标。与 Windows 的 hf.ico
   同一画法（字约占底块 65%，笔画与系统“五”同样粗，见 tools/brand_raster.py），字用纯白；按 macOS 图标的版式四周各留约 10%。
 macOS 菜单栏的模板图另由 tools/make_mac_icons.py 生成，Windows 的图标由 tools/make_win_icons.py 生成。
@@ -21,7 +21,7 @@ import shf_glyph
 ROOT = Path(__file__).resolve().parent.parent
 SIZE = 48.0          # 画布 48×48
 RADIUS = 10.0        # 圆角
-GLYPH = 22.0         # 字形高度
+GLYPH = 24.0         # 字形高度
 COLOR_PLATE = '#222222'
 COLOR_TEXT = '#ffffff'
 

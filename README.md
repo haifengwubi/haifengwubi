@@ -2,7 +2,7 @@
 
 数码时代，延续华夏文脉。海峰五笔 v10 从头重编：86、98 两版都能输入 Unicode 18.0 的十万余汉字；词库四档，从只出单字到十七万词组；Windows、macOS、Linux 上都是系统原生的输入法。
 
-主页与下载：<https://haifengwubi.github.io>
+主页与下载：<https://okuc.net>
 
 ## 特点
 
@@ -97,11 +97,11 @@
 | Linux（IBus） | `ibus-table-wubi-haifeng` 的 deb、rpm |
 | Linux（Fcitx5） | `fcitx5-table-wubi-haifeng` 的 deb、rpm |
 
-安装包在 [Releases](https://github.com/haifengwubi/haifengwubi/releases) 页面下载，各文件的 SHA-256 见同页的 `SHA256SUMS.txt`。
+安装包可从主页 <https://okuc.net> 下载，也可从 [GitHub 发布页](https://github.com/haifengwubi/haifengwubi/releases) 下载，两处文件相同，各文件的 SHA-256 见 `SHA256SUMS.txt`。
 
 **Windows**：运行 `HaifengWubi-Setup.exe`，装好后按 Win+空格 切换到“海峰五笔”；86、98 方案和词库在设置里选。安装程序没有代码签名，出现“Windows 已保护你的电脑”时点“更多信息 → 仍要运行”。如果切换列表里没有，到“设置 → 时间和语言 → 语言和区域 → 中文（简体）→ 语言选项 → 键盘”里添加。
 
-**macOS**：在“终端”里运行 `curl -fsSL https://haifengwubi.github.io/mac.sh | bash`；或下载 `HaifengWubi-macOS.zip`，解压后双击“海峰五笔”安装。两种都只装在当前账户下，不需要管理员密码。装好后在菜单栏的输入法菜单里选“海峰五笔”；如果没有出现，注销后重新登录一次。安装包没有苹果开发者签名，第一次双击会被系统拦下：到“系统设置 → 隐私与安全性”，点“仍要打开”。用终端命令安装不会被拦。
+**macOS**：在“终端”里运行 `curl -fsSL https://okuc.net/mac.sh | bash`；或下载 `HaifengWubi-macOS.zip`，解压后双击“海峰五笔”安装。两种都只装在当前账户下，不需要管理员密码。装好后在菜单栏的输入法菜单里选“海峰五笔”；如果没有出现，注销后重新登录一次。安装包没有苹果开发者签名，第一次双击会被系统拦下：到“系统设置 → 隐私与安全性”，点“仍要打开”。用终端命令安装不会被拦。
 
 **macOS 轻量版**：双击 `.inputplugin` 文件，再到“系统设置 → 键盘 → 文字输入 → 编辑”里启用。轻量版用 macOS 自带的码表引擎，没有专属图标，在设置里归入“Unicode”类。
 

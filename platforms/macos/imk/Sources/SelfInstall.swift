@@ -105,7 +105,7 @@ func selfInstall(interactive: Bool) -> Int32 {
         if let problem = problem {
             let tail = detail.split(separator: "\n").suffix(4).joined(separator: "\n")
             _ = showAlert("海峰五笔没有装好", problem + (tail.isEmpty ? "" : "\n\n" + tail)
-                        + "\n\n也可以在“终端”里安装，方法见 okuc.net。",
+                        + "\n\n也可以在“终端”里安装，方法见 okuc.net/Software。",
                       style: .warning, buttons: ["好"])
         } else {
             _ = showAlert("海峰五笔已装好",

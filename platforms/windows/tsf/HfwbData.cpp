@@ -910,7 +910,7 @@ namespace Hfwb
 
     BOOL OpenHomepage()
     {
-        return reinterpret_cast<INT_PTR>(ShellExecuteW(nullptr, L"open", L"https://okuc.net", nullptr, nullptr, SW_SHOWNORMAL)) > 32;
+        return reinterpret_cast<INT_PTR>(ShellExecuteW(nullptr, L"open", L"https://okuc.net/Software/", nullptr, nullptr, SW_SHOWNORMAL)) > 32;
     }
 
     BOOL FrequencyReset()

@@ -28,7 +28,7 @@ struct Candidate {
 @objc(HFInputController)
 final class HFInputController: IMKInputController {
     private static let panel = CandidatePanel()
-    private static let homepage = URL(string: "https://okuc.net")!
+    private static let homepage = URL(string: "https://okuc.net/Software/")!
     /// 逐码提示按五笔区位顺序列出下一码：一区 g f d s a，二区 h j k l m，三区 t r e w q，四区 y u i o p，五区 n b v c x，最后是 z
     private static let zoneOrder = Array("gfdsahjklmtrewqyuiopnbvcxz")
 

@@ -141,4 +141,6 @@ python3 tools/hfwb.py check
 
 ## 许可
 
-码表和程序均以 [0BSD](LICENSE) 许可发布，可自由使用、修改和再发布。
+码表和程序以 [BSD 三条款许可](LICENSE)（BSD-3-Clause）发布：可以自由使用、修改和再发布，包括用于商业产品；再发布时要保留版权声明和许可全文，并且不得未经许可借作者的名义为衍生品背书。Windows 版的 TSF 部分源自微软 SampleIME（MIT 许可，见 `platforms/windows/tsf/LICENSE-SampleIME.txt`）。
+
+“海峰五笔”“海峰笔画”的名称和标志不在上述许可之内。原样再发布可以沿用原名；改动了码表或程序的版本，请改用别的名称，或者注明“基于海峰五笔修改”。

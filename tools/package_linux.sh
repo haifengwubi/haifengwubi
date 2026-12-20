@@ -150,7 +150,7 @@ Name: $1
 Version: $VERSION
 Release: 1
 Summary: $3
-License: 0BSD
+License: BSD-3-Clause
 URL: $HOME_URL
 BuildArch: noarch
 $2

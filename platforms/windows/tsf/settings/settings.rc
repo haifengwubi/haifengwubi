@@ -106,7 +106,7 @@ BEGIN
             VALUE "FileDescription", "海峰五笔设置"
             VALUE "FileVersion", HFWB_VERSION_STR
             VALUE "InternalName", "hfwb-settings"
-            VALUE "LegalCopyright", "Copyright (C) 孙海峰. 0BSD License."
+            VALUE "LegalCopyright", "Copyright (C) 孙海峰. BSD-3-Clause License."
             VALUE "OriginalFilename", "hfwb-settings.exe"
             VALUE "ProductName", "海峰五笔"
             VALUE "ProductVersion", HFWB_VERSION_STR

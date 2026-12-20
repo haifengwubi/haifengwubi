@@ -37,7 +37,7 @@ ShowLanguageDialog=no
 VersionInfoVersion={#AppVersion}
 VersionInfoCompany=孙海峰
 VersionInfoDescription=海峰五笔安装程序
-VersionInfoCopyright=© 孙海峰，以 0BSD 许可发布
+VersionInfoCopyright=© 孙海峰，以 BSD 三条款许可发布
 
 [Languages]
 Name: "chs"; MessagesFile: "ChineseSimplified.isl"

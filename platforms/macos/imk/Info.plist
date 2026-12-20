@@ -31,7 +31,7 @@
 	<key>NSPrincipalClass</key>
 	<string>NSApplication</string>
 	<key>NSHumanReadableCopyright</key>
-	<string>© 孙海峰，以 0BSD 许可发布</string>
+	<string>© 孙海峰，以 BSD 三条款许可发布</string>
 	<key>InputMethodConnectionName</key>
 	<string>HaifengWubi_1_Connection</string>
 	<key>InputMethodServerControllerClass</key>

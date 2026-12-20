@@ -36,7 +36,7 @@ BEGIN
             VALUE "FileDescription", "海峰五笔输入法"
             VALUE "FileVersion", HFWB_VERSION_STR
             VALUE "InternalName", "HaifengWubi.dll"
-            VALUE "LegalCopyright", "© 孙海峰，以 0BSD 许可发布；基于微软 SampleIME（MIT 许可）"
+            VALUE "LegalCopyright", "© 孙海峰，以 BSD 三条款许可发布；基于微软 SampleIME（MIT 许可）"
             VALUE "OriginalFilename", "HaifengWubi.dll"
             VALUE "ProductName", "海峰五笔"
             VALUE "ProductVersion", HFWB_VERSION_STR

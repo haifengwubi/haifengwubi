@@ -273,7 +273,7 @@ IBUS_HEAD = '''### 海峰五笔{v} 码表（ibus-table）
 ###     - Haifeng Wubi v{version}: new code table and mid-size lexicon
 
 BEGIN_DEFINITION
-LICENSE = 0BSD
+LICENSE = BSD-3-Clause
 AUTHOR = {author}
 UUID = {uuid}
 SERIAL_NUMBER = {serial}

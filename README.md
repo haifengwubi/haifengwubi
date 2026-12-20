@@ -123,7 +123,7 @@ python3 tools/hfwb.py check
 
 ## 全汉字笔画码表
 
-`bihua/` 下是 Unicode 18.0 全部汉字、部首和笔画 102,364 个的笔顺编码，按横竖撇点折记 1 至 5，与输入法码表分开发布。格式与依据见 [bihua/README.md](bihua/README.md)。
+`bihua/` 下是 Unicode 18.0 全部汉字、部首和笔画以及“〇”，共 102,365 个字符的笔顺编码，按横竖撇点折记 1 至 5，与输入法码表分开发布。格式与依据见 [bihua/README.md](bihua/README.md)。
 
 ## 版本
 

@@ -2,7 +2,7 @@
 # 海峰五笔 macOS 安装脚本
 #
 # 用法（在“终端”里运行）：
-#   curl -fsSL https://okuc.net/Software/mac.sh | bash
+#   curl -fsSL https://okuc.net/haifengwubi/mac.sh | bash
 #
 # 先从 okuc.net 下载最新版，下不到再从 GitHub 下载；核对 SHA-256 无误后，
 # 装到 ~/Library/Input Methods，并启用“海峰五笔”输入法。
@@ -26,7 +26,7 @@ fetch() {
 echo "正在下载海峰五笔……"
 if [ -n "${HFWB_URL:-}" ]; then
   curl -fL --progress-bar -o "$tmp/$file" "$HFWB_URL"
-elif fetch https://okuc.net/Software/download; then
+elif fetch https://okuc.net/haifengwubi/download; then
   :
 elif echo "改从 GitHub 下载……" && fetch https://github.com/haifengwubi/haifengwubi/releases/latest/download; then
   :

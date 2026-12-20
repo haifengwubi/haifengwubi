@@ -220,7 +220,7 @@ namespace
         Check(dlg, IDC_ASSOC, g_saved.associations);
         Check(dlg, IDC_PHRASES, g_saved.customPhrases);
         WCHAR about[160];
-        wsprintfW(about, L"海峰五笔 %S　<a href=\"https://okuc.net/Software/\">okuc.net/Software</a>", HFWB_VERSION_STR);
+        wsprintfW(about, L"海峰五笔 %S　<a href=\"https://okuc.net/haifengwubi/\">okuc.net/haifengwubi</a>", HFWB_VERSION_STR);
         SetDlgItemTextW(dlg, IDC_ABOUT, about);
     }
 

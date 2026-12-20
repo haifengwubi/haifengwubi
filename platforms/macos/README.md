@@ -21,7 +21,7 @@
 - **终端一行命令**：用终端下载的文件不带隔离标记，不会被拦：
 
 ```sh
-curl -fsSL https://okuc.net/Software/mac.sh | bash
+curl -fsSL https://okuc.net/haifengwubi/mac.sh | bash
 ```
 
 脚本即本目录的 `install.sh`：先从 okuc.net 下载最新版 `HaifengWubi-macOS.zip`，下不到再从 GitHub 下载，核对 SHA-256 无误后装到 `~/Library/Input Methods`，再运行 `HaifengWubi --install` 向系统注册并启用“海峰五笔”（同时停用早期测试版分开的 86、98 两个输入模式）。

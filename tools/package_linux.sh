@@ -185,7 +185,7 @@ cp dist/macos/haifengwubi86.cin dist/macos/haifengwubi98.cin "$OUT/"
 python3 - "$ROOT" "$OUT/quanhanzi-bihua.zip" <<'PY'
 import os, sys, zipfile
 root, out = sys.argv[1], sys.argv[2]
-names = ['bihua/README.md', 'bihua/全汉字笔画码表_简化版.txt', 'LICENSE']
+names = ['bihua/README.md', 'bihua/全汉字笔画码表.txt', 'bihua/全汉字笔画码表_简化版.txt', 'LICENSE']
 with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
     for name in names:
         z.write(os.path.join(root, name), name)

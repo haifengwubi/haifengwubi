@@ -4,7 +4,7 @@
 // 从输入法文件夹以外的地方（例如解压在“下载”里）双击打开时，把自己装进 ~/Library/Input Methods，
 // 见 SelfInstall.swift。
 // 在终端里带参数运行时只做注册工作：
-//   --install    向系统注册本输入法，启用输入模式并切换过去（86、98 方案在设置里选）
+//   --install    向系统注册本输入法，启用输入模式，并尽量切换过去（86、98 方案在设置里选）
 //   --status     列出系统里登记的海峰五笔输入模式及其状态
 //   --uninstall  停用海峰五笔（删除程序包后注销重新登录即彻底移除）
 //   --selftest   读入 86、98 两份码表，核对三档词库的条数并查几个编码，供构建时检查
@@ -57,6 +57,23 @@ func status() -> Int32 {
     return 0
 }
 
+/// 海峰五笔的输入模式里，有没有一个正在使用
+func modeInUse() -> Bool {
+    modeSources().contains { boolProperty($0.1, kTISPropertyInputSourceIsSelected) }
+}
+
+/// 切换到海峰五笔。刚注册、刚启用的输入模式，系统有时要过一会儿才肯切换；
+/// 从“终端”这类没有窗口的程序里切换，系统也可能不答应。所以多试几次，不成也不算出错。
+func selectFirstMode() -> Bool {
+    for attempt in 0..<5 {
+        if attempt > 0 { Thread.sleep(forTimeInterval: 0.4) }
+        guard let (_, source) = modeSources().first,
+              boolProperty(source, kTISPropertyInputSourceIsSelectCapable) else { continue }
+        if TISSelectInputSource(source) == noErr { return true }
+    }
+    return false
+}
+
 func install() -> Int32 {
     print("程序位置：\(Bundle.main.bundlePath)")
     let status = TISRegisterInputSource(Bundle.main.bundleURL as CFURL)
@@ -72,12 +89,7 @@ func install() -> Int32 {
         let result = TISEnableInputSource(source)
         print("启用 \(id)：\(result == noErr ? "成功" : "失败，错误码 \(result)")")
     }
-    if let (id, source) = sources.first,
-       boolProperty(source, kTISPropertyInputSourceIsSelectCapable),
-       !sources.contains(where: { boolProperty($0.1, kTISPropertyInputSourceIsSelected) }) {
-        let result = TISSelectInputSource(source)
-        print("切换到 \(id)：\(result == noErr ? "成功" : "失败，错误码 \(result)")")
-    }
+    if !modeInUse() { _ = selectFirstMode() }
     if let list = TISCreateInputSourceList(nil, true)?.takeRetainedValue() as? [TISInputSource] {
         for source in list where legacyModeIDs.contains(sourceID(source)) && boolProperty(source, kTISPropertyInputSourceIsEnabled) {
             let result = TISDisableInputSource(source)
@@ -85,7 +97,11 @@ func install() -> Int32 {
         }
     }
     for (id, source) in modeSources() { print("\(id)：\(describe(source))") }
-    print("装好了。菜单栏的输入法菜单里选“海峰五笔”；86、98 方案和词库在“海峰五笔设置…”里选。如果没有出现，请注销后重新登录。")
+    if modeInUse() {
+        print("装好了，现在用的就是“海峰五笔”。86、98 方案和词库在“海峰五笔设置…”里选。")
+    } else {
+        print("装好了。请在菜单栏的输入法菜单里选“海峰五笔”；86、98 方案和词库在“海峰五笔设置…”里选。如果菜单里没有，请注销后重新登录。")
+    }
     return 0
 }
 

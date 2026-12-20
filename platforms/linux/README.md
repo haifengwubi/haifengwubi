@@ -4,7 +4,7 @@ Linux 版直接用系统自带的码表引擎：IBus 的 ibus-table 和 Fcitx5 �
 
 ## 与发行版里的海峰五笔是同一个输入法
 
-各发行版的 ibus-table-chinese 里早就有海峰五笔 86，标识是 `wubi-haifeng86`（9.x 旧版）。本项目的 Linux 版沿用这个标识，98 版照样命名为 `wubi-haifeng98`：
+各发行版的 ibus-table-chinese 里早就有海峰五笔 86，标识是 `wubi-haifeng86`（旧版，出自 2005 年公开的源码表）。本项目的 Linux 版沿用这个标识，98 版照样命名为 `wubi-haifeng98`：
 
 | | 86 版 | 98 版 |
 |---|---|---|

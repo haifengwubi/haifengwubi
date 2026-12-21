@@ -121,6 +121,8 @@ python3 tools/hfwb.py check
 
 这条命令先校验主码表（编码合法、无重复、同码候选连续、86 与 98 字集一致，四档依次完全包含：较小一档的全部条目按原先后出现在较大一档里，多出来的全是词组），再生成 IBus、Fcitx5、macOS、Windows 用的码表（IBus、Fcitx5 和 macOS 轻量版用中词库；macOS、Windows 正式版的码表一份收齐四档），最后把它们逐条还原，与主码表比对。生成的文件在 `dist/`，不要手改。
 
+编词库时用到的语料、词典和名单，各自的出处、许可和用处，见 [SOURCES.md](SOURCES.md)。
+
 ## 全汉字笔画码表
 
 `bihua/` 下是《全汉字笔画码表》1.0 的全表和简化版：Unicode 18.0 全部汉字、部首和笔画，连同符号区的 15 个汉字类字符，共 102,379 个字符的笔顺编码。全表按横竖撇点折记 1 至 5，与别的笔画相交穿过的记 6 至 0；简化版只记 1 至 5。与输入法码表分开发布。格式与依据见 [bihua/README.md](bihua/README.md)，编码规范见[海峰笔画](https://github.com/haifengwubi/haifengbihua)。

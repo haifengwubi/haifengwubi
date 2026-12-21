@@ -11,7 +11,7 @@ Linux 版直接用系统自带的码表引擎：IBus 的 ibus-table 和 Fcitx5 �
 | 码表名（IBus 引擎 `table:` 后面的部分、Fcitx5 输入法名） | `wubi-haifeng86` | `wubi-haifeng98` |
 | UUID | `b9ecb257-6d22-46db-9ad2-7e0cebb69df3`（上游原有） | `e5d878d4-ea85-4076-bd72-0b1cfc78bfdc` |
 | 显示名 | 海峰五笔86 / 海峰五筆86 | 海峰五笔98 / 海峰五筆98 |
-| 状态栏符号 | 海（上游原有） | 海98 |
+| 状态栏符号 | 海（上游原有） | 峰 |
 | 图标 | `wubi-haifeng86.svg`，深蓝底 | `wubi-haifeng98.svg`，深红底 |
 
 IBus 码表的格式和编译方法与上游 ibus-table-chinese 相同（`ibus-table-createdb -n … -s …`），所以不论从哪里装，系统里都只有一个“海峰五笔86”，已经添加的输入源、自造词（`~/.local/share/ibus-table/tables/wubi-haifeng86-user.db`）和设置都通用。IBus、Fcitx5 码表都与主码表的中词库逐条相同。主码表不收与统一汉字重复的 1,002 个 CJK 兼容汉字，与上游的规矩一致（见 [ibus-table#76](https://github.com/kaio/ibus-table/issues/76)）；兼容汉字区里 U+FA0E 等 12 个本身就是统一汉字，不与任何字重复，照收。发行版里没有 Fcitx5 的海峰五笔。

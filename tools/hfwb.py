@@ -45,7 +45,7 @@ AUTHOR = 'SUN Haifeng <okuc at 163.com>'
 # 同样提交上游。本项目的 Linux 安装包和发行版的包因此是同一个输入法，换装哪一个，自造词和设置都通用。
 IDS = {
     '86': {'name': 'wubi-haifeng86', 'uuid': 'b9ecb257-6d22-46db-9ad2-7e0cebb69df3', 'symbol': '海'},
-    '98': {'name': 'wubi-haifeng98', 'uuid': 'e5d878d4-ea85-4076-bd72-0b1cfc78bfdc', 'symbol': '海98'},
+    '98': {'name': 'wubi-haifeng98', 'uuid': 'e5d878d4-ea85-4076-bd72-0b1cfc78bfdc', 'symbol': '峰'},
 }
 
 # 五笔构词规则，86、98 相同
@@ -314,7 +314,7 @@ def ibus_head(v):
     ids = IDS[v]
     return IBUS_HEAD.format(
         v=v, version=VERSION, author=AUTHOR, uuid=ids['uuid'], serial=SERIAL,
-        name=ids['name'], symbol=ids['symbol'],          # 86 沿用上游的“海”，98 加“98”以示区别
+        name=ids['name'], symbol=ids['symbol'],          # 86 沿用上游的“海”，98 用“峰”：与海峰笔画的“笔”“画”合起来是“海峰笔画”
         ename='WuBiHaifeng%s' % v, cname='海峰五笔%s' % v, tname='海峰五筆%s' % v,
         maxkey=MAX_CODE, keys=VALID_KEYS, rules=RULES_IBUS)
 

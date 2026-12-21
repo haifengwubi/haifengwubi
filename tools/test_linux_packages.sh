@@ -103,8 +103,8 @@ expect_engines() {  # $@ = 应列出的引擎名
 expect_our_engines() {
   expect_engines table:wubi-haifeng86 table:wubi-haifeng98
   engines | grep -qx "table:wubi-haifeng86 WuBiHaifeng86 海 $I/wubi-haifeng86.svg" || fail "86 版的显示名、符号或图标不对：$(engines)"
-  engines | grep -qx "table:wubi-haifeng98 WuBiHaifeng98 海98 $I/wubi-haifeng98.svg" || fail "98 版的显示名、符号或图标不对：$(engines)"
-  ok "显示名、状态栏符号（海、海98）、图标路径正确"
+  engines | grep -qx "table:wubi-haifeng98 WuBiHaifeng98 峰 $I/wubi-haifeng98.svg" || fail "98 版的显示名、符号或图标不对：$(engines)"
+  ok "显示名、状态栏符号（海、峰）、图标路径正确"
 }
 
 DIST=/tmp/hfwb-dist

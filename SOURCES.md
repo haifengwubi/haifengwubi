@@ -108,7 +108,7 @@
 
 - 是什么：中国历史地理信息系统（CHGIS）第六版，复旦大学与哈佛大学合编，公元前 221 年至 1911 年的历代政区与治所。
 - 出处：取自 GitHub xinpzhan/chgis_visualization 的检索索引，它整理的是 CHGIS v6 的数据。
-- 许可：CHGIS v6 数据为 CC BY-NC 4.0。
+- 许可：CHGIS v6 的官方页面（chgis.fas.harvard.edu/data/chgis/v6/）写的是 “free for academic research, no commercial use, resale, or redistribution permitted”，即只供学术研究，不得商用、转售或再分发。xinpzhan/chgis_visualization 的说明里把 CHGIS v6 标为 CC BY-NC 4.0，仓库本身没有许可文件。
 - 用处：第五批候选（古代政区：国、州、府、省、郡名）的名单。
 
 ### 15. 院校和学科专业名称

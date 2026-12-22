@@ -237,8 +237,26 @@ jobs:
           if ($script:failed) { Write-Host "有 $($script:failed) 项失败"; exit 1 }
           Write-Host '全部通过'
 
-      # 从最新的正式版升级：设置、自定义短语、调频记录都要原样留着，新版也读得出。
-      # 调频记录里特意放一个大词库已经去掉的词（薄型气缸）。取不到正式版时（例如旧的安装包撤下了）只提醒，不算失败
+  # 从最新的正式版升级：设置、自定义短语、调频记录都要原样留着，新版也读得出。调频记录里特意放一个大词库已经去掉的词（薄型气缸）。
+  # 另用一台干净的机器：刚卸载过的机器上，正在用的文件要等重启才删，安装程序会要求先重启。
+  # 取不到正式版时（例如旧的安装包撤下了）只提醒，不算失败
+  upgrade:
+    needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, windows-2025, windows-11-arm]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: HaifengWubi-Windows
+          path: setup
+      - uses: actions/download-artifact@v4
+        with:
+          name: tests-windows
+          path: tests
+
       - name: 从正式版升级
         shell: pwsh
         timeout-minutes: 15
@@ -296,8 +314,5 @@ jobs:
           $arch = if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64') { 'arm64' } else { 'x64' }
           & "tests\hfwb-selftest-$arch.exe" --upgraded
           Check ($LASTEXITCODE -eq 0) '新版读得出升级前的设置、自定义短语和调频记录'
-
-          $uninstaller = Get-ChildItem "$app\unins*.exe" | Select-Object -First 1
-          Start-Process $uninstaller.FullName -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait
           if ($script:failed) { Write-Host "有 $($script:failed) 项失败"; exit 1 }
           Write-Host '全部通过'

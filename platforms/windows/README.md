@@ -45,7 +45,7 @@ cmake --build build\windows\x86 --config Release
 
 Arm 版 Windows（如 Apple 芯片 Mac 上的 Windows 11 虚拟机、骁龙笔记本）上，系统自带的程序多是 Arm64 原生程序，载入不了 x64 版 DLL，所以用 Arm64X 版：先以 `-A ARM64 -DBUILD_AS_ARM64X=ARM64` 构建，再以 `-A ARM64EC -DBUILD_AS_ARM64X=ARM64EC` 构建，第二次得到的 `HaifengWubi.dll` 即 Arm64X 文件（见 `tsf/arm64x.cmake`，需 Visual Studio 17.11 及以上）。
 
-GitHub Actions 的 `Windows` 流程构建后，在 x64 版和 Arm 版 Windows 上各真装一遍：核对键盘列表原有的键盘一个不少；用 `hfwb-loadtest`（`tsf/test/loadtest.cpp`）分别以 x86、x64、Arm64 程序载入输入法、调用 `ActivateEx` 并像按 Win+空格 那样切换到海峰五笔；再核对升级安装不改动键盘列表，卸载后注册信息清除。最后装上最新的正式版，写好设置、自定义短语和调频记录，再升级到这一次编的，核对三样都原样留着、新版也读得出。
+GitHub Actions 的 `Windows` 流程构建后，在 x64 版和 Arm 版 Windows 上各真装一遍：核对键盘列表原有的键盘一个不少；用 `hfwb-loadtest`（`tsf/test/loadtest.cpp`）分别以 x86、x64、Arm64 程序载入输入法、调用 `ActivateEx` 并像按 Win+空格 那样切换到海峰五笔；再核对升级安装不改动键盘列表，卸载后注册信息清除。另在干净的机器上装最新的正式版，写好设置、自定义短语和调频记录，再升级到这一次编的，核对三样都原样留着、新版也读得出。
 
 ## 代码签名
 

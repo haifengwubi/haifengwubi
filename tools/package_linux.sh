@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # 生成 Linux 安装包：ibus-table-wubi-haifeng（IBus）与 fcitx5-table-wubi-haifeng（Fcitx5），各出 deb 和 rpm。
 #
-# 输入法的标识与发行版 ibus-table-chinese 里的海峰五笔相同：wubi-haifeng86，以及新增的 wubi-haifeng98。
-# IBus 码表就是提交给上游的那一份（见 tools/hfwb.py），编译方法也与上游相同，所以本包与发行版的包是同一个输入法，
-# 装上即把旧版换成 v10，用户的自造词和设置照用：
-#   deb（Debian、Ubuntu）：旧版海峰五笔与极点五笔同在 ibus-table-wubi 包里，不能整包替换。本包安装时用 dpkg-divert
+# 输入法的标识与发行版 ibus-table-chinese 里的海峰五笔相同：wubi-haifeng86、wubi-haifeng98。
+# IBus 码表的格式和编译方法与上游相同（见 tools/hfwb.py），所以本包与发行版的包是同一个输入法，
+# 装上即接替发行版自带的那份，用户的自造词和设置照用：
+#   deb（Debian、Ubuntu）：发行版的海峰五笔与极点五笔同在 ibus-table-wubi 包里，不能整包替换。本包安装时用 dpkg-divert
 #        把发行版的海峰五笔文件改名挪开（加 .distrib 后缀），卸载时自动挪回；极点五笔不受影响，发行版的包照常升级。
-#   rpm（Fedora、openSUSE）：旧版单独成包 ibus-table-chinese-wubi-haifeng，本包声明取代它（Obsoletes/Provides），
+#   rpm（Fedora、openSUSE）：发行版的海峰五笔单独成包 ibus-table-chinese-wubi-haifeng，本包声明取代它（Obsoletes/Provides），
 #        安装时包管理器自动把它换下。
 # 发行版里没有 Fcitx5 的海峰五笔，Fcitx5 包只是用同样的名字。
 #
@@ -27,7 +27,7 @@ MAINT="SUN Haifeng <okuc@163.com>"
 HOME_URL="https://okuc.net/haifengwubi/"
 IBUS_PKG=ibus-table-wubi-haifeng
 FCITX_PKG=fcitx5-table-wubi-haifeng
-DISTRO_RPM=ibus-table-chinese-wubi-haifeng     # Fedora、openSUSE 的旧版海峰五笔
+DISTRO_RPM=ibus-table-chinese-wubi-haifeng     # Fedora、openSUSE 自带的海峰五笔
 PNG_SIZES="16 22 24 32 48 64 128"
 LIBIME_TABLEDICT="${LIBIME_TABLEDICT:-libime_tabledict}"
 
@@ -80,11 +80,11 @@ DESC_IBUS="Haifeng Wubi 86 and 98 for IBus (ibus-table)"
 DESC_FCITX="Haifeng Wubi 86 and 98 for Fcitx5"
 LONG_IBUS=" Haifeng Wubi v10: 86 and 98 code tables covering more than 100,000
  Unicode Han characters, with a mid-size lexicon. These are the same input
- methods as wubi-haifeng86 in the distribution's ibus-table-chinese, with newer
- tables: installing this package replaces the old Haifeng Wubi files, and
- removing it brings them back. Other tables are not touched.
+ methods as wubi-haifeng86 and wubi-haifeng98 in ibus-table-chinese: this
+ package takes the place of the distribution's Haifeng Wubi files. Other tables
+ are not touched.
  海峰五笔 v10：86、98 两版码表，收 Unicode 汉字十万余个，配中词库。与发行版里的
- 海峰五笔是同一个输入法，装上即换成新版，卸载后恢复旧版；其他码表不受影响。"
+ 海峰五笔是同一个输入法，装上即接替发行版自带的；其他码表不受影响。"
 LONG_FCITX=" Haifeng Wubi v10: 86 and 98 code tables covering more than 100,000
  Unicode Han characters, with a mid-size lexicon, for the Fcitx5 table engine.
  海峰五笔 v10：86、98 两版码表，收 Unicode 汉字十万余个，配中词库。"
@@ -110,7 +110,7 @@ EOF
   if [ "$1" = "$IBUS_PKG" ]; then
     cat > "$work/DEBIAN/preinst" <<EOF
 #!/bin/sh
-# 发行版的 ibus-table-wubi 里也有海峰五笔（wubi-haifeng86），与极点五笔同在一个包里。
+# 发行版的 ibus-table-wubi 里也有海峰五笔，与极点五笔同在一个包里。
 # 把它的海峰五笔文件改名挪开（加 .distrib 后缀），本包卸载时再挪回；极点五笔不受影响。
 set -e
 if [ "\$1" = install ] || [ "\$1" = upgrade ]; then
@@ -167,7 +167,7 @@ EOF
 }
 if command -v rpmbuild >/dev/null; then
   rpm_pkg $IBUS_PKG "Requires: ibus-table >= 1.16
-# 发行版的旧版海峰五笔单独成包，本包取而代之
+# 发行版的海峰五笔单独成包，本包取而代之
 Obsoletes: $DISTRO_RPM < 10
 Provides: $DISTRO_RPM = %{version}-%{release}" "$DESC_IBUS" "$LONG_IBUS"
   rpm_pkg $FCITX_PKG "Requires: fcitx5-chinese-addons" "$DESC_FCITX" "$LONG_FCITX"

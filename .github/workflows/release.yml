@@ -36,6 +36,8 @@ jobs:
   linux:
     needs: check-tag
     uses: ./.github/workflows/ci.yml
+    with:
+      release: true
 
   macos:
     needs: check-tag

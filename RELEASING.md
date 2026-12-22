@@ -43,3 +43,16 @@
    - `tables/wubi-haifeng/` 下的六个文件（86、98 两版各有 .head、.UTF-8、.tail），取自 `python3 tools/hfwb.py build` 生成的 `dist/upstream/ibus-table-chinese/tables/wubi-haifeng/`；
    - `metainfo/` 下的两个 appdata.xml，取自 `platforms/linux/metainfo/`；
    - `tables/wubi-haifeng/README` 里写的条数，变了就改。
+
+# 版本不变，只换 Fcitx5 安装包
+
+安装包本身有错、码表和别的文件都没有动的时候，不必出新版：
+
+1. `tools/package_linux.sh` 里的 FCITX_RESPIN 写成“版本:打包号”，打包号从 2 起，版本一换自动回到 1；CHANGELOG 这一版里写明换了什么。
+2. 推上分支，等“校验”通过，从那次运行的页面取 HaifengWubi-Linux，只用 Fcitx5 的 deb、rpm。
+3. 作者说“发”以后并进 main，在这一版的发布页换掉这两个文件和 SHA256SUMS.txt，说明里补一句。标签不动，也不运行“发布”流程：它会换掉全部文件，并把标签移走。
+4. 下载点每一版只同步一次，换过文件要作者在服务器上运行：
+
+   ```sh
+   sudo bash /srv/okuc-site/current/tools/okuc-dl-refresh.sh
+   ```

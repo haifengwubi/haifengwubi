@@ -27,6 +27,10 @@ MAINT="SUN Haifeng <okuc@163.com>"
 HOME_URL="https://okuc.net/haifengwubi/"
 IBUS_PKG=ibus-table-wubi-haifeng
 FCITX_PKG=fcitx5-table-wubi-haifeng
+# 打包号，平时是 1。版本不变、只重打 Fcitx5 包时加 1，写成“版本:打包号”；版本一换，自动回到 1
+FCITX_RESPIN=10.0.1:2
+FCITX_REL=1
+[ "${FCITX_RESPIN%%:*}" != "$VERSION" ] || FCITX_REL="${FCITX_RESPIN##*:}"
 DISTRO_RPM=ibus-table-chinese-wubi-haifeng     # Fedora、openSUSE 自带的海峰五笔
 PNG_SIZES="16 22 24 32 48 64 128"
 LIBIME_TABLEDICT="${LIBIME_TABLEDICT:-libime_tabledict}"
@@ -90,12 +94,12 @@ LONG_FCITX=" Haifeng Wubi v10: 86 and 98 code tables covering more than 100,000
  海峰五笔 v10：86、98 两版码表，收 Unicode 汉字十万余个，配中词库。"
 
 # ---- deb
-deb() {  # $1 包名 $2 依赖 $3 简介 $4 说明
+deb() {  # $1 包名 $2 依赖 $3 简介 $4 说明 $5 打包号
   local root="$B/root-$1" work="$B/deb-$1"
   rm -rf "$work"; cp -a "$root" "$work"; mkdir -p "$work/DEBIAN"
   cat > "$work/DEBIAN/control" <<EOF
 Package: $1
-Version: $VERSION
+Version: $VERSION$([ "${5:-1}" = 1 ] || echo "-$5")
 Architecture: all
 Maintainer: $MAINT
 Depends: $2
@@ -136,10 +140,10 @@ EOF
   dpkg-deb --root-owner-group --build "$work" "$OUT/$1.deb" >/dev/null
 }
 deb $IBUS_PKG "ibus-table (>= 1.16)" "$DESC_IBUS" "$LONG_IBUS"
-deb $FCITX_PKG "fcitx5-table" "$DESC_FCITX" "$LONG_FCITX"
+deb $FCITX_PKG "fcitx5-table" "$DESC_FCITX" "$LONG_FCITX" $FCITX_REL
 
 # ---- rpm
-rpm_pkg() {  # $1 包名 $2 依赖及其他声明 $3 简介 $4 说明
+rpm_pkg() {  # $1 包名 $2 依赖及其他声明 $3 简介 $4 说明 $5 打包号
   local root="$B/root-$1" top="$B/rpm-$1"
   mkdir -p "$top"/{SPECS,RPMS,BUILD,BUILDROOT}
   local files
@@ -148,7 +152,7 @@ $(cd "$root" && find . -type f | sed 's#^\.##' | sort)"
   cat > "$top/SPECS/$1.spec" <<EOF
 Name: $1
 Version: $VERSION
-Release: 1
+Release: ${5:-1}
 Summary: $3
 License: BSD-3-Clause
 URL: $HOME_URL
@@ -170,7 +174,7 @@ if command -v rpmbuild >/dev/null; then
 # 发行版的海峰五笔单独成包，本包取而代之
 Obsoletes: $DISTRO_RPM < 10
 Provides: $DISTRO_RPM = %{version}-%{release}" "$DESC_IBUS" "$LONG_IBUS"
-  rpm_pkg $FCITX_PKG "Requires: fcitx5-chinese-addons" "$DESC_FCITX" "$LONG_FCITX"
+  rpm_pkg $FCITX_PKG "Requires: fcitx5-chinese-addons" "$DESC_FCITX" "$LONG_FCITX" $FCITX_REL
 else
   echo "未找到 rpmbuild，跳过 rpm 包" >&2
 fi

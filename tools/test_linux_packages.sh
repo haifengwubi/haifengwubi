@@ -211,6 +211,14 @@ for v in ('86', '98'):
 PY
 }
 
+expect_fcitx5_order() {  # Fcitx5 自带的词频（系统语言模型）要关着，不然它会重排同码候选
+  local v
+  for v in 86 98; do
+    grep -qx 'UseSystemLanguageModel=False' /usr/share/fcitx5/inputmethod/wubi-haifeng$v.conf || fail "$v 版没有关掉系统语言模型"
+  done
+  ok "系统语言模型关着，同码候选按码表的次序出"
+}
+
 ibus_files() { for v in 86 98; do echo "$T/wubi-haifeng$v.db $I/wubi-haifeng$v.svg $M/ibus-table-chinese-wubi-haifeng$v.appdata.xml"; done; }
 
 verify() {  # dpkg --verify，略去容器镜像有意不装的文档（Ubuntu 镜像的 dpkg path-exclude）
@@ -418,6 +426,7 @@ test_fcitx5() {
   done
   grep -qx 'Name\[zh_CN\]=海峰五笔86' /usr/share/fcitx5/inputmethod/wubi-haifeng86.conf || fail "86 版的名称不对"
   grep -qx 'Icon=fcitx-wubi-haifeng98' /usr/share/fcitx5/inputmethod/wubi-haifeng98.conf || fail "98 版的图标名不对"
+  expect_fcitx5_order
   ok "码表、输入法配置、图标齐全"
   if ! command -v libime_tabledict >/dev/null; then
     case $PM in
@@ -435,8 +444,9 @@ test_fcitx5() {
 
   if upgrade_from_release $OURS_FCITX; then
     pm install "$PKGS/$OURS_FCITX.$EXT"
-    [ "$(pkg_version $OURS_FCITX)" = "$(head -n1 "$ROOT/VERSION")" ] || fail "升级后的版本是 $(pkg_version $OURS_FCITX)"
+    [ "$(pkg_version $OURS_FCITX | sed 's/-[0-9]*$//')" = "$(head -n1 "$ROOT/VERSION")" ] || fail "升级后的版本是 $(pkg_version $OURS_FCITX)"   # deb 的打包号大于 1 时写在版本后面
     ok "已升级到 $(pkg_version $OURS_FCITX)"
+    expect_fcitx5_order
     if command -v libime_tabledict >/dev/null; then expect_fcitx5_content; fi
     pm remove $OURS_FCITX
   fi

@@ -4,9 +4,9 @@
 
 1. **作者说“发”。** 前提是作者看过中词库的首选对照表，并在 Windows、macOS 上试过测试包，或者说了不试。
 
-2. **改日期，并进 main。** 海峰笔画 1.1 要是已经先发了，先把 `bihua/` 里的两张表换成海峰笔画仓库 main 上的同名文件，`bihua/README.md` 里的“1.0”改成“1.1”。然后在 release-10.0.1 上把日期改成发布当天，共两处：VERSION 第二行，CHANGELOG 的“## 10.0.1（年-月-日）”。VERSION 的日期也是 Linux 码表的序列号和 macOS 程序的构建号。ibus-table 靠序列号判断用户的缓存过没过期，所以每一版的日期都要与上一版不同，否则升级以后仍出旧的次序。推上去，“校验”“macOS”“Windows”三个流程都会跑；等三个都通过，再把 release-10.0.1 快进并入 main。GitHub 的 macOS 机器紧张时，任务排队 15 分钟左右没有机器接就会被取消，页面上写着 “not acquired by Runner”。这不是程序的错，过一阵在那次运行的页面点 Re-run jobs → Re-run failed jobs；第 3 步的发布流程碰上了也一样。
+2. **改日期，并进 main。** `bihua/` 里的两张表要与海峰笔画最新一版的同名文件相同，`bihua/README.md` 和 README 里写的版本号也跟着它，10.0.1 带的是 1.1。在 release-10.0.1 上把日期改成发布当天，共两处：VERSION 第二行，CHANGELOG 的“## 10.0.1（年-月-日）”。VERSION 的日期也是 Linux 码表的序列号和 macOS 程序的构建号。ibus-table 靠序列号判断用户的缓存过没过期，所以每一版的日期都要与上一版不同，否则升级以后仍出旧的次序。推上去，“校验”“macOS”“Windows”三个流程都会跑；等三个都通过，再把 release-10.0.1 快进并入 main。GitHub 的 macOS 机器紧张时，任务排队 15 分钟左右没有机器接就会被取消，页面上写着 “not acquired by Runner”。这不是程序的错，过一阵在那次运行的页面点 Re-run jobs → Re-run failed jobs；第 3 步的发布流程碰上了也一样。
 
-3. **运行发布流程。** 在 GitHub 的 Actions 页面选“发布”，点 Run workflow，分支选 main。版本号取自 VERSION，三个平台全部构建、测试通过以后，流程才打标签 v10.0.1、建发布页，发布说明取自 CHANGELOG 的这一节。跑完，Release v10.0.1 上应有 13 个文件：
+3. **运行发布流程。** 与海峰笔画一起发的时候，先等海峰笔画的发布流程跑完，再核一次 `bihua/` 里的两张表与它新标签上的同名文件逐字节相同。然后在 GitHub 的 Actions 页面选“发布”，点 Run workflow，分支选 main。版本号取自 VERSION，三个平台全部构建、测试通过以后，流程才打标签 v10.0.1、建发布页，发布说明取自 CHANGELOG 的这一节。跑完，Release v10.0.1 上应有 13 个文件：
    - `HaifengWubi-Setup.exe`，`HaifengWubi-macOS.zip`；
    - `haifengwubi86.inputplugin`、`haifengwubi98.inputplugin`、`haifengwubi86.cin`、`haifengwubi98.cin`；
    - `ibus-table-wubi-haifeng` 和 `fcitx5-table-wubi-haifeng` 的 deb、rpm，共四个；
@@ -22,11 +22,14 @@
 
    第二条打出的最后几行写着这一次同步到了哪一版，或者错在哪里。
 
-5. **主页。** 主页在 haifengwubi.github.io 仓库。改法看它的 main 上有没有 `pages/` 目录：
-   - 有，就是海峰笔画 1.1 已经先发了：从 main 另开分支，改 `pages/haifengwubi.txt` 四处——`@@ version` 改成 10.0.1，`@@ date` 填发布当天，大词库的词数改成 168,654，Windows 一栏加上升级或卸载时要重启的那一段（文字照 release-10.0.1 分支上的 index.html）；运行 `python3 tools/build_pages.py` 生成主页，再加 `--check` 运行一遍核对，不报错就提交，并进 main。
-   - 没有：在 release-10.0.1 分支上，把 index.html 里的日期填成发布当天，共三处：两处“10.0.1 · 年-月-日”，一处 REL 的 date。并进 main。海峰笔画的主页稿在 bihua-home 分支上，还没有发布，不要一起带上线；它的 `pages/haifengwubi.txt` 照上面一条改好同样四处。
+5. **主页。** 两个主页都在 haifengwubi.github.io 仓库，由 `pages/` 里的一份模板、两份内容生成。10.0.1 与海峰笔画 1.1 一起发，两个主页也一次更新：等两个程序的下载点都到了新版，在 bihua-home 分支上核对 `pages/haifengwubi.txt` 的 `@@ version` 是 10.0.1、`@@ date` 是发布当天，海峰笔画的 `pages/haifengbihua.txt` 同样核对，然后运行：
 
-   等 10 分钟，让服务器同步过来。
+   ```sh
+   python3 tools/build_pages.py
+   python3 tools/build_pages.py --check
+   ```
+
+   第一条生成两个主页，第二条核对，不报错就提交，并进 main。等 10 分钟，让服务器同步过来。以后只发海峰五笔的时候，从 main 另开分支，只改 `pages/haifengwubi.txt`。
 
 6. **核对。**
    - <https://okuc.net/haifengwubi/>：写着 10.0.1、发布日期和新的词数；

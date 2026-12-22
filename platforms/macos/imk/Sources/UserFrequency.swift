@@ -31,7 +31,11 @@ final class UserFrequency {
     }
 
     func reorder(_ words: [String], code: String, version: String) -> [String] {
-        let table = self.table(version)
+        Self.reorder(words, code: code, counts: table(version))
+    }
+
+    /// 只排传进来的候选。记录里有而码表里已经没有的词（换了新版、词库去掉的）用不上，也不会冒出来；记录原样留着。
+    static func reorder(_ words: [String], code: String, counts table: [String: Int]) -> [String] {
         if table.isEmpty || words.count < 2 || code.count <= 2 { return words }
         return words.enumerated()
             .sorted { a, b in

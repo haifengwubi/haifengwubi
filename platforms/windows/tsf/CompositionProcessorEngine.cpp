@@ -478,17 +478,15 @@ void CCompositionProcessorEngine::GetCandidateList(_Inout_ CSampleImeArray<CCand
     if (settings.adjustFrequency && codeLen >= 3 && kept.size() >= 2)
     {
         // 按上屏次数从多到少排，次数相同的保持码表顺序；一码、二码简码不调序
-        std::vector<std::pair<UINT32, size_t>> order;
-        for (size_t i = 0; i < kept.size(); i++)
+        std::vector<Hfwb::WordRef> words;
+        for (const CCandidateListItem &item : kept)
         {
-            order.emplace_back(Hfwb::FrequencyCount(Version(), lower, kept[i]._ItemString.Get(), kept[i]._ItemString.GetLength()), i);
+            words.push_back({ item._ItemString.Get(), static_cast<UINT32>(item._ItemString.GetLength()) });
         }
-        std::stable_sort(order.begin(), order.end(),
-                         [](const std::pair<UINT32, size_t> &a, const std::pair<UINT32, size_t> &b) { return a.first > b.first; });
         std::vector<CCandidateListItem> sorted;
-        for (const auto &o : order)
+        for (size_t i : Hfwb::FrequencyOrder(Version(), lower, words))
         {
-            sorted.push_back(kept[o.second]);
+            sorted.push_back(kept[i]);
         }
         kept.swap(sorted);
     }
@@ -715,29 +713,11 @@ WCHAR CCompositionProcessorEngine::GetPunctuation(WCHAR wch)
 
     for (UINT k = 0; k < _PunctuationNestPair.Count(); k++)
     {
-        CPunctuationNestPair* pPuncNestPair = _PunctuationNestPair.GetAt(k);
-
-        if (pPuncNestPair->_punctuation_begin._Code == wch)
+        // 海峰五笔：层次的规则在 CPunctuationNestPair::Next 里，自检直接测它
+        WCHAR mark = _PunctuationNestPair.GetAt(k)->Next(wch);
+        if (mark)
         {
-            if (pPuncNestPair->_nestCount++ == 0)
-            {
-                return pPuncNestPair->_punctuation_begin._Punctuation;
-            }
-            else
-            {
-                return pPuncNestPair->_pairPunctuation_begin;
-            }
-        }
-        if (pPuncNestPair->_punctuation_end._Code == wch)
-        {
-            if (--pPuncNestPair->_nestCount == 0)
-            {
-                return pPuncNestPair->_punctuation_end._Punctuation;
-            }
-            else
-            {
-                return pPuncNestPair->_pairPunctuation_end;
-            }
+            return mark;
         }
     }
     return 0;

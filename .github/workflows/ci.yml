@@ -53,6 +53,23 @@ jobs:
           path: build/release/
           retention-days: 14
 
+      # 最新的正式版，下面测升级用。取不到时（例如旧的安装包撤下了）只提醒，不算失败
+      - name: 取最新的正式版
+        run: |
+          mkdir -p build/old
+          echo "最新正式版的 Linux 安装包，测升级用" > build/old/README.txt
+          for f in ibus-table-wubi-haifeng.deb ibus-table-wubi-haifeng.rpm fcitx5-table-wubi-haifeng.deb fcitx5-table-wubi-haifeng.rpm; do
+            curl -fsSL --retry 5 -o "build/old/$f" "https://github.com/haifengwubi/haifengwubi/releases/latest/download/$f" \
+              || { rm -f "build/old/$f"; echo "::warning::取不到最新正式版的 $f，不测它的升级"; }
+          done
+          ls -l build/old
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: latest-release-linux   # 不以 HaifengWubi- 开头，发布流程不会把它当作安装包
+          path: build/old/
+          retention-days: 1
+
   # 在各发行版的容器里实测：安装、升级、卸载，以及与发行版里旧版海峰五笔的配合（见 tools/test_linux_packages.sh）
   install-test:
     needs: check
@@ -82,5 +99,11 @@ jobs:
           name: HaifengWubi-Linux
           path: pkgs
 
+      - name: 取回最新的正式版
+        uses: actions/download-artifact@v4
+        with:
+          name: latest-release-linux
+          path: old
+
       - name: 装、升级、卸载
-        run: bash tools/test_linux_packages.sh pkgs
+        run: OLD=old bash tools/test_linux_packages.sh pkgs

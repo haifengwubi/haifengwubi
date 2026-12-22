@@ -2,7 +2,8 @@
 //   附加数据（字集、联想词表）、自定义短语解析、调频记录、设置读写，
 //   以及候选窗的排版与绘制——把几种样式画成 BMP 图片，供核对外观。
 // 用法：hfwb-selftest.exe 图片输出目录
-// 运行前要把 haifengwubi.hfwa、tghz2013.txt、gbk.txt 放在本程序所在目录或上一级目录。
+//       hfwb-selftest.exe --upgraded   从旧版升级以后，核对设置、自定义短语、调频记录都还读得出（用户数据由 windows.yml 事先放好）
+// 运行前要把 haifengwubi.hfwa、tghz2013.txt、gbk.txt、haifengwubi86.hfwb、haifengwubi98.hfwb 放在本程序所在目录或上一级目录。
 
 #include <windows.h>
 #include <stdio.h>
@@ -51,6 +52,68 @@ static bool SaveBitmap(const std::wstring &path, HBITMAP bitmap, int width, int 
     CloseHandle(h);
     bitmap;
     return ok;
+}
+
+// 调频记录里有大词库已经去掉的词（agrr 薄型气缸，10.0.0 里有）时，平安跳过，别的词照样按次数排。
+// 要先记好：薄型气缸 9 次，菌斑控制 3 次。
+static void CheckRemovedWord()
+{
+    WCHAR path[MAX_PATH];
+    CHfwbTable table;
+    if (!Hfwb::FindInstallFile(L"haifengwubi86.hfwb", path, MAX_PATH) || !table.Open(path))
+    {
+        Check(false, "打开 86 码表（调频记录）");
+        return;
+    }
+    CSampleImeArray<CCandidateListItem> found;
+    table.Lookup(L"agrr", 4, HfwbLexiconLevel(HFWB_LEXICON_LARGE), &found);
+    std::vector<Hfwb::WordRef> words;
+    std::vector<std::wstring> before, after;
+    for (UINT i = 0; i < found.Count(); i++)
+    {
+        const CStringRange &r = found.GetAt(i)->_ItemString;
+        words.push_back({ r.Get(), static_cast<UINT32>(r.GetLength()) });
+        before.push_back(std::wstring(r.Get(), r.GetLength()));
+    }
+    for (size_t i : Hfwb::FrequencyOrder(L"86", L"agrr", words))
+    {
+        after.push_back(std::wstring(words[i].text, words[i].length));
+    }
+    std::vector<std::wstring> expect = { L"菌斑控制", L"七折", L"牙列缺损" };
+    std::string shown;
+    for (const std::wstring &w : after)
+    {
+        shown += Hfwb::WideToUtf8(w.c_str(), w.size()) + " ";
+    }
+    printf("agrr → %s\n", shown.c_str());
+    Check(before.size() >= 3 && before[0] == L"七折" && before[1] == L"牙列缺损" && before[2] == L"菌斑控制", "大词库 agrr 的候选（薄型气缸已去掉）");
+    bool gone = true;
+    for (const std::wstring &w : after)
+    {
+        gone = gone && w != L"薄型气缸";
+    }
+    Check(gone && after.size() == before.size() && after.size() >= 3 && std::vector<std::wstring>(after.begin(), after.begin() + 3) == expect,
+          "调频记录里有已去掉的词：平安跳过，别的词照样按次数排");
+    Check(Hfwb::FrequencyCount(L"86", L"agrr", L"薄型气缸", 4) == 9, "已去掉的词的调频记录原样留着");
+}
+
+// 从旧版升级以后，用户的东西都还读得出
+static int CheckUpgraded()
+{
+    HfwbSettings s;
+    HfwbSettingsLoad(&s);
+    Check(s.scheme == HFWB_SCHEME_98 && s.lexicon == HFWB_LEXICON_LARGE && s.pageSize == 7 && s.associations == 1, "升级后设置照旧");
+    std::shared_ptr<const Hfwb::PhraseSet> phrases = Hfwb::CustomPhrases();
+    bool phrasesOK = false;
+    if (phrases)
+    {
+        auto it = phrases->byCode.find(L"hfwb");
+        phrasesOK = it != phrases->byCode.end() && it->second.size() == 1 && it->second[0] == L"海峰五笔";
+    }
+    Check(phrasesOK, "升级后自定义短语照旧");
+    CheckRemovedWord();
+    printf("%s：%d 项失败\n", g_failures ? "升级核对未通过" : "升级核对通过", g_failures);
+    return g_failures ? 1 : 0;
 }
 
 struct Sample
@@ -125,6 +188,10 @@ static void RenderShot(const std::wstring &dir, const WCHAR *name, HfwbSettings 
 int wmain(int argc, wchar_t **argv)
 {
     SetConsoleOutputCP(CP_UTF8);
+    if (argc > 1 && wcscmp(argv[1], L"--upgraded") == 0)
+    {
+        return CheckUpgraded();
+    }
     std::wstring dir = argc > 1 ? argv[1] : L".";
     CreateDirectoryW(dir.c_str(), nullptr);
     CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
@@ -246,7 +313,37 @@ int wmain(int argc, wchar_t **argv)
         Hfwb::FrequencyRecord(L"86", L"abcd", L"测试词语", 4);   // 流水满 256 KB 时并入汇总
     }
     Check(Hfwb::FrequencyCount(L"86", L"abcd", L"测试词语", 4) == 3000, "调频记录并入汇总后次数不变");
+    for (int i = 0; i < 9; i++)
+    {
+        Hfwb::FrequencyRecord(L"86", L"agrr", L"薄型气缸", 4);
+    }
+    for (int i = 0; i < 3; i++)
+    {
+        Hfwb::FrequencyRecord(L"86", L"agrr", L"菌斑控制", 4);
+    }
+    CheckRemovedWord();
     Check(Hfwb::FrequencyReset(), "清除调频记录");
+
+    // 书名号的层次：与 macOS 版的自检用同一组用例
+    auto marks = [](const WCHAR *keys)
+    {
+        CPunctuationNestPair pair(L'<', 0x300A, 0x3008, L'>', 0x300B, 0x3009);
+        std::wstring out;
+        for (; *keys; keys++)
+        {
+            out.push_back(pair.Next(*keys));
+        }
+        return out;
+    };
+    const struct { const WCHAR *keys; const WCHAR *want; } titles[] = {
+        { L"<>", L"《》" }, { L"<<>>", L"《〈〉》" }, { L"<<<>>>", L"《〈〈〉〉》" }, { L"><<>>", L"》《〈〉》" }, { L"<><>", L"《》《》" } };
+    for (const auto &t : titles)
+    {
+        std::wstring got = marks(t.keys);
+        char what[160];
+        sprintf_s(what, "书名号的层次：%s 出 %s", Hfwb::WideToUtf8(t.keys, wcslen(t.keys)).c_str(), Hfwb::WideToUtf8(got.c_str(), got.size()).c_str());
+        Check(got == t.want, what);
+    }
 
     // 设置
     HfwbSettings defaults;

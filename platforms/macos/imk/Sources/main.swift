@@ -8,6 +8,7 @@
 //   --status     列出系统里登记的海峰五笔输入模式及其状态
 //   --uninstall  停用海峰五笔（删除程序包后注销重新登录即彻底移除）
 //   --selftest   读入 86、98 两份码表，核对三档词库的条数并查几个编码，供构建时检查
+//   --selftest-upgraded  从旧版升级以后，核对设置、自定义短语、调频记录都还读得出（构建时用，用户数据由 macos.yml 事先放好）
 //   --self-install  把这一份装进 ~/Library/Input Methods 并注册（与双击安装相同，只是不弹窗）
 
 import Carbon
@@ -124,8 +125,8 @@ func selftest() -> Int32 {
     let probes = [("86", "itxu", "海"), ("86", "ggtt", "五笔"), ("98", "itxy", "海"), ("98", "ggte", "五笔"),
                   ("86", "wvcy", "\u{2ADD}\u{0338}"), ("98", "wvcy", "\u{2ADD}\u{0338}")]
     var failed = false
-    // 各档条数须与主码表一致：无词库只留单字，小词库 18,234 条词组，中词库 72,034 条，大词库 172,648 条；小词库起另有符号词组 ⫝̸ 两条（oitk、wvcy）
-    let expected: [String: [Int]] = ["86": [121_680, 139_916, 193_716, 294_330], "98": [126_867, 145_103, 198_903, 299_517]]
+    // 各档条数须与主码表一致：无词库只留单字，小词库 18,234 条词组，中词库 72,034 条，大词库 168,602 条；小词库起另有符号词组 ⫝̸ 两条（oitk、wvcy）
+    let expected: [String: [Int]] = ["86": [121_680, 139_916, 193_716, 290_284], "98": [126_867, 145_103, 198_903, 295_471]]
     for version in ["86", "98"] {
         let table = CodeTables.table(version)
         let counts = Lexicon.menuOrder.map { table.count(lexicon: $0) }
@@ -167,7 +168,7 @@ func selftest() -> Int32 {
     // 附加数据：字集、联想词表、自定义短语解析
     let tghz = CharsetFilter.shared.tghzCount, gbk = CharsetFilter.shared.gbkCount, words = Associations.shared.wordCount
     print("通用规范汉字 \(tghz) 字，GBK 汉字 \(gbk) 字，联想词 \(words) 个")
-    if tghz != 8105 || gbk < 20000 || words != 172_648 { failed = true }
+    if tghz != 8105 || gbk < 20000 || words != 168_602 { failed = true }
     let filterOK = CharsetFilter.shared.allows("中国", .tghz) && !CharsetFilter.shared.allows("\u{20000}", .tghz)
         && CharsetFilter.shared.allows("\u{20000}", .all) && CharsetFilter.shared.allows("，", .gbk)
     print("字符集过滤：\(filterOK ? "正常" : "出错")")
@@ -187,10 +188,45 @@ func selftest() -> Int32 {
     let parseOK = parsed.count == 2 && parsed["hfwb"] == ["海峰五笔"] && parsed["qm"] == ["孙\n海峰"]
     print("自定义短语解析：\(parseOK ? "正常" : "出错 \(parsed)")")
     if !parseOK { failed = true }
+    // 书名号的层次：与 Windows 版的自检用同一组用例
+    func marks(_ keys: String) -> String {
+        var titles = TitleMarks()
+        return keys.map { $0 == "<" ? titles.open() : titles.close() }.joined()
+    }
+    let titles = ["<>", "<<>>", "<<<>>>", "><<>>", "<><>"].map(marks)
+    let titlesOK = titles == ["《》", "《〈〉》", "《〈〈〉〉》", "》《〈〉》", "《》《》"]
+    print("书名号的层次：\(titles.joined(separator: " "))\(titlesOK ? "" : "（不对）")")
+    if !titlesOK { failed = true }
+    // 从 10.0.0 升级：调频记录里有大词库已经去掉的词（薄型气缸）时，平安跳过，别的词照样按次数排
+    let agrr = CodeTables.table("86").candidates(for: "agrr", lexicon: .large)
+    let oldCounts = ["agrr\t薄型气缸": 9, "agrr\t菌斑控制": 3]
+    let reordered = UserFrequency.reorder(agrr, code: "agrr", counts: oldCounts)
+    let skipped = !agrr.contains("薄型气缸") && !reordered.contains("薄型气缸")
+    let expectedOrder = ["菌斑控制"] + agrr.filter { $0 != "菌斑控制" }
+    let skipOK = skipped && Array(agrr.prefix(3)) == ["七折", "牙列缺损", "菌斑控制"] && reordered == expectedOrder
+    print("调频记录里有已去掉的词：agrr → \(reordered.prefix(4).joined(separator: " "))\(skipOK ? "" : "（不对）")")
+    if !skipOK { failed = true }
     return failed ? 1 : 0
 }
 
+/// 从旧版升级以后，用户的东西都还读得出。
+func selftestUpgraded() -> Int32 {
+    let s = Settings.shared
+    let settingsOK = s.scheme == "98" && s.lexicon == .large && s.pageSize == 7 && s.associations
+    print("设置：方案 \(s.scheme)，词库 \(s.lexicon)，每页 \(s.pageSize) 个，联想词语 \(s.associations)\(settingsOK ? "" : "（不对）")")
+    let phrases = CustomPhrases.shared.phrases(for: "hfwb")
+    let phrasesOK = phrases == ["海峰五笔"]
+    print("自定义短语 hfwb：\(phrases.joined(separator: " "))\(phrasesOK ? "" : "（不对）")")
+    // 记录里薄型气缸 9 次（大词库已经去掉），菌斑控制 3 次
+    let agrr = CodeTables.table("86").candidates(for: "agrr", lexicon: .large)
+    let reordered = UserFrequency.shared.reorder(agrr, code: "agrr", version: "86")
+    let frequencyOK = reordered == ["菌斑控制"] + agrr.filter { $0 != "菌斑控制" } && !reordered.contains("薄型气缸")
+    print("调频记录 agrr：\(reordered.prefix(4).joined(separator: " "))\(frequencyOK ? "" : "（不对）")")
+    return settingsOK && phrasesOK && frequencyOK ? 0 : 1
+}
+
 let arguments = CommandLine.arguments
+if arguments.contains("--selftest-upgraded") { exit(selftestUpgraded()) }
 if arguments.contains("--selftest") { exit(selftest()) }
 if arguments.contains("--install") { exit(install()) }
 if arguments.contains("--status") { exit(status()) }

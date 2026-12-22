@@ -312,14 +312,31 @@ CPunctuationNestPair::CPunctuationNestPair()
 CPunctuationNestPair::CPunctuationNestPair(WCHAR codeBegin, WCHAR punctuationBegin, WCHAR pairBegin,
     WCHAR codeEnd,   WCHAR punctuationEnd,   WCHAR pairEnd)
 {
-	pairEnd;punctuationEnd;
     _punctuation_begin._Code = codeBegin;
     _punctuation_begin._Punctuation = punctuationBegin;
     _pairPunctuation_begin = pairBegin;
 
+    // 海峰五笔：样例这里把右边的标点也赋成了左边的，按 Shift+句号出的是“《”，改正
     _punctuation_end._Code = codeEnd;
-    _punctuation_end._Punctuation = punctuationBegin;
-    _pairPunctuation_end = pairBegin;
+    _punctuation_end._Punctuation = punctuationEnd;
+    _pairPunctuation_end = pairEnd;
 
     _nestCount  = 0;
+}
+
+WCHAR CPunctuationNestPair::Next(WCHAR wch)
+{
+    if (wch == _punctuation_begin._Code)
+    {
+        return ++_nestCount == 1 ? _punctuation_begin._Punctuation : _pairPunctuation_begin;
+    }
+    if (wch == _punctuation_end._Code)
+    {
+        if (_nestCount > 0)
+        {
+            --_nestCount;
+        }
+        return _nestCount == 0 ? _punctuation_end._Punctuation : _pairPunctuation_end;
+    }
+    return 0;
 }

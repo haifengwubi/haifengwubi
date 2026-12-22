@@ -265,6 +265,10 @@ public:
     CPunctuationNestPair(WCHAR wchCode_begin, WCHAR wch_begin, WCHAR wchPair_begin,
         WCHAR wchCode_end,   WCHAR wch_end,   WCHAR wchPair_end);
 
+    // 海峰五笔：书名号按层次出。第一层出《》，里层出〈〉；没有打过左边的，右边的照第一层出，层数仍是零。
+    // 不是这一对标点的键返回 0。macOS 版的 TitleMarks 与此相同。
+    WCHAR Next(WCHAR wch);
+
     struct _PUNCTUATION _punctuation_begin;
     WCHAR _pairPunctuation_begin;
 

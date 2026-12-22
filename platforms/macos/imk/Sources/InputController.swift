@@ -44,6 +44,7 @@ final class HFInputController: IMKInputController {
     private var afterDigit = false
     private var doubleQuoteOpen = false
     private var singleQuoteOpen = false
+    private var titleMarks = TitleMarks()
 
     // 联想词语
     private var assoc: [String] = []
@@ -522,8 +523,8 @@ final class HFInputController: IMKInputController {
         case "]": return "】"
         case "{": return "「"
         case "}": return "」"
-        case "<": return "《"
-        case ">": return "》"
+        case "<": return titleMarks.open()
+        case ">": return titleMarks.close()
         case "^": return "……"
         case "_": return "——"
         case "$": return "￥"

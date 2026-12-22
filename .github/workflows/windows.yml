@@ -110,7 +110,9 @@ jobs:
           foreach ($arch in 'x86', 'x64', 'arm64') {
             Copy-Item "build\windows\$arch\Release\hfwb-loadtest.exe" "$t\hfwb-loadtest-$arch.exe"
           }
-          Copy-Item build\windows\arm64\Release\hfwb-selftest.exe "$t\hfwb-selftest-arm64.exe"
+          foreach ($arch in 'x64', 'arm64') {
+            Copy-Item "build\windows\$arch\Release\hfwb-selftest.exe" "$t\hfwb-selftest-$arch.exe"
+          }
           Copy-Item dist\windows\haifengwubi.hfwa, dist\windows\tghz2013.txt, dist\windows\gbk.txt, dist\windows\haifengwubi86.hfwb, dist\windows\haifengwubi98.hfwb $t
 
       - uses: actions/upload-artifact@v4
@@ -196,6 +198,7 @@ jobs:
           Check (Test-Path "$app\$(if ($arm) { 'arm64x' } else { 'x64' })\HaifengWubi.dll") '64 位 DLL 装在对应目录'
           $shortcut = "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\海峰五笔设置.lnk"
           Check (Test-Path $shortcut) '开始菜单里有“海峰五笔设置”'
+          foreach ($f in 'LICENSE.txt', 'LICENSE-SampleIME.txt', 'LICENSE-ChineseSimplified.txt') { Check (Test-Path "$app\$f") "许可文字 $f 装上了" }
 
           # 各类程序里载入、激活、切换
           foreach ($arch in '${{ matrix.arches }}'.Split(' ')) {
@@ -231,5 +234,70 @@ jobs:
           Check (-not ($removed -contains $tip)) '卸载后海峰五笔已移出键盘列表'
           Check (-not (Test-Path $clsidKey)) '卸载后注册信息已清除'
           Check (-not (Test-Path $shortcut)) '卸载后开始菜单项已删除'
+          if ($script:failed) { Write-Host "有 $($script:failed) 项失败"; exit 1 }
+          Write-Host '全部通过'
+
+      # 从最新的正式版升级：设置、自定义短语、调频记录都要原样留着，新版也读得出。
+      # 调频记录里特意放一个大词库已经去掉的词（薄型气缸）。取不到正式版时（例如旧的安装包撤下了）只提醒，不算失败
+      - name: 从正式版升级
+        shell: pwsh
+        timeout-minutes: 15
+        run: |
+          try {
+            Invoke-WebRequest 'https://github.com/haifengwubi/haifengwubi/releases/latest/download/HaifengWubi-Setup.exe' -OutFile old-setup.exe -MaximumRetryCount 5 -RetryIntervalSec 10
+          } catch {
+            Write-Host "::warning::取不到最新的正式版，升级一项没有测：$_"
+            exit 0
+          }
+          $app = "$env:ProgramFiles\HaifengWubi"
+          $script:failed = 0
+          function Check($ok, $what) {
+            if ($ok) { Write-Host "[通过] $what" } else { Write-Host "[失败] $what"; $script:failed++ }
+          }
+          function Setup($exe, $label) {
+            $p = Start-Process $exe -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-', "/LOG=$label.log" -Wait -PassThru
+            Check ($p.ExitCode -eq 0) "${label}：安装程序退出码 $($p.ExitCode)"
+          }
+          # 系统“已安装的应用”里登记的版本
+          function Installed {
+            (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{88A93C8C-0960-48A2-A4FF-025ED07758B0}_is1').DisplayVersion
+          }
+          function Version($exe) { ([version](Get-Item $exe).VersionInfo.FileVersionRaw).ToString(3) }
+
+          Setup old-setup.exe 'release'
+          Write-Host "先装的正式版：$(Installed)"
+          Check ((Installed) -eq (Version old-setup.exe)) '先装上的是正式版'
+
+          $reg = 'HKCU:\Software\HaifengWubi'
+          New-Item $reg -Force | Out-Null
+          $settings = [ordered]@{ Scheme = 1; Lexicon = 2; CandidatePageSize = 7; Associations = 1 }
+          foreach ($name in $settings.Keys) { New-ItemProperty $reg -Name $name -Value $settings[$name] -PropertyType DWord -Force | Out-Null }
+          $data = "$env:APPDATA\HaifengWubi"
+          New-Item -ItemType Directory -Force $data | Out-Null
+          $utf8 = New-Object System.Text.UTF8Encoding $false
+          [IO.File]::WriteAllText("$data\custom_phrases.txt", "hfwb 海峰五笔`r`n", $utf8)
+          [IO.File]::WriteAllText("$data\freq86.txt", "agrr`t薄型气缸`t9`nagrr`t菌斑控制`t2`n", $utf8)
+          [IO.File]::WriteAllText("$data\freq86.log", "agrr`t菌斑控制`n", $utf8)
+          function Snapshot {
+            $r = Get-ItemProperty $reg
+            @($settings.Keys | ForEach-Object { "$_=$($r.$_)" }) + @(Get-ChildItem $data -File | Sort-Object Name | ForEach-Object { "$($_.Name) $((Get-FileHash $_.FullName).Hash)" })
+          }
+          $before = Snapshot
+
+          Setup setup\HaifengWubi-Setup.exe 'upgrade-from-release'
+          Write-Host "升级到：$(Installed)"
+          Check ((Installed) -eq (Version setup\HaifengWubi-Setup.exe)) '升级后登记的是新版'
+          foreach ($f in 'haifengwubi86.hfwb', 'haifengwubi98.hfwb', 'haifengwubi.hfwa') {
+            Check ((Get-FileHash "$app\$f").Hash -eq (Get-FileHash "tests\$f").Hash) "$f 已换成新版的"
+          }
+          $after = Snapshot
+          $after | ForEach-Object { Write-Host "  $_" }
+          Check (($after -join "`n") -eq ($before -join "`n")) '设置、自定义短语、调频记录原样留着'
+          $arch = if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64') { 'arm64' } else { 'x64' }
+          & "tests\hfwb-selftest-$arch.exe" --upgraded
+          Check ($LASTEXITCODE -eq 0) '新版读得出升级前的设置、自定义短语和调频记录'
+
+          $uninstaller = Get-ChildItem "$app\unins*.exe" | Select-Object -First 1
+          Start-Process $uninstaller.FullName -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait
           if ($script:failed) { Write-Host "有 $($script:failed) 项失败"; exit 1 }
           Write-Host '全部通过'

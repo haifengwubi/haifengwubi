@@ -4,15 +4,18 @@
 # 重点是与发行版里旧版海峰五笔（同名的 wubi-haifeng86）的配合：
 #   1. 装发行版的旧版；2. 装本项目的包：旧版被换下（deb 改名挪开，rpm 整包换下），极点五笔等其他码表不动；
 #   3. 发行版的包重装、升级，本项目的码表不受影响；4. 卸载本项目的包：发行版的旧版复原；
-#   5. 反过来先装本项目的包、再装发行版的包；最后全部卸载，不留残余。
+#   5. 反过来先装本项目的包、再装发行版的包；6. 全部卸载，不留残余；
+#   7. 从最新的正式版升级，用户的自造词和调频记录都留着，打过的码出的是新次序。
 # 每一步都核对：码表文件是谁的、ibus-table 列出的输入法（每个只出现一次，名称、符号、图标对）、码表内容与源文件逐条一致
 # （用本机的 ibus-table、libime 读出来比），以及包管理器自己的校验。
 #
 # 用法：tools/test_linux_packages.sh 安装包目录 [ibus|fcitx5]（默认两个都测）
+# 环境变量 OLD 指最新正式版的安装包所在目录；没有设，或目录里没有相应的包，就不测升级。
 set -euo pipefail
 
 PKGS="$(cd "$1" && pwd)"
 WHICH="${2:-all}"
+OLD="$(cd "${OLD:-/nonexistent}" 2>/dev/null && pwd || true)"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SERIAL="$(sed -n 2p "$ROOT/VERSION" | tr -d -)"      # 本项目码表的 SERIAL_NUMBER，发行版的旧版与它不同
 T=/usr/share/ibus-table/tables
@@ -219,6 +222,56 @@ deb_checks_installed() {  # 本项目的 deb 装着时，diversion 与校验
 }
 distro_owned_haifeng_files() { dpkg -L $DISTRO 2>/dev/null | grep -E 'wubi-haifeng86\.(db|svg)$|wubi-haifeng86\.appdata\.xml$' || true; }
 
+user_data() {  # 用本机 ibus-table 自己的代码，在一个临时的用户目录里：make 造一个词、调一次频、打几个码；check 核对升级后都还在
+  python3 - "$1" "$T/wubi-haifeng86.db" "$DIST/linux/ibus/wubi-haifeng86.txt" <<'PY'
+import os, shutil, sys, tempfile
+from pathlib import Path
+act, system, source = sys.argv[1:]
+home = Path('/tmp/hfwb-user'); home.mkdir(exist_ok=True)
+os.environ['XDG_DATA_HOME'] = os.environ['XDG_CACHE_HOME'] = str(home)
+sys.path.insert(0, '/usr/share/ibus-table/engine')
+import tabsqlitedb
+copy = Path(tempfile.mkdtemp(), 'wubi-haifeng86.db')       # 用副本，不碰系统里的码表
+shutil.copy(system, copy)
+db = tabsqlitedb.TabSqliteDb(filename=str(copy), user_db='wubi-haifeng86-user.db')
+WORD, PICK = ('hfwb', '海峰五笔的自造词'), ('wwww', '偷偷')       # 自造的词；调过频的词（共 5 次）
+CODES = ('gglk', 'ymdg', 'aaaa')                             # 只打过、没有调频的码
+if act == 'make':
+    db.add_phrase(tabkeys=WORD[0], phrase=WORD[1], freq=-1, user_freq=1, database='user_db')
+    db.add_phrase(tabkeys=PICK[0], phrase=PICK[1], freq=0, user_freq=5, database='user_db')
+    for code in CODES + (WORD[0], PICK[0]):
+        db.select_words(code)                                # 打过的码，ibus-table 记在用户目录的缓存里
+    db.sync_usrdb()
+    print('  旧版 gglk：%s' % ' '.join(r[1] for r in db.select_words('gglk')[:5]))
+    sys.exit()
+def rows(code):
+    return [(r[1], r[3]) for r in db.select_words(code) if r[0] == code]
+if WORD[1] not in [w for w, _ in rows(WORD[0])]:
+    sys.exit('升级后自造词没有了：%s' % rows(WORD[0])[:10])
+if dict(rows(PICK[0])).get(PICK[1]) != 5:
+    sys.exit('升级后调频记录没有了：%s' % rows(PICK[0])[:10])
+want, part = {}, None
+for line in Path(source).read_text(encoding='utf-8').split('\n'):
+    if line in ('BEGIN_TABLE', 'END_TABLE'):
+        part = line
+    elif part == 'BEGIN_TABLE' and line:
+        want.setdefault(line.split('\t')[0], []).append(line.split('\t')[1])
+for code in CODES:
+    got = [w for w, _ in rows(code)]
+    if got != want[code][:len(got)] or not got:
+        sys.exit('升级后 %s 出的不是新次序：%s，应为 %s' % (code, got[:6], want[code][:6]))
+print('  ✓ 自造词、调频记录都还在；%s 出的是新版的次序（gglk：%s）' % ('、'.join(CODES), ' '.join(want['gglk'][:5])))
+PY
+}
+
+upgrade_from_release() {  # $1 = 包名；装上最新的正式版，再升级到这一次编的。没有取到正式版的包就返回 1
+  [ -n "$OLD" ] && [ -f "$OLD/$1.$EXT" ] || { echo; echo "（没有最新正式版的 $1，不测升级）"; return 1; }
+  step "7. 从最新的正式版升级：$1"
+  pm install "$OLD/$1.$EXT"
+  echo "  先装的正式版：$(pkg_version "$1")"
+}
+pkg_version() { if [ $PM = apt ]; then dpkg-query -W -f='${Version}' "$1"; else rpm -q --qf '%{VERSION}' "$1"; fi; }
+
 # ---------------------------------------------------------------- IBus
 test_ibus() {
   local pkg="$PKGS/$OURS.$EXT" jsum
@@ -330,6 +383,18 @@ test_ibus() {
   expect_gone $(ibus_files) $(ibus_files | tr ' ' '\n' | sed 's/$/.distrib/')
   [ $PM != apt ] || [ -z "$(dpkg-divert --list | grep "by $OURS" || true)" ] || fail "diversion 没有撤销"
   expect_engines
+
+  if upgrade_from_release $OURS; then
+    user_data make
+    pm install "$pkg"
+    [ "$(pkg_version $OURS)" = "$(head -n1 "$ROOT/VERSION")" ] || fail "升级后的版本是 $(pkg_version $OURS)"
+    ok "已升级到 $(pkg_version $OURS)"
+    expect_ours $T/wubi-haifeng86.db $T/wubi-haifeng98.db
+    expect_ibus_content
+    user_data check
+    pm remove $OURS
+    expect_gone $(ibus_files)
+  fi
 }
 
 # ---------------------------------------------------------------- Fcitx5
@@ -358,6 +423,14 @@ test_fcitx5() {
   fi
   pm remove $OURS_FCITX
   expect_gone /usr/share/fcitx5/table/wubi-haifeng86.main.dict /usr/share/fcitx5/inputmethod/wubi-haifeng98.conf
+
+  if upgrade_from_release $OURS_FCITX; then
+    pm install "$PKGS/$OURS_FCITX.$EXT"
+    [ "$(pkg_version $OURS_FCITX)" = "$(head -n1 "$ROOT/VERSION")" ] || fail "升级后的版本是 $(pkg_version $OURS_FCITX)"
+    ok "已升级到 $(pkg_version $OURS_FCITX)"
+    if command -v libime_tabledict >/dev/null; then expect_fcitx5_content; fi
+    pm remove $OURS_FCITX
+  fi
 }
 
 pm refresh

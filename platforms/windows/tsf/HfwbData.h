@@ -68,6 +68,10 @@ namespace Hfwb
     UINT32 FrequencyCount(_In_z_ LPCWSTR version, const std::wstring &code, _In_reads_(len) const WCHAR *word, size_t len);
     void FrequencyRecord(_In_z_ LPCWSTR version, const std::wstring &code, _In_reads_(len) const WCHAR *word, size_t len);
 
+    // 同码候选按上屏次数从多到少排，次数相同的保持原来的先后；返回排好以后的下标。
+    // 只排传进来的候选：记录里有而码表里已经没有的词（换了新版、词库去掉的）用不上，也不会冒出来；记录原样留着。
+    std::vector<size_t> FrequencyOrder(_In_z_ LPCWSTR version, const std::wstring &code, const std::vector<WordRef> &words);
+
     // 清除两版的调频记录。
     BOOL FrequencyReset();
 

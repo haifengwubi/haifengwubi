@@ -70,3 +70,42 @@ jobs:
           cmp "$installed/Contents/MacOS/HaifengWubi" "$bin"
           codesign --verify --strict "$installed"
           "$installed/Contents/MacOS/HaifengWubi" --status || true
+
+      # 从最新的正式版升级：设置、自定义短语、调频记录都要原样留着，新版也读得出。
+      # 调频记录里特意放一个大词库已经去掉的词（薄型气缸）。取不到正式版时（例如旧的安装包撤下了）只提醒，不算失败
+      - name: 从正式版升级
+        run: |
+          tmp=$(mktemp -d)
+          if ! curl -fsSL --retry 5 -o "$tmp/old.zip" https://github.com/haifengwubi/haifengwubi/releases/latest/download/HaifengWubi-macOS.zip; then
+            echo "::warning::取不到最新的正式版，升级一项没有测"
+            exit 0
+          fi
+          id=com.haifengwubi.inputmethod.HaifengWubi
+          installed="$HOME/Library/Input Methods/HaifengWubi.app"
+          data="$HOME/Library/Application Support/HaifengWubi"
+          version() { /usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' "$1/Contents/Info.plist"; }
+          mkdir "$tmp/old" "$tmp/new"
+          ditto -x -k "$tmp/old.zip" "$tmp/old"
+          ditto -x -k dist/HaifengWubi-macOS.zip "$tmp/new"
+
+          rm -rf "$installed"
+          "$tmp/old/HaifengWubi.app/Contents/MacOS/HaifengWubi" --self-install || true
+          echo "先装的正式版：$(version "$installed")"
+          test "$(version "$installed")" = "$(version "$tmp/old/HaifengWubi.app")"
+          defaults write $id scheme 98
+          defaults write $id lexicon -int 2
+          defaults write $id candidatePageSize -int 7
+          defaults write $id associations -bool true
+          mkdir -p "$data"
+          printf 'hfwb 海峰五笔\n' > "$data/custom_phrases.txt"
+          printf '{"agrr\\t薄型气缸":9,"agrr\\t菌斑控制":3}' > "$data/userfreq-86.json"
+          snapshot() { defaults read $id; shasum -a 256 "$data"/*; }
+          snapshot > "$tmp/before.txt"
+
+          "$tmp/new/HaifengWubi.app/Contents/MacOS/HaifengWubi" --self-install || true
+          echo "升级到：$(version "$installed")"
+          cmp "$installed/Contents/MacOS/HaifengWubi" "$tmp/new/HaifengWubi.app/Contents/MacOS/HaifengWubi"
+          snapshot > "$tmp/after.txt"
+          diff "$tmp/before.txt" "$tmp/after.txt"
+          cat "$tmp/after.txt"
+          "$installed/Contents/MacOS/HaifengWubi" --selftest-upgraded

@@ -883,6 +883,19 @@ namespace Hfwb
         Store(version).Record(FrequencyKey(code, word, len));
     }
 
+    std::vector<size_t> FrequencyOrder(_In_z_ LPCWSTR version, const std::wstring &code, const std::vector<WordRef> &words)
+    {
+        std::vector<UINT32> counts;
+        std::vector<size_t> order;
+        for (size_t i = 0; i < words.size(); i++)
+        {
+            counts.push_back(FrequencyCount(version, code, words[i].text, words[i].length));
+            order.push_back(i);
+        }
+        std::stable_sort(order.begin(), order.end(), [&counts](size_t a, size_t b) { return counts[a] > counts[b]; });
+        return order;
+    }
+
     BOOL LaunchSettings()
     {
         WCHAR path[MAX_PATH];

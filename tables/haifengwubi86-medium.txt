@@ -169200,8 +169200,8 @@ wfgg	八十五
 wfgg	𤰁
 wfgg	𦦮
 wfgg	𱊭
-wfgh	会下
 wfgh	仁政
+wfgh	会下
 wfgh	舉
 wfgh	𦦙
 wfgh	𬿐

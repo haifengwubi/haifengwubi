@@ -98953,8 +98953,8 @@ ngfl	𭞬
 ngfn	那块
 ngfn	情场
 ngfn	𭞪
-ngft	那才
 ngft	司考
+ngft	那才
 ngfu	情境
 ngfy	𢙩
 ngg	忹
@@ -175417,8 +175417,8 @@ wfgg	传球
 wfgg	八十一
 wfgg	八十五
 wfgg	供过于求
-wfgh	会下
 wfgh	仁政
+wfgh	会下
 wfgi	华南理工大学
 wfgi	𬲃
 wfgk	传动带

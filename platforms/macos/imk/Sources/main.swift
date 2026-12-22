@@ -125,8 +125,8 @@ func selftest() -> Int32 {
     let probes = [("86", "itxu", "海"), ("86", "ggtt", "五笔"), ("98", "itxy", "海"), ("98", "ggte", "五笔"),
                   ("86", "wvcy", "\u{2ADD}\u{0338}"), ("98", "wvcy", "\u{2ADD}\u{0338}")]
     var failed = false
-    // 各档条数须与主码表一致：无词库只留单字，小词库 18,234 条词组，中词库 72,034 条，大词库 168,602 条；小词库起另有符号词组 ⫝̸ 两条（oitk、wvcy）
-    let expected: [String: [Int]] = ["86": [121_680, 139_916, 193_716, 290_284], "98": [126_867, 145_103, 198_903, 295_471]]
+    // 各档条数须与主码表一致：无词库只留单字，小词库 18,234 条词组，中词库 72,034 条，大词库 168,654 条；小词库起另有符号词组 ⫝̸ 两条（oitk、wvcy）
+    let expected: [String: [Int]] = ["86": [121_680, 139_916, 193_716, 290_336], "98": [126_867, 145_103, 198_903, 295_523]]
     for version in ["86", "98"] {
         let table = CodeTables.table(version)
         let counts = Lexicon.menuOrder.map { table.count(lexicon: $0) }
@@ -168,7 +168,7 @@ func selftest() -> Int32 {
     // 附加数据：字集、联想词表、自定义短语解析
     let tghz = CharsetFilter.shared.tghzCount, gbk = CharsetFilter.shared.gbkCount, words = Associations.shared.wordCount
     print("通用规范汉字 \(tghz) 字，GBK 汉字 \(gbk) 字，联想词 \(words) 个")
-    if tghz != 8105 || gbk < 20000 || words != 168_602 { failed = true }
+    if tghz != 8105 || gbk < 20000 || words != 168_654 { failed = true }
     let filterOK = CharsetFilter.shared.allows("中国", .tghz) && !CharsetFilter.shared.allows("\u{20000}", .tghz)
         && CharsetFilter.shared.allows("\u{20000}", .all) && CharsetFilter.shared.allows("，", .gbk)
     print("字符集过滤：\(filterOK ? "正常" : "出错")")

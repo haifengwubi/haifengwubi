@@ -17,7 +17,7 @@ Free code signing provided by [SignPath.io](https://about.signpath.io/), certifi
 | 审核（Reviewers） | 孙海峰 |
 | 批准签名（Approvers） | 孙海峰 |
 
-外部贡献的改动须经审核才能合并。部分改动由维护者借助 AI 助手 Claude 编写并提交，同样经维护者审核。每一次签名请求都由批准人逐次手动批准。团队成员在 GitHub 和 SignPath 上都启用双重验证。
+外部贡献的改动须经审核才能合并。每一次签名请求都由批准人逐次手动批准。团队成员在 GitHub 和 SignPath 上都启用双重验证。
 
 ## 隐私（Privacy）
 

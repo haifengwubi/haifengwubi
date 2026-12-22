@@ -1,0 +1,32 @@
+name: 换 Fcitx5 安装包
+
+# 版本不变，只换这一版发布页上 Fcitx5 的 deb、rpm，用法见 RELEASING.md。只能手动运行。
+# 先照常编包，在各发行版的容器里实测，通过了才换。标签和发布页上别的文件不动。
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  linux:
+    uses: ./.github/workflows/ci.yml
+    with:
+      release: true
+
+  replace:
+    needs: linux
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: HaifengWubi-Linux
+          path: build/release
+
+      - name: 换掉两个安装包和校验清单
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: tools/respin_fcitx5.sh build/release

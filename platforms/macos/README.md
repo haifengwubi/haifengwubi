@@ -38,7 +38,7 @@ curl -fsSL https://okuc.net/haifengwubi/mac.sh | bash
 
 在装有 Xcode 命令行工具的 Mac 上运行 `platforms/macos/build.sh`，生成 `build/macos/HaifengWubi-macOS.zip`（Apple 芯片与 Intel 通用）。GitHub Actions 的 `macOS` 流程做的就是这一步。
 
-菜单栏图标由 `tools/make_mac_icons.py` 生成（标志字形见 `tools/shf_glyph.py`）；程序包在 Finder 里的图标 `imk/Resources/HaifengWubi.icns` 由 `tools/make_brand_icon.py` 生成，与 Windows 的 `hf.ico` 同一画法（`tools/brand_raster.py`：字约占底块的 65%，笔画为底块边长的 9%，各尺寸对齐整像素），字用纯白。
+菜单栏图标由 `tools/make_mac_icons.py` 生成（标志字形见 `tools/shf_glyph.py`）；程序包在 Finder 里的图标 `imk/Resources/HaifengWubi.icns` 由 `tools/make_brand_icon.py` 生成，与 Windows 的 `hf.ico` 同一画法（`tools/brand_raster.py`：底块左深蓝、右深红，以斜竖的中线为界；字约占底块的 65%，笔画为底块边长的 9%，各尺寸对齐整像素），字用纯白。
 
 ### 固定标识（不要改动）
 

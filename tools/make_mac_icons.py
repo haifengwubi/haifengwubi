@@ -41,9 +41,10 @@ def fill_shape(ctx, shape):
     ctx.fill()
 
 
-def draw(path):
+def draw(path, rise=0, drop=0):
+    """rise、drop 是斜竖上端出头的长和整个字形下移的量（pt），海峰笔画的菜单栏图标用。"""
     plate = box(RADIUS, RADIUS, WIDTH - RADIUS, HEIGHT - RADIUS).buffer(RADIUS, quad_segs=32)
-    glyph = affinity.translate(shf_glyph.glyph_grid(STROKE, PITCH - STROKE, SLANT), LEFT, TOP)
+    glyph = affinity.translate(shf_glyph.glyph_grid(STROKE, PITCH - STROKE, SLANT, rise), LEFT, TOP + drop)
     shape = plate.difference(glyph)
     surface = cairo.PDFSurface(str(path), WIDTH, HEIGHT)
     fill_shape(cairo.Context(surface), shape)

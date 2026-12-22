@@ -4,7 +4,7 @@
 
 1. **作者说“发”。** 前提是作者看过中词库的首选对照表，并在 Windows、macOS 上试过测试包，或者说了不试。
 
-2. **改日期，并进 main。** 海峰笔画 1.1 要是已经先发了，先把 `bihua/` 里的两张表换成海峰笔画仓库 main 上的同名文件，`bihua/README.md` 里的“1.0”改成“1.1”。然后在 release-10.0.1 上把日期改成发布当天，共两处：VERSION 第二行，CHANGELOG 的“## 10.0.1（年-月-日）”。VERSION 的日期也是 Linux 码表的序列号和 macOS 程序的构建号。ibus-table 靠序列号判断用户的缓存过没过期，所以每一版的日期都要与上一版不同，否则升级以后仍出旧的次序。推上去，“校验”“macOS”“Windows”三个流程都会跑；等三个都通过，再把 release-10.0.1 快进并入 main。
+2. **改日期，并进 main。** 海峰笔画 1.1 要是已经先发了，先把 `bihua/` 里的两张表换成海峰笔画仓库 main 上的同名文件，`bihua/README.md` 里的“1.0”改成“1.1”。然后在 release-10.0.1 上把日期改成发布当天，共两处：VERSION 第二行，CHANGELOG 的“## 10.0.1（年-月-日）”。VERSION 的日期也是 Linux 码表的序列号和 macOS 程序的构建号。ibus-table 靠序列号判断用户的缓存过没过期，所以每一版的日期都要与上一版不同，否则升级以后仍出旧的次序。推上去，“校验”“macOS”“Windows”三个流程都会跑；等三个都通过，再把 release-10.0.1 快进并入 main。GitHub 的 macOS 机器紧张时，任务排队 15 分钟左右没有机器接就会被取消，页面上写着 “not acquired by Runner”。这不是程序的错，过一阵在那次运行的页面点 Re-run jobs → Re-run failed jobs；第 3 步的发布流程碰上了也一样。
 
 3. **运行发布流程。** 在 GitHub 的 Actions 页面选“发布”，点 Run workflow，分支选 main。版本号取自 VERSION，三个平台全部构建、测试通过以后，流程才打标签 v10.0.1、建发布页，发布说明取自 CHANGELOG 的这一节。跑完，Release v10.0.1 上应有 13 个文件：
    - `HaifengWubi-Setup.exe`，`HaifengWubi-macOS.zip`；

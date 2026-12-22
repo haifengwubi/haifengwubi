@@ -1,5 +1,5 @@
 ; 海峰五笔 Windows 安装程序（Inno Setup 6.5 及以上）
-; 由 GitHub Actions 调用：ISCC /DAppVersion=10.0.0 platforms\windows\installer.iss
+; 由 GitHub Actions 调用：ISCC /DAppVersion=10.0.1 platforms\windows\installer.iss
 ; 装入并注册输入法 DLL，再把“海峰五笔”加进当前用户的键盘列表（86、98 方案在设置里选）：
 ;   x64 版 Windows：x64 版 DLL 供 64 位程序用，x86 版供 32 位程序用；
 ;   Arm 版 Windows：Arm64X 版 DLL 一个文件同时供 Arm64 程序和 x64 程序用，x86 版供 32 位程序用。
@@ -68,6 +68,7 @@ Source: "{#Root}\dist\windows\gbk.txt"; DestDir: "{app}"; Flags: ignoreversion
 Source: "tsf\image\hf.ico"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#Root}\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion
 Source: "tsf\LICENSE-SampleIME.txt"; DestDir: "{app}"; Flags: ignoreversion
+Source: "LICENSE-ChineseSimplified.txt"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 Name: "{autoprograms}\海峰五笔设置"; Filename: "{app}\hfwb-settings.exe"; IconFilename: "{app}\hf.ico"; Comment: "五笔方案、词库、候选窗、切换键等设置"

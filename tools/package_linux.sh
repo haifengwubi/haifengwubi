@@ -178,7 +178,7 @@ fi
 # ---- macOS 轻量版与码表源文件
 cp dist/macos/haifengwubi86.inputplugin dist/macos/haifengwubi98.inputplugin "$OUT/"
 cp dist/macos/haifengwubi86.cin dist/macos/haifengwubi98.cin "$OUT/"
-(cd "$ROOT" && zip -q -r "$OUT/haifengwubi-tables.zip" tables LICENSE README.md CHANGELOG.md VERSION)
+(cd "$ROOT" && zip -q -r "$OUT/haifengwubi-tables.zip" tables LICENSE NOTICE.md README.md CHANGELOG.md SOURCES.md VERSION)
 
 # ---- 全汉字笔画码表
 # 文件名含汉字，用 Python 打包，压缩包里标明 UTF-8，各系统解压都不乱码

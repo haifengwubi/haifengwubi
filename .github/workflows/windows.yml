@@ -191,6 +191,7 @@ jobs:
           $before = Keyboards
           Write-Host "装前的键盘：$($before -join '，')"
           Setup 'install'
+          Start-Sleep -Seconds 3   # 刚装完的头一两秒，系统的键盘配置管理器有时还不认得新键盘
           $after = Keyboards
           Write-Host "装后的键盘：$($after -join '，')"
           foreach ($k in $before) { Check ($after -contains $k) "原有键盘 $k 仍在" }

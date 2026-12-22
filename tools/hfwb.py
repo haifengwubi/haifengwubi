@@ -412,6 +412,8 @@ UseFullWidth=True
 QuickPhraseKey=semicolon
 AutoPhraseLength=4
 SaveAutoPhraseAfter=3
+# 不用系统语言模型：它会按自己的词频重排同码候选，打乱码表设定的次序
+UseSystemLanguageModel=False
 UseContextRelatedOrder=False
 QuickPhraseText=ABCDEFGHIJLKLMNOPQRSTUVWXYZ
 HintSeparator=

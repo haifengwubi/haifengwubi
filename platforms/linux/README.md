@@ -39,6 +39,6 @@ IBus 码表的格式和编译方法与上游 ibus-table-chinese 相同（`ibus-t
 
 ## 默认设置
 
-- 默认按使用频度调整词序（IBus 的 DYNAMIC_ADJUST、Fcitx5 的 OrderPolicy=Freq）：常用的候选往前排，从不改选的词序不受影响；Fcitx5 的一码、二码不调序。用户可以在输入法设置里关掉。
+- 默认按使用频度调整词序（IBus 的 DYNAMIC_ADJUST、Fcitx5 的 OrderPolicy=Freq）：常用的候选往前排，从不改选的词序不受影响；Fcitx5 的一码、二码不调序，也不用系统语言模型（UseSystemLanguageModel=False），免得它按自己的词频重排同码候选。用户可以在输入法设置里关掉。
 - IBus 的语言过滤设为显示全部字符、不按简繁重排（cm4），这样才能保住码表设定的上屏顺序。这是码表里的默认值，用户在设置里改过的照旧。
 - 自造词按 `tables/zhengma86.txt`、`tables/zhengma98.txt` 里的造词正码取码。

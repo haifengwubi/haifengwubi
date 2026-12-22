@@ -6157,8 +6157,8 @@ athi	⏇
 athj	董卓
 athj	䕗
 athj	𦿸
-athk	划重点
 athk	切入点
+athk	划重点
 athk	䓘
 athk	𦷙
 athl	𦽌
@@ -7470,8 +7470,8 @@ awwd	𦹬
 awwe	𮑽
 awwe	𱜚
 awwe	𲓄
-awwf	董仲舒
 awwf	藏传佛教
+awwf	董仲舒
 awwf	莝
 awwf	𡋻
 awwf	𦶎
@@ -29624,8 +29624,8 @@ fhyi	𳂹
 fhyj	𧾙
 fhyk	𧼁
 fhym	超市
-fhym	赵高
 fhym	走高
+fhym	赵高
 fhyn	走遍
 fhyo	𧽶
 fhyr	起诉
@@ -57974,8 +57974,8 @@ khfs	𰸜
 khfs	𨃓
 khfs	𨅈
 khft	中考
-khft	跨考
 khft	跑者
+khft	跨考
 khft	踜
 khft	𨄨
 khfu	跨境
@@ -85213,8 +85213,8 @@ pwnn	𥩇
 pwns	𥦃
 pwns	𥧵
 pwnt	突发
-pwnt	客体性
 pwnt	空性
+pwnt	客体性
 pwnt	䆻
 pwnt	𥦄
 pwnu	𥨰
@@ -86024,8 +86024,8 @@ pykg	䄇
 pykh	祌
 pykh	𥙙
 pykh	𬒺
-pykk	礼品
 pykk	神器
+pykk	礼品
 pykk	𱵣
 pykk	𰨕
 pykm	𥛍
@@ -94273,8 +94273,8 @@ qtwu	𤢈
 qtwv	𰠿
 qtww	猎人
 qtww	狼人
-qtww	外行人
 qtww	狂人
+qtww	外行人
 qtww	獫
 qtwy	猚
 qtwy	𤜦
@@ -99637,8 +99637,8 @@ rrsj	𠜽
 rrsr	白皙
 rrsu	梊
 rrsu	𲦇
-rrsw	拖拉机
 rrsw	挖掘机
+rrsw	拖拉机
 rrsy	𢫬
 rrsy	𤾏
 rrt	捭
@@ -108520,8 +108520,8 @@ tdnx	𬓻
 tdny	知心
 tdny	諬
 tdny	𮂱
-tdoa	敏感度
 tdoa	适度
+tdoa	敏感度
 tdog	𥐁
 tdoi	适应
 tdol	智库
@@ -110326,9 +110326,9 @@ tgkh	䈪
 tgkh	𢔸
 tgkj	𥬂
 tgkj	𧔁
-tgkk	航天器
 tgkk	制品
 tgkk	处理器
+tgkk	航天器
 tgkk	管理器
 tgkk	⪯
 tgkl	稫
@@ -110608,8 +110608,8 @@ tguf	𬔳
 tguf	𰩂
 tguf	𣁮
 tgug	生病
-tgug	生姜
 tgug	重症
+tgug	生姜
 tgug	𭺴
 tguh	第一次世界大战
 tguj	生意
@@ -123260,8 +123260,8 @@ uvv	𨳖
 uvvc	准妈妈
 uvvd	𤶍
 uvwi	𤵨
-uvwj	冷媒介
 uvwj	新媒介
+uvwj	冷媒介
 uvws	新媒体
 uvwy	𬔚
 uvy	𫅔
@@ -134355,8 +134355,8 @@ wyje	𲑙
 wyjf	倒计时
 wyjg	含量
 wyjg	凡是
-wyjg	偏题
 wyjg	会计师
+wyjg	偏题
 wyjg	儕
 wyjg	㑪
 wyjg	𪝂
@@ -140134,8 +140134,8 @@ ygrg	𤽞
 ygrh	请看
 ygrn	证据
 ygrs	主打
-ygrt	语气
 ygrt	主播
+ygrt	语气
 ygsc	主权
 ygsg	记事本
 ygsk	主歌
@@ -140394,8 +140394,8 @@ yigw	𰙙
 yihx	就此
 yii	氷
 yiih	𫢂
-yiip	词汇学
 yiip	语法学
+yiip	词汇学
 yiiy	京沪
 yijg	就是
 yijg	词汇量
@@ -141308,8 +141308,8 @@ ymdd	高大
 ymde	𬽏
 ymdf	高压
 ymdf	⚡
-ymdg	高三
 ymdg	调研
+ymdg	高三
 ymdg	认同感
 ymdj	諯
 ymdj	𫍱
@@ -144848,8 +144848,8 @@ yyif	方法
 yyin	𡰗
 yyip	文学
 yyip	训诂学
-yyip	语义学
 yyip	语文学
+yyip	语义学
 yyip	方言学
 yyiy	谅
 yyiy	諒

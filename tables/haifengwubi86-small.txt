@@ -6335,8 +6335,8 @@ athi	⏇
 athj	董卓
 athj	䕗
 athj	𦿸
-athk	划重点
 athk	切入点
+athk	划重点
 athk	䓘
 athk	𦷙
 athl	𦽌
@@ -7681,8 +7681,8 @@ awwc	𢀣
 awwc	𦰐
 awwd	𦹬
 awwe	𮑽
-awwf	董仲舒
 awwf	藏传佛教
+awwf	董仲舒
 awwf	莝
 awwf	𡋻
 awwf	𦶎
@@ -14137,8 +14137,8 @@ ddff	𡙔
 ddff	𝍒
 ddfg	硕士
 ddfg	大二
-ddfg	硕博
 ddfg	大雨
+ddfg	硕博
 ddfg	𝍑
 ddfk	大喜
 ddfk	𫫪
@@ -26079,8 +26079,8 @@ fhyi	𳂹
 fhyk	𧼁
 fhyk	𧽴
 fhym	超市
-fhym	赵高
 fhym	走高
+fhym	赵高
 fhyn	走遍
 fhyq	起义
 fhyr	起诉
@@ -32169,8 +32169,8 @@ gglg	王国
 gglg	𪼡
 gglh	五四
 ggli	瑓
-gglk	一加
 gglk	一回
+gglk	一加
 ggll	一
 ggll	㇀
 ggll	⼀
@@ -54171,8 +54171,8 @@ khfq	𮛡
 khfq	𳃮
 khfs	𨃭
 khft	中考
-khft	跨考
 khft	跑者
+khft	跨考
 khft	踜
 khft	𨅿
 khft	𭋻
@@ -54910,8 +54910,8 @@ khte	𲃢
 khte	𨇋
 khtf	中午
 khtf	中等
-khtf	忠告
 khtf	践行
+khtf	忠告
 khtf	跃迁
 khtf	踵
 khtf	䟭
@@ -79542,8 +79542,8 @@ pwns	䆿
 pwns	𥦃
 pwns	𥧵
 pwnt	突发
-pwnt	客体性
 pwnt	空性
+pwnt	客体性
 pwnt	䆻
 pwnt	𥦄
 pwnu	𥥁
@@ -80308,8 +80308,8 @@ pykg	𥚶
 pykh	祌
 pykh	𥙙
 pykh	𬒺
-pykk	礼品
 pykk	神器
+pykk	礼品
 pykk	𱵣
 pykm	𥛍
 pykn	𫀓
@@ -88226,8 +88226,8 @@ qtwu	𤢈
 qtwv	𰠿
 qtww	猎人
 qtww	狼人
-qtww	外行人
 qtww	狂人
+qtww	外行人
 qtww	獫
 qtwy	猚
 qtwy	𤜞
@@ -93781,8 +93781,8 @@ rrrr	⽩
 rrrr	𲢰
 rrsc	控制权
 rrsf	招投标
-rrsm	拖拉机
 rrsm	挖掘机
+rrsm	拖拉机
 rrsr	白皙
 rrsu	梊
 rrsu	𲦇
@@ -101330,8 +101330,8 @@ taii	长沙
 taij	升温
 taik	𮆗
 taip	升学
-tais	奥斯汀
 tais	长河
+tais	奥斯汀
 taj	𥫠
 taja	长虹
 tajb	𨞒
@@ -102428,8 +102428,8 @@ tdxx	𥎬
 tdxy	𥏩
 tdy	㣕
 tdy	𥝛
-tdya	敏感度
 tdya	适度
+tdya	敏感度
 tdyb	𦗊
 tdyb	𬜌
 tdyc	𫬎
@@ -104575,8 +104575,8 @@ tguf	埀
 tguf	𤯘
 tguf	𰩂
 tgug	生病
-tgug	生姜
 tgug	重症
+tgug	生姜
 tgug	𭺴
 tguh	秤
 tguh	第一次世界大战
@@ -116844,8 +116844,8 @@ uvvd	𤶍
 uvw	瘐
 uvwi	瘐
 uvwi	𤵨
-uvwj	冷媒介
 uvwj	新媒介
+uvwj	冷媒介
 uvwm	𤼊
 uvwm	𨷪
 uvwm	𧸋
@@ -127797,8 +127797,8 @@ wyjf	倒计时
 wyjf	㑪
 wyjf	𲑡
 wyjg	含量
-wyjg	偏题
 wyjg	会计师
+wyjg	偏题
 wyjg	𪝂
 wyjg	儕
 wyjg	㑪
@@ -132134,8 +132134,8 @@ xwkg	纷呈
 xwkh	𩱡
 xwks	緥
 xwlg	𦁃
-xwlt	绘图
 xwlt	给力
+xwlt	绘图
 xwn	缑
 xwnd	缑
 xwnd	緱
@@ -134590,8 +134590,8 @@ yii	𢇤
 yiih	𫢂
 yiij	𢊓
 yiik	⨦
-yiip	词汇学
 yiip	语法学
+yiip	词汇学
 yiiv	应当
 yiiy	京沪
 yijg	就是
@@ -135343,8 +135343,8 @@ ymde	设有
 ymde	𬽏
 ymdf	高压
 ymdf	⚡
-ymdg	高三
 ymdg	调研
+ymdg	高三
 ymdg	认同感
 ymdi	𭙘
 ymdj	諯
@@ -139632,8 +139632,8 @@ yyin	𡰜
 yyin	𧫾
 yyip	文学
 yyip	训诂学
-yyip	语义学
 yyip	语文学
+yyip	语义学
 yyip	方言学
 yyir	广汽
 yyit	广泛

@@ -27,7 +27,7 @@ IBus 码表的格式和编译方法与上游 ibus-table-chinese 相同（`ibus-t
 
 - **deb（Debian、Ubuntu 等）**：发行版的海峰五笔与极点五笔同在 `ibus-table-wubi` 包里，不能整包替换。`ibus-table-wubi-haifeng` 安装时用 `dpkg-divert` 把发行版的海峰五笔文件改名挪开（加 `.distrib` 后缀，ibus-table 不会读它），卸载时自动挪回。极点五笔不受影响；发行版的包以后照常升级，新文件也自动落在 `.distrib`，不覆盖本项目的码表。
 - **rpm（Fedora、openSUSE 等）**：发行版的海峰五笔单独成包 `ibus-table-chinese-wubi-haifeng`。本包声明取代它（`Obsoletes`、`Provides`），dnf、zypper 安装时自动把它换下，系统升级（包括 `dnf distro-sync`）也不会再装回来。卸载本包后，可以照常装回发行版的那个包。
-- **Arch 等其他发行版**：没有本项目的安装包。
+- **Arch 等其他发行版**：没有本项目的安装包。用 IBus 的，装发行版自己的 ibus-table-chinese 即可，1.8.16 起就有海峰五笔 86、98 两版；Arch Linux 在 extra 仓库里，`sudo pacman -S ibus-table-chinese`。
 
 自动构建（`.github/workflows/ci.yml`）在 Ubuntu 22.04、24.04、26.04，Debian 12、13、sid，Fedora，openSUSE Leap 16.0、Tumbleweed 的容器里逐一实测（`tools/test_linux_packages.sh`）：先装发行版自带的，再装本项目的包，重装、升级发行版的包，卸载本项目的包，再反过来先装本项目的包后装发行版的包，最后全部卸载；每一步核对码表文件归谁、ibus-table 列出的输入法（每个只出现一次）、码表内容（用本机的 ibus-table、libime 读出来与源文件逐条比对）以及包管理器自己的校验。
 

@@ -22,7 +22,11 @@
 
    第二条打出的最后几行写着这一次同步到了哪一版，或者错在哪里。
 
-5. **主页。** 在 haifengwubi.github.io 的 release-10.0.1 分支上，把 index.html 里的日期填成发布当天，共三处：两处“10.0.1 · 年-月-日”，一处 REL 的 date。并进 main，等 10 分钟，让服务器同步过来。海峰笔画的改动也在这个文件里：两边哪一个后并，哪一个先把 main 并过来，对一遍 index.html；没有发布的那一边不要带上线。
+5. **主页。** 主页在 haifengwubi.github.io 仓库。改法看它的 main 上有没有 `pages/` 目录：
+   - 有，就是海峰笔画 1.1 已经先发了：从 main 另开分支，改 `pages/haifengwubi.txt` 三处——`@@ version` 改成 10.0.1，`@@ date` 填发布当天，大词库的词数改成 168,602；运行 `python3 tools/build_pages.py` 生成主页，再加 `--check` 运行一遍核对，不报错就提交，并进 main。
+   - 没有：在 release-10.0.1 分支上，把 index.html 里的日期填成发布当天，共三处：两处“10.0.1 · 年-月-日”，一处 REL 的 date。并进 main。海峰笔画的主页稿在 bihua-home 分支上，还没有发布，不要一起带上线；它的 `pages/haifengwubi.txt` 照这一版改好同样三处。
+
+   等 10 分钟，让服务器同步过来。
 
 6. **核对。**
    - <https://okuc.net/haifengwubi/>：写着 10.0.1、发布日期和新的词数；

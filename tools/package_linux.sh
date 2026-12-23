@@ -8,7 +8,8 @@
 #        把发行版的海峰五笔文件改名挪开（加 .distrib 后缀），卸载时自动挪回；极点五笔不受影响，发行版的包照常升级。
 #   rpm（Fedora、openSUSE）：发行版的海峰五笔单独成包 ibus-table-chinese-wubi-haifeng，本包声明取代它（Obsoletes/Provides），
 #        安装时包管理器自动把它换下。
-# 发行版里没有 Fcitx5 的海峰五笔，Fcitx5 包只是用同样的名字。
+# Fcitx5 包的码表和配置放在 /usr/local/share/fcitx5，不放 /usr/share：发行版的 fcitx5-table-extra 也用 wubi-haifeng98 这个标识，
+# 放在一处，两个包就撞文件。Fcitx5 先读 /usr/local/share，两个包都装着时用本包的这一份，清单里只出一个；卸载本包，接着用发行版的。
 #
 # 依赖：python3、ibus-table（ibus-table-createdb）、libime-bin（libime_tabledict）、dpkg-deb；出 rpm 还需要 rpm（rpmbuild）。
 # Fcitx5 码表要用 libime 1.1.2 以前的 libime_tabledict 编：之后的版本写 zstd 压缩的新格式（版本 2），
@@ -28,7 +29,7 @@ HOME_URL="https://okuc.net/haifengwubi/"
 IBUS_PKG=ibus-table-wubi-haifeng
 FCITX_PKG=fcitx5-table-wubi-haifeng
 # 打包号，平时是 1。版本不变、只重打 Fcitx5 包时加 1，写成“版本:打包号”；版本一换，自动回到 1
-FCITX_RESPIN=10.0.1:2
+FCITX_RESPIN=10.0.1:3
 FCITX_REL=1
 [ "${FCITX_RESPIN%%:*}" != "$VERSION" ] || FCITX_REL="${FCITX_RESPIN##*:}"
 DISTRO_RPM=ibus-table-chinese-wubi-haifeng     # Fedora、openSUSE 自带的海峰五笔
@@ -72,8 +73,8 @@ done
 
 R_FCITX="$(stage $FCITX_PKG)"
 for v in 86 98; do
-  install -Dm644 "$B/fcitx5/wubi-haifeng$v.main.dict" "$R_FCITX/usr/share/fcitx5/table/wubi-haifeng$v.main.dict"
-  install -Dm644 "dist/linux/fcitx5/wubi-haifeng$v.conf" "$R_FCITX/usr/share/fcitx5/inputmethod/wubi-haifeng$v.conf"
+  install -Dm644 "$B/fcitx5/wubi-haifeng$v.main.dict" "$R_FCITX/usr/local/share/fcitx5/table/wubi-haifeng$v.main.dict"
+  install -Dm644 "dist/linux/fcitx5/wubi-haifeng$v.conf" "$R_FCITX/usr/local/share/fcitx5/inputmethod/wubi-haifeng$v.conf"
   install -Dm644 "icons/wubi-haifeng$v.svg" "$R_FCITX/usr/share/icons/hicolor/scalable/apps/fcitx-wubi-haifeng$v.svg"
   for n in $PNG_SIZES; do
     install -Dm644 "icons/linux/wubi-haifeng$v-$n.png" "$R_FCITX/usr/share/icons/hicolor/${n}x${n}/apps/fcitx-wubi-haifeng$v.png"
@@ -148,6 +149,7 @@ rpm_pkg() {  # $1 包名 $2 依赖及其他声明 $3 简介 $4 说明 $5 打包�
   mkdir -p "$top"/{SPECS,RPMS,BUILD,BUILDROOT}
   local files
   files="%dir /usr/share/doc/$1
+$(cd "$root" && find . -type d -path './usr/local/share/*' | sed 's#^\.#%dir #' | sort)
 $(cd "$root" && find . -type f | sed 's#^\.##' | sort)"
   cat > "$top/SPECS/$1.spec" <<EOF
 Name: $1

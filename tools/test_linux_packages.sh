@@ -22,6 +22,7 @@ SERIAL="$(sed -n 2p "$ROOT/VERSION" | tr -d -)"      # 本项目码表的 SERIAL
 T=/usr/share/ibus-table/tables
 I=/usr/share/ibus-table/icons
 M=/usr/share/metainfo
+F=/usr/local/share/fcitx5       # 本项目的 Fcitx5 码表和配置放在这里，与发行版的 /usr/share/fcitx5 分开
 OURS=ibus-table-wubi-haifeng
 OURS_FCITX=fcitx5-table-wubi-haifeng
 . /etc/os-release
@@ -187,7 +188,7 @@ PY
 expect_fcitx5_content() {  # 用本机的 libime 读出码表，与源文件比对：每个编码下的候选及先后都一致
   [ -d $DIST ] || python3 "$ROOT/tools/hfwb.py" build --out $DIST >/dev/null
   for v in 86 98; do
-    libime_tabledict -d /usr/share/fcitx5/table/wubi-haifeng$v.main.dict /tmp/dump$v.txt || fail "本机的 libime 读不出 wubi-haifeng$v.main.dict"
+    libime_tabledict -d $F/table/wubi-haifeng$v.main.dict /tmp/dump$v.txt || fail "本机的 libime 读不出 wubi-haifeng$v.main.dict"
   done
   python3 - "$DIST/linux/fcitx5" <<'PY'
 import sys
@@ -214,7 +215,7 @@ PY
 expect_fcitx5_order() {  # Fcitx5 自带的词频（系统语言模型）要关着，不然它会重排同码候选
   local v
   for v in 86 98; do
-    grep -qx 'UseSystemLanguageModel=False' /usr/share/fcitx5/inputmethod/wubi-haifeng$v.conf || fail "$v 版没有关掉系统语言模型"
+    grep -qx 'UseSystemLanguageModel=False' $F/inputmethod/wubi-haifeng$v.conf || fail "$v 版没有关掉系统语言模型"
   done
   ok "系统语言模型关着，同码候选按码表的次序出"
 }
@@ -419,15 +420,16 @@ test_fcitx5() {
   step "Fcitx5：装本项目的 $OURS_FCITX"
   pm install python3 "$PKGS/$OURS_FCITX.$EXT"
   for v in 86 98; do
-    for f in /usr/share/fcitx5/table/wubi-haifeng$v.main.dict /usr/share/fcitx5/inputmethod/wubi-haifeng$v.conf \
+    for f in $F/table/wubi-haifeng$v.main.dict $F/inputmethod/wubi-haifeng$v.conf \
              /usr/share/icons/hicolor/scalable/apps/fcitx-wubi-haifeng$v.svg /usr/share/icons/hicolor/24x24/apps/fcitx-wubi-haifeng$v.png; do
       [ -f "$f" ] || fail "缺少 $f"
     done
   done
-  grep -qx 'Name\[zh_CN\]=海峰五笔86' /usr/share/fcitx5/inputmethod/wubi-haifeng86.conf || fail "86 版的名称不对"
-  grep -qx 'Icon=fcitx-wubi-haifeng98' /usr/share/fcitx5/inputmethod/wubi-haifeng98.conf || fail "98 版的图标名不对"
+  grep -qx 'Name\[zh_CN\]=海峰五笔86' $F/inputmethod/wubi-haifeng86.conf || fail "86 版的名称不对"
+  grep -qx 'Icon=fcitx-wubi-haifeng98' $F/inputmethod/wubi-haifeng98.conf || fail "98 版的图标名不对"
   expect_fcitx5_order
-  ok "码表、输入法配置、图标齐全"
+  [ ! -e /usr/share/fcitx5/inputmethod/wubi-haifeng98.conf ] || fail "/usr/share/fcitx5 下不应有本项目的文件，会与发行版的撞上"
+  ok "码表、输入法配置、图标齐全，与发行版的目录分开"
   if ! command -v libime_tabledict >/dev/null; then
     case $PM in
       apt) pm install libime-bin ;;
@@ -440,7 +442,7 @@ test_fcitx5() {
     echo "  （这个发行版没有 libime_tabledict，跳过读出比对）"
   fi
   pm remove $OURS_FCITX
-  expect_gone /usr/share/fcitx5/table/wubi-haifeng86.main.dict /usr/share/fcitx5/inputmethod/wubi-haifeng98.conf
+  expect_gone $F/table/wubi-haifeng86.main.dict $F/inputmethod/wubi-haifeng98.conf
 
   if upgrade_from_release $OURS_FCITX; then
     pm install "$PKGS/$OURS_FCITX.$EXT"
@@ -448,7 +450,9 @@ test_fcitx5() {
     ok "已升级到 $(pkg_version $OURS_FCITX)"
     expect_fcitx5_order
     if command -v libime_tabledict >/dev/null; then expect_fcitx5_content; fi
+    expect_gone /usr/share/fcitx5/table/wubi-haifeng98.main.dict /usr/share/fcitx5/inputmethod/wubi-haifeng98.conf
     pm remove $OURS_FCITX
+    expect_gone $F/table $F/inputmethod
   fi
 }
 

@@ -21,9 +21,11 @@ IBus 码表的格式和编译方法与上游 ibus-table-chinese 相同（`ibus-t
 | 包名 | 依赖 | 装入的文件 |
 |---|---|---|
 | `ibus-table-wubi-haifeng` | ibus-table 1.16 以上 | `/usr/share/ibus-table/tables/wubi-haifeng86.db`、`wubi-haifeng98.db`，`/usr/share/ibus-table/icons/` 下的图标，`/usr/share/metainfo/` 下的软件信息 |
-| `fcitx5-table-wubi-haifeng` | deb 为 fcitx5-table，rpm 为 fcitx5-chinese-addons | `/usr/share/fcitx5/table/wubi-haifeng86.main.dict` 等码表、`inputmethod/*.conf`，hicolor 主题里的图标 `fcitx-wubi-haifeng86` 等 |
+| `fcitx5-table-wubi-haifeng` | deb 为 fcitx5-table，rpm 为 fcitx5-chinese-addons | `/usr/local/share/fcitx5/table/wubi-haifeng86.main.dict` 等码表、`inputmethod/*.conf`，hicolor 主题里的图标 `fcitx-wubi-haifeng86` 等 |
 
-文件名与发行版自带的海峰五笔相同，装上时这样处理：
+Fcitx5 的码表和配置与发行版自带的 `/usr/share/fcitx5` 分开放，两个包可以同时装，两边都有的输入法用本包的那份。
+
+IBus 的文件名与发行版自带的海峰五笔相同，装上时这样处理：
 
 - **deb（Debian、Ubuntu 等）**：发行版的海峰五笔与极点五笔同在 `ibus-table-wubi` 包里，不能整包替换。`ibus-table-wubi-haifeng` 安装时用 `dpkg-divert` 把发行版的海峰五笔文件改名挪开（加 `.distrib` 后缀，ibus-table 不会读它），卸载时自动挪回。极点五笔不受影响；发行版的包以后照常升级，新文件也自动落在 `.distrib`，不覆盖本项目的码表。
 - **rpm（Fedora、openSUSE 等）**：发行版的海峰五笔单独成包 `ibus-table-chinese-wubi-haifeng`。本包声明取代它（`Obsoletes`、`Provides`），dnf、zypper 安装时自动把它换下，系统升级（包括 `dnf distro-sync`）也不会再装回来。卸载本包后，可以照常装回发行版的那个包。

@@ -9,6 +9,7 @@
 #include "Globals.h"
 #include "SampleIME.h"
 #include "CandidateListUIPresenter.h"
+#include "CompositionProcessorEngine.h"
 
 //+---------------------------------------------------------------------------
 //
@@ -54,6 +55,12 @@ STDAPI CSampleIME::OnSetFocus(_In_ ITfDocumentMgr *pDocMgrFocus, _In_ ITfDocumen
     _InitTextEditSink(pDocMgrFocus);
 
     _UpdateLanguageBarOnSetFocus(pDocMgrFocus);
+
+    // 海峰五笔：没有文档在焦点上的那一阵，系统可能清过转换模式（见 CompartmentCallback），这里写回我们的状态
+    if (pDocMgrFocus && _pCompositionProcessorEngine)
+    {
+        _pCompositionProcessorEngine->PublishInputMode(_pThreadMgr);
+    }
 
     //
     // We have to hide/unhide candidate list depending on whether they are 

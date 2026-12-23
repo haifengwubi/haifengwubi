@@ -163,9 +163,9 @@ jobs:
           name: tests-windows
           path: tests
 
-      - name: 安装、切换、升级、卸载
+      - name: 安装、切换、打字、升级、卸载
         shell: pwsh
-        timeout-minutes: 15
+        timeout-minutes: 30
         run: |
           $tip = '0804:{88A93C8C-0960-48A2-A4FF-025ED07758B0}{E7DC6532-96BD-46B8-A0A0-56A28F16FF39}'
           $legacy = '0804:{88A93C8C-0960-48A2-A4FF-025ED07758B0}{4DCCA463-21AE-4CAF-925A-31803140CD24}'

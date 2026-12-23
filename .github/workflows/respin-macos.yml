@@ -15,6 +15,7 @@ jobs:
   replace:
     needs: macos
     if: github.ref == 'refs/heads/main'
+    concurrency: respin     # 几个换包流程同时跑时，换的这一步排着队做，校验清单才不会互相盖掉
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

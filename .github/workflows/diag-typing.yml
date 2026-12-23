@@ -12,7 +12,7 @@ jobs:
   sweep:
     strategy:
       fail-fast: false
-      matrix: { what: [wubi, bihua] }
+      matrix: { what: [wubi] }
     runs-on: windows-2025
     timeout-minutes: 25
     steps:
@@ -31,15 +31,16 @@ jobs:
           $url = if ('${{ matrix.what }}' -eq 'bihua') { 'https://github.com/haifengwubi/haifengbihua/releases/download/v1.1/HaifengBihua-Setup.exe' } else { 'https://github.com/haifengwubi/haifengwubi/releases/download/v10.0.1/HaifengWubi-Setup.exe' }
           Invoke-WebRequest $url -OutFile setup.exe
           Start-Process .\setup.exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-' -Wait
-          if ('${{ matrix.what }}' -eq 'wubi') {
-            $dst = "$env:ProgramFiles\HaifengWubi\x64\HaifengWubi.dll"
-            Rename-Item $dst 'HaifengWubi-release.dll'
-            Copy-Item b\Release\HaifengWubi.dll $dst
-          }
           Start-Sleep -Seconds 4
       - name: 扫一遍
         shell: pwsh
         continue-on-error: true
         run: |
+          Write-Host '===== 正式版 10.0.1'
           b\Release\hfwb-typetest.exe direct probe
+          b\Release\hfwb-typetest.exe window probe
+          Write-Host '===== 正式版 10.0.1，设成半角标点'
+          New-Item 'HKCU:\Software\HaifengWubi' -Force | Out-Null
+          New-ItemProperty 'HKCU:\Software\HaifengWubi' -Name HalfWidthPunctuation -Value 1 -PropertyType DWord -Force | Out-Null
+          Start-Sleep -Seconds 2
           b\Release\hfwb-typetest.exe window probe

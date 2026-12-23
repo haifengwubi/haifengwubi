@@ -214,16 +214,8 @@ static const Case kCases[] = {
 };
 
 static const wchar_t *const kProbe[] = {
-#ifdef PROBE_BIHUA
-    PROBE_BIHUA
-#else
-    L"g ", L"ylyi", L"lfwo", L"khlgg ", L"qxxu ", L"gg2", L"gg3", L"g{ENTER}", L"g{ESC}", L"gg{BS} ", L"g{BS}", L"gggg= ", L"gggg{DOWN} ", L"gg{RIGHT} ",
-#endif
-    L",", L".", L"?", L"!", L";", L":", L"()", L"[]", L"\\", L"^", L"_", L"`", L"{LB}{RB}", L"~", L"$", L"\"\"", L"''", L"<<>>",
-    L"g,", L"g?", L"g:", L"g(", L"g^", L"g/", L"g+", L"g*", L"g@", L"g#", L"g%", L"g&", L"g|", L"g- ",
-    L"/", L"+", L"*", L"@", L"#", L"%", L"&", L"|", L"-", L"=",
-    L"{SHIFT}abc,.{SHIFT}g ", L"G", L"gG", L"3g ", L"g 5", L"g{SHIFT}{SHIFT}", L"{SHIFT+SPACE}12,.{SHIFT+SPACE}3", L"gz ", L"g{K5}", L"g{LEFT} ",
-    L"{SHIFT}19.6{SHIFT}", L"{SHIFT}5{SHIFT}.",
+    L"vb!", L"vb$", L"vb_", L"vb+", L"vb@", L"vb#", L"vb%", L"vb&", L"vb*", L"vb/", L"vb|", L"vb(", L"vb)", L"vb^", L"vb~", L"vb{LB}", L"vb{RB}", L"vb<", L"vb>", L"vb\"", L"vb'",
+    L"vb;", L"vb:", L"vb?", L"vb,", L"vb.", L"vb[", L"vb]", L"vb\\", L"vb`", L"vb1", L"vb2", L"vb6", L"vb7", L"vb0", L"vbG", L"vb{K1}", L"vb{K7}", L"vb{K/}", L"vb{K*}", L"vb{K-}", L"vb{K+}", L"vb{K.}",
 };
 
 //

@@ -175,8 +175,7 @@ final class SettingsWindowController: NSWindowController {
         let frequencyRow = NSStackView(views: [adjustFrequency])
         let phrasesRow = NSStackView(views: [customPhrases, editPhrases])
         phrasesRow.spacing = 12
-        let appVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
-        let footer = note("海峰五笔 \(appVersion)　码表与程序以 BSD 三条款许可发布")
+        let footer = note("海峰五笔 \(versionString())　码表与程序以 BSD 三条款许可发布")
         let lexiconPage = page([
             grid([[label("词库："), lexicon]]),
             indented(note("四档依次完全包含：中词库即原来的中档词库，小词库收常用词，大词库再加十万词。")),

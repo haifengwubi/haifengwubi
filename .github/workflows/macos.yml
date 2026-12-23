@@ -23,6 +23,10 @@ jobs:
       - name: 编译、自检、签名、打包
         run: platforms/macos/build.sh
 
+      # 设置和调频记录放在另外的主目录里，不影响下面的步骤
+      - name: 打字测试
+        run: CFFIXED_USER_HOME=$(mktemp -d) build/macos/HaifengWubi.app/Contents/MacOS/HaifengWubi --typetest
+
       # 双击安装用的同一段代码（不弹窗的命令行版）：从别的文件夹运行，应把自己装进 ~/Library/Input Methods
       - name: 双击安装（命令行版）
         run: |
@@ -55,7 +59,7 @@ jobs:
           name: HaifengWubi-macOS
           path: dist
 
-      - name: 自检、双击安装（命令行版）
+      - name: 自检、打字测试、双击安装（命令行版）
         run: |
           sw_vers
           echo "处理器：$(uname -m)"
@@ -64,6 +68,7 @@ jobs:
           bin="$tmp/HaifengWubi.app/Contents/MacOS/HaifengWubi"
           lipo -archs "$bin"
           "$bin" --selftest
+          CFFIXED_USER_HOME=$(mktemp -d) "$bin" --typetest
           "$bin" --self-install || echo "向系统注册未成功（CI 机器上可能不支持），下面只核对复制"
           installed="$HOME/Library/Input Methods/HaifengWubi.app"
           test -x "$installed/Contents/MacOS/HaifengWubi"

@@ -9,7 +9,8 @@
 //   回车         上屏所打的编码字母（可改为清除）
 //   Esc          清除编码
 //   单按 Shift   中英文切换（可改为单按 Control 或不用）
-//   标点         中文标点；数字后的句号、逗号、冒号保持英文
+//   标点         中文标点；数字后的句号、逗号、冒号保持英文，小键盘的小数点一律出小数点
+//   大写字母     原样交给程序；正打着编码的，打满四码、有候选的先上屏首选，否则编码字母原样上屏，与它连成一串
 // 五笔方案（86、98）和词库（无词库、小词库、中词库、大词库）在设置里选。
 // 可选：分号、引号选第二、三个候选；四码空码自动清除、提示音；逐码提示；字符集；自定义短语；联想词语。
 // 联想词语列出时：数字键或空格选用，Esc 收起，回车收起后照常换行，接着打字也会收起。
@@ -98,8 +99,7 @@ final class HFInputController: IMKInputController {
         menu.addItem(NSMenuItem(title: "编辑自定义短语…", action: #selector(editPhrases(_:)), keyEquivalent: ""))
         menu.addItem(NSMenuItem(title: "打开主页", action: #selector(openHomepage(_:)), keyEquivalent: ""))
         menu.addItem(NSMenuItem.separator())
-        let appVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
-        let title = NSMenuItem(title: "海峰五笔 \(appVersion)", action: nil, keyEquivalent: "")
+        let title = NSMenuItem(title: "海峰五笔 \(versionString())", action: nil, keyEquivalent: "")
         title.isEnabled = false
         menu.addItem(title)
         return menu
@@ -231,13 +231,22 @@ final class HFInputController: IMKInputController {
                 return true
             }
         }
-        if !settings.halfWidthPunctuation, let mark = chinesePunctuation(ch, afterDigit: wasAfterDigit) {
+        if !settings.halfWidthPunctuation, event.keyCode != 65,     // 65 是小键盘的小数点，不管前面是什么都保持英文
+           let mark = chinesePunctuation(ch, afterDigit: wasAfterDigit) {
             if !code.isEmpty { commitHighlighted(client) }
             insert(mark, client)
             return true
         }
         // 大写字母和其余符号原样交给程序；有未上屏的编码时先上屏高亮的候选。
-        if !code.isEmpty { commitHighlighted(client) }
+        // 按的是大写字母，而编码不满四码或者没有候选的，多半是大小写混着的英文串：编码字母原样上屏，与它连成一串，
+        // 如 iOS、mRNA。打满四码、有候选的，同第五码顶字一样，先上屏高亮的候选，如“维生素C”。
+        if !code.isEmpty {
+            if ch.isLetter, highlightedIndex == nil || code.count < 4 || !settings.topCommitFifth {
+                insert(code, client)
+            } else {
+                commitHighlighted(client)
+            }
+        }
         return false
     }
 

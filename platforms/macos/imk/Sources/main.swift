@@ -8,6 +8,7 @@
 //   --status     列出系统里登记的海峰五笔输入模式及其状态
 //   --uninstall  停用海峰五笔（删除程序包后注销重新登录即彻底移除）
 //   --selftest   读入 86、98 两份码表，核对三档词库的条数并查几个编码，供构建时检查
+//   --typetest   造一个假的输入框真的打字，核对上屏的字（构建时用，见 TypeTest.swift）
 //   --selftest-upgraded  从旧版升级以后，核对设置、自定义短语、调频记录都还读得出（构建时用，用户数据由 macos.yml 事先放好）
 //   --self-install  把这一份装进 ~/Library/Input Methods 并注册（与双击安装相同，只是不弹窗）
 
@@ -228,6 +229,7 @@ func selftestUpgraded() -> Int32 {
 let arguments = CommandLine.arguments
 if arguments.contains("--selftest-upgraded") { exit(selftestUpgraded()) }
 if arguments.contains("--selftest") { exit(selftest()) }
+if arguments.contains("--typetest") { exit(typetest()) }
 if arguments.contains("--install") { exit(install()) }
 if arguments.contains("--status") { exit(status()) }
 if arguments.contains("--uninstall") { exit(uninstall()) }

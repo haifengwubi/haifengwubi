@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 # 版本不变，换掉发布页上这一版的安装包和 SHA256SUMS.txt，再按 CHANGELOG 更新说明。标签和别的文件不动。
-# 由“换 Fcitx5 安装包”“换 Windows 安装包”两个流程调用，用到 gh（要有写发布页的权限）、dpkg、python3。
-# 用法：tools/respin_release.sh fcitx5|windows 新安装包所在的目录
+# 由“换 Fcitx5 安装包”“换 Windows 安装包”“换 macOS 安装包”三个流程调用，用到 gh（要有写发布页的权限）、dpkg、python3。
+# 用法：tools/respin_release.sh fcitx5|windows|macos 新安装包所在的目录
 set -euo pipefail
 case "$1" in
   # 打包号看第一个文件；NAME 是 CHANGELOG 里的叫法
   fcitx5)  NAME='Fcitx5 安装包'; FILES=(fcitx5-table-wubi-haifeng.deb fcitx5-table-wubi-haifeng.rpm) ;;
   windows) NAME='Windows 安装包'; FILES=(HaifengWubi-Setup.exe) ;;
-  *) echo "用法：$0 fcitx5|windows 新安装包所在的目录" >&2; exit 2 ;;
+  macos)   NAME='macOS 安装包'; FILES=(HaifengWubi-macOS.zip) ;;
+  *) echo "用法：$0 fcitx5|windows|macos 新安装包所在的目录" >&2; exit 2 ;;
 esac
 NEW="$(cd "$2" && pwd)"
 cd "$(dirname "$0")/.."
@@ -16,7 +17,7 @@ TAG="v$VERSION"
 T="$(mktemp -d)"
 mkdir "$T/old" "$T/new"
 
-# 安装包的版本，写成“版本-打包号”。Windows 安装程序的打包号是文件版本的第四位，没有重打过的是 0
+# 安装包的版本，写成“版本-打包号”，没有重打过的打包号是 0。Windows 安装程序的打包号是文件版本的第四位，macOS 程序的接在构建号后面
 package_version() {
   case "$1" in
     *.deb) dpkg-deb -f "$1" Version ;;
@@ -26,6 +27,13 @@ data = open(sys.argv[1], 'rb').read()
 at = data.index(struct.pack('<II', 0xFEEF04BD, 0x00010000))     # 版本资源 VS_FIXEDFILEINFO 的开头
 high, low = struct.unpack_from('<II', data, at + 8)
 print('%d.%d.%d-%d' % (high >> 16, high & 0xFFFF, low >> 16, low & 0xFFFF))
+PY
+    ;;
+    *.zip) python3 - "$1" <<'PY'
+import plistlib, sys, zipfile
+with zipfile.ZipFile(sys.argv[1]) as z:
+    info = plistlib.loads(z.read('HaifengWubi.app/Contents/Info.plist'))
+print('%s-%s' % (info['CFBundleShortVersionString'], (info['CFBundleVersion'].split('.') + ['0'])[1]))
 PY
     ;;
   esac

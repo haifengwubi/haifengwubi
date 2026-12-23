@@ -1,0 +1,30 @@
+name: 换 macOS 安装包
+
+# 版本不变，只换这一版发布页上的 macOS 安装包，用法见 RELEASING.md。只能手动运行。
+# 先照常编译、自检、打字测试、安装，通过了才换。标签和发布页上别的文件不动。
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  macos:
+    uses: ./.github/workflows/macos.yml
+
+  replace:
+    needs: macos
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: HaifengWubi-macOS
+          path: build/release
+
+      - name: 换掉安装包和校验清单
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: tools/respin_release.sh macos build/release

@@ -44,13 +44,13 @@
    - `metainfo/` 下的两个 appdata.xml，取自 `platforms/linux/metainfo/`；
    - `tables/wubi-haifeng/README` 里写的条数，变了就改。
 
-# 版本不变，只换 Fcitx5 或 Windows 安装包
+# 版本不变，只换 Fcitx5、Windows 或 macOS 安装包
 
 只是一个平台的安装包有错、码表和别的文件都没有动的时候，不必出新版：
 
-1. 把打包号加 1，写成“版本:打包号”，从 2 起，版本一换自动作废：Fcitx5 的是 `tools/package_linux.sh` 里的 FCITX_RESPIN，Windows 的是 `platforms/windows/RESPIN`。CHANGELOG 这一版里写明换了什么，连同新的打包号，如 10.0.1-2。
-2. 推上分支，等“校验”或“Windows”通过。作者说“发”以后，并进 main。
-3. 在 Actions 页面选“换 Fcitx5 安装包”或“换 Windows 安装包”，点 Run workflow，分支选 main。它重编、重测，通过了才换掉发布页上的安装包和 SHA256SUMS.txt，并更新说明；标签和别的文件不动。不要运行“发布”流程：它会换掉全部文件，并把标签移走。
+1. 把打包号加 1，写成“版本:打包号”，从 2 起，版本一换自动作废：Fcitx5 的是 `tools/package_linux.sh` 里的 FCITX_RESPIN，Windows 的是 `platforms/windows/RESPIN`，macOS 的是 `platforms/macos/RESPIN`。CHANGELOG 这一版里写明换了什么，连同新的打包号，如 10.0.1-2。
+2. 推上分支，等“校验”“Windows”或“macOS”通过。作者说“发”以后，并进 main。
+3. 在 Actions 页面选“换 Fcitx5 安装包”“换 Windows 安装包”或“换 macOS 安装包”，点 Run workflow，分支选 main。它重编、重测，通过了才换掉发布页上的安装包和 SHA256SUMS.txt，并更新说明；标签和别的文件不动。不要运行“发布”流程：它会换掉全部文件，并把标签移走。
 4. 下载点每一版只同步一次，换过文件要作者在服务器上运行：
 
    ```sh

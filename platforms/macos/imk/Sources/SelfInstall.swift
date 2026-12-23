@@ -43,8 +43,10 @@ private func runTool(_ path: String, _ arguments: [String]) -> (status: Int32, o
     return (process.terminationStatus, String(decoding: data, as: UTF8.self))
 }
 
-private func versionString() -> String {
-    Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
+/// 给人看的版本；重打过的带着打包号，如 10.0.1-2。
+func versionString() -> String {
+    let info = Bundle.main.infoDictionary
+    return info?["HFWBPackageVersion"] as? String ?? info?["CFBundleShortVersionString"] as? String ?? ""
 }
 
 private func showAlert(_ title: String, _ text: String, style: NSAlert.Style, buttons: [String]) -> NSApplication.ModalResponse {

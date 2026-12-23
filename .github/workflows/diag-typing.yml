@@ -30,6 +30,22 @@ jobs:
           $p = Start-Process .\setup.exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-' -Wait -PassThru
           Write-Host "退出码 $($p.ExitCode)"
           Start-Sleep -Seconds 5
+      - name: 看看桌面
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          Add-Type -AssemblyName System.Drawing, System.Windows.Forms
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          Write-Host "屏幕 $($b.Width)x$($b.Height)，会话 $((Get-Process -Id $PID).SessionId)"
+          $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen(0, 0, 0, 0, $bmp.Size)
+          $bmp.Save("$PWD\desktop.png")
+          Get-Process | Where-Object { $_.MainWindowHandle -ne 0 } | ForEach-Object { Write-Host "  $($_.ProcessName) “$($_.MainWindowTitle)”" }
+          Get-Process ctfmon, TextInputHost, explorer -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "  有 $($_.ProcessName)（会话 $($_.SessionId)）" }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.os }}
+          path: desktop.png
       - name: 经 TSF 直接交键
         shell: pwsh
         continue-on-error: true

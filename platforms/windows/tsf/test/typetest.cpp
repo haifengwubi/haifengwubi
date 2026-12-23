@@ -586,6 +586,66 @@ static bool HaifengActive(ITfThreadMgrEx *threadMgr)
     return SUCCEEDED(hr) && provider;
 }
 
+static long CompartmentValue(IUnknown *owner, REFGUID guid)
+{
+    long value = -1;
+    ITfCompartmentMgr *mgr = nullptr;
+    if (owner && SUCCEEDED(owner->QueryInterface(IID_ITfCompartmentMgr, reinterpret_cast<void **>(&mgr))))
+    {
+        ITfCompartment *compartment = nullptr;
+        if (SUCCEEDED(mgr->GetCompartment(guid, &compartment)))
+        {
+            VARIANT var;
+            VariantInit(&var);
+            if (compartment->GetValue(&var) == S_OK && var.vt == VT_I4)
+            {
+                value = var.lVal;
+            }
+            compartment->Release();
+        }
+        mgr->Release();
+    }
+    return value;
+}
+
+static void ShowState(ITfThreadMgr *threadMgr, const char *when)
+{
+    ITfDocumentMgr *docMgr = nullptr;
+    ITfContext *context = nullptr;
+    HRESULT hrFocus = threadMgr->GetFocus(&docMgr);
+    if (docMgr)
+    {
+        docMgr->GetTop(&context);
+    }
+    printf("  %s：中文开着 %ld，键盘停用 %ld/%ld，空窗口 %ld/%ld，焦点文档 %s（0x%08lX），上下文 %s\n", when,
+           CompartmentValue(threadMgr, GUID_COMPARTMENT_KEYBOARD_OPENCLOSE),
+           CompartmentValue(threadMgr, GUID_COMPARTMENT_KEYBOARD_DISABLED), CompartmentValue(context, GUID_COMPARTMENT_KEYBOARD_DISABLED),
+           CompartmentValue(threadMgr, GUID_COMPARTMENT_EMPTYCONTEXT), CompartmentValue(context, GUID_COMPARTMENT_EMPTYCONTEXT),
+           docMgr ? "有" : "无", static_cast<unsigned long>(hrFocus), context ? "有" : "无");
+    if (context) context->Release();
+    if (docMgr) docMgr->Release();
+}
+
+static void OpenChinese(ITfThreadMgr *threadMgr, TfClientId clientId)
+{
+    ITfCompartmentMgr *mgr = nullptr;
+    if (SUCCEEDED(threadMgr->QueryInterface(IID_ITfCompartmentMgr, reinterpret_cast<void **>(&mgr))))
+    {
+        ITfCompartment *compartment = nullptr;
+        if (SUCCEEDED(mgr->GetCompartment(GUID_COMPARTMENT_KEYBOARD_OPENCLOSE, &compartment)))
+        {
+            VARIANT var;
+            VariantInit(&var);
+            var.vt = VT_I4;
+            var.lVal = 1;
+            HRESULT hr = compartment->SetValue(clientId, &var);
+            printf("  切到中文：0x%08lX\n", static_cast<unsigned long>(hr));
+            compartment->Release();
+        }
+        mgr->Release();
+    }
+}
+
 static int TestDirect()
 {
     HWND hwnd = CreateWindowExW(0, L"STATIC", L"hfwb-typetest", WS_OVERLAPPEDWINDOW, 100, 100, 600, 400, nullptr, nullptr, GetModuleHandleW(nullptr), nullptr);
@@ -646,6 +706,15 @@ static int TestDirect()
     CLSID foreground = {};
     hr = keystrokes->GetForeground(&foreground);
     printf("前台文本服务：%s（0x%08lX）\n", IsEqualCLSID(foreground, kClsid) ? "海峰五笔" : "不是海峰五笔", static_cast<unsigned long>(hr));
+
+    ShowState(threadMgr, "激活以后");
+    OpenChinese(threadMgr, clientId);
+    ShowState(threadMgr, "切换以后");
+    {
+        BOOL eaten = FALSE;
+        hr = keystrokes->TestKeyDown('G', KeyLParam(Key{ 'G', false, false, false }, true), &eaten);
+        printf("  问 g 收不收：%d（0x%08lX）\n", eaten, static_cast<unsigned long>(hr));
+    }
 
     for (const auto &route : kRoutes)
     {
@@ -766,7 +835,16 @@ static int TestWindow()
     };
     if (!ComeForward(hwnd))
     {
-        printf("取不到前台窗口，真的按键测不了\n");
+        HWND front = GetForegroundWindow();
+        wchar_t cls[100] = {};
+        DWORD pid = 0;
+        if (front)
+        {
+            GetClassNameW(front, cls, ARRAYSIZE(cls));
+            GetWindowThreadProcessId(front, &pid);
+        }
+        printf("取不到前台窗口，真的按键测不了。现在的前台：%p，类 %s，标题 %s，进程 %lu\n", static_cast<void *>(front),
+               Utf8(cls).c_str(), front ? Utf8(WindowText(front)).c_str() : "", pid);
         return 2;
     }
     HRESULT hr = ActivateHaifeng(TF_IPPMF_FORPROCESS);
@@ -776,6 +854,10 @@ static int TestWindow()
         return 2;
     }
     Pump(1000);
+    ITfThreadMgr *threadMgr = nullptr;
+    CoCreateInstance(CLSID_TF_ThreadMgr, nullptr, CLSCTX_INPROC_SERVER, IID_ITfThreadMgr, reinterpret_cast<void **>(&threadMgr));
+    TfClientId clientId = TF_CLIENTID_NULL;
+    threadMgr->Activate(&clientId);
     for (const auto &box : boxes)
     {
         printf("----- %s -----\n", box.name);
@@ -786,6 +868,10 @@ static int TestWindow()
         }
         SetFocus(box.hwnd);
         Pump(500);
+        ShowState(threadMgr, "得到焦点以后");
+        OpenChinese(threadMgr, clientId);
+        Pump(100);
+        ShowState(threadMgr, "切换以后");
         for (const Case &c : kCases)
         {
             std::vector<Key> keys;

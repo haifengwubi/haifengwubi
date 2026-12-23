@@ -109,6 +109,7 @@ jobs:
           $t = New-Item -ItemType Directory -Force build\windows\tests
           foreach ($arch in 'x86', 'x64', 'arm64') {
             Copy-Item "build\windows\$arch\Release\hfwb-loadtest.exe" "$t\hfwb-loadtest-$arch.exe"
+            Copy-Item "build\windows\$arch\Release\hfwb-typetest.exe" "$t\hfwb-typetest-$arch.exe"
           }
           foreach ($arch in 'x64', 'arm64') {
             Copy-Item "build\windows\$arch\Release\hfwb-selftest.exe" "$t\hfwb-selftest-$arch.exe"
@@ -125,7 +126,10 @@ jobs:
         run: |
           choco install innosetup -y --no-progress
           $version = (Get-Content VERSION -TotalCount 1).Trim()
-          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DAppVersion=$version" platforms\windows\installer.iss
+          $define = @("/DAppVersion=$version")
+          $respin = (Get-Content platforms\windows\RESPIN -TotalCount 1).Trim() -split ':'   # 版本不变、只重打安装包时用，见 RELEASING.md
+          if ($respin[0] -eq $version) { $define += "/DRespin=$($respin[1])" }
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" @define platforms\windows\installer.iss
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Get-Item build\windows\HaifengWubi-Setup.exe
 
@@ -210,6 +214,17 @@ jobs:
             Check ($code -eq 0) ("$arch 程序里能载入、切换到海峰五笔（退出码 0x{0:X8}）" -f $code)
           }
 
+          # 真的打字，核对上屏的字。欢迎页、开始菜单挡在前面时取不到前台窗口，先收起来；还是取不到就跳过
+          Get-Process WWAHost, StartMenuExperienceHost, SearchHost -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+          foreach ($arch in '${{ matrix.arches }}'.Split(' ')) {
+            foreach ($way in 'direct', 'window') {
+              Write-Host "----- $arch 程序里打字：$(if ($way -eq 'direct') { '经 TSF 交键' } else { '真的按键' }) -----"
+              & "tests\hfwb-typetest-$arch.exe" $way
+              if ($LASTEXITCODE -eq 2) { Write-Host "::warning::$arch 程序里打字没有测（$way）"; continue }
+              Check ($LASTEXITCODE -eq 0) "$arch 程序里打字"
+            }
+          }
+
           # 升级安装：模拟用过早期测试版的用户，中文下另有一个已注销的“海峰五笔98”空条目
           New-ItemProperty -Path 'HKCU:\Control Panel\International\User Profile\zh-Hans-CN' -Name $legacy -Value 3 -PropertyType DWord -Force | Out-Null
           Setup 'upgrade'
@@ -281,7 +296,11 @@ jobs:
           function Installed {
             (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{88A93C8C-0960-48A2-A4FF-025ED07758B0}_is1').DisplayVersion
           }
-          function Version($exe) { ([version](Get-Item $exe).VersionInfo.FileVersionRaw).ToString(3) }
+          # 安装程序的版本。文件版本的第四位是打包号，重打过的写成 10.0.1-2
+          function Version($exe) {
+            $v = [version](Get-Item $exe).VersionInfo.FileVersionRaw
+            if ($v.Revision -gt 0) { "$($v.ToString(3))-$($v.Revision)" } else { $v.ToString(3) }
+          }
 
           Setup old-setup.exe 'release'
           Write-Host "先装的正式版：$(Installed)"

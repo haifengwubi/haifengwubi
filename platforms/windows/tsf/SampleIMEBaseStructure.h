@@ -65,7 +65,10 @@ enum KEYSTROKE_FUNCTION
     FUNCTION_DOUBLE_SINGLE_BYTE,
 
     // Function Punctuation
-    FUNCTION_PUNCTUATION
+    FUNCTION_PUNCTUATION,
+
+    // 海峰五笔：先上屏首选，再原样出这个字符
+    FUNCTION_ASCII
 };
 
 //---------------------------------------------------------------------

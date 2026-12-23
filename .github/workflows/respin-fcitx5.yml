@@ -29,4 +29,4 @@ jobs:
       - name: 换掉两个安装包和校验清单
         env:
           GH_TOKEN: ${{ github.token }}
-        run: tools/respin_fcitx5.sh build/release
+        run: tools/respin_release.sh fcitx5 build/release

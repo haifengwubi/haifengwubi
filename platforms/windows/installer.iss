@@ -1,5 +1,6 @@
 ; 海峰五笔 Windows 安装程序（Inno Setup 6.5 及以上）
 ; 由 GitHub Actions 调用：ISCC /DAppVersion=10.0.1 platforms\windows\installer.iss
+; 版本不变、只重打安装包时，另加 /DRespin=打包号（取自 RESPIN，见 RELEASING.md），版本显示成 10.0.1-2
 ; 装入并注册输入法 DLL，再把“海峰五笔”加进当前用户的键盘列表（86、98 方案在设置里选）：
 ;   x64 版 Windows：x64 版 DLL 供 64 位程序用，x86 版供 32 位程序用；
 ;   Arm 版 Windows：Arm64X 版 DLL 一个文件同时供 Arm64 程序和 x64 程序用，x86 版供 32 位程序用。
@@ -7,13 +8,20 @@
 #ifndef AppVersion
   #define AppVersion "0.0.0"
 #endif
+#ifdef Respin
+  #define FullVersion AppVersion + "-" + Str(Respin)
+  #define FileVersion AppVersion + "." + Str(Respin)
+#else
+  #define FullVersion AppVersion
+  #define FileVersion AppVersion
+#endif
 #define Root "..\.."
 
 [Setup]
 AppId={{88A93C8C-0960-48A2-A4FF-025ED07758B0}
 AppName=海峰五笔
-AppVersion={#AppVersion}
-AppVerName=海峰五笔 {#AppVersion}
+AppVersion={#FullVersion}
+AppVerName=海峰五笔 {#FullVersion}
 AppPublisher=孙海峰
 AppPublisherURL=https://okuc.net/haifengwubi/
 AppSupportURL=https://github.com/haifengwubi/haifengwubi/issues
@@ -34,7 +42,7 @@ ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
 CloseApplications=no
 ShowLanguageDialog=no
-VersionInfoVersion={#AppVersion}
+VersionInfoVersion={#FileVersion}
 VersionInfoCompany=孙海峰
 VersionInfoDescription=海峰五笔安装程序
 VersionInfoCopyright=© 孙海峰，以 BSD 三条款许可发布

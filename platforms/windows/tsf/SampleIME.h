@@ -8,6 +8,7 @@
 #pragma once
 
 #include "KeyHandlerEditSession.h"
+#include "HfwbDigitMemory.h"
 #include "SampleIMEBaseStructure.h"
 
 class CLangBarItemButton;
@@ -118,7 +119,7 @@ public:
     HRESULT _HandleCompositionConvert(TfEditCookie ec, _In_ ITfContext *pContext, BOOL isWildcardSearch);
     HRESULT _HandleCompositionBackspace(TfEditCookie ec, _In_ ITfContext *pContext);
     HRESULT _HandleCompositionArrowKey(TfEditCookie ec, _In_ ITfContext *pContext, KEYSTROKE_FUNCTION keyFunction);
-    HRESULT _HandleCompositionPunctuation(TfEditCookie ec, _In_ ITfContext *pContext, WCHAR wch);
+    HRESULT _HandleCompositionPunctuation(TfEditCookie ec, _In_ ITfContext *pContext, WCHAR wch, BOOL isKeptAscii = FALSE);
     HRESULT _HandleCompositionDoubleSingleByte(TfEditCookie ec, _In_ ITfContext *pContext, WCHAR wch);
 
     // key event handlers for candidate object.
@@ -190,6 +191,7 @@ private:
     void _UninitProfileActivationSink();
 
     BOOL _IsKeyEaten(_In_ ITfContext *pContext, UINT codeIn, _Out_ UINT *pCodeOut, _Out_writes_(1) WCHAR *pwch, _Out_opt_ _KEYSTROKE_STATE *pKeyState);
+    void _NoteTypedKey(UINT code, WCHAR wch, BOOL isEaten);
 
     BOOL _IsRangeCovered(TfEditCookie ec, _In_ ITfRange *pRangeTest, _In_ ITfRange *pRangeCover);
     VOID _DeleteCandidateList(BOOL fForce, _In_opt_ ITfContext *pContext);
@@ -241,7 +243,7 @@ private:
 
     CANDIDATE_MODE _candidateMode;
     UINT _incrementalCandidateCount;    // 海峰五笔：当前编码的候选个数，用于四码唯一自动上屏
-    BOOL _lastKeyWasDigit;              // 海峰五笔：上一个键是不是数字，数字后的句号、逗号、冒号不转中文
+    CDigitMemory _digitMemory;          // 海峰五笔：上一个打出去的字符是不是数字，数字后的句号、逗号、冒号不转中文
     CCandidateListUIPresenter *_pCandidateListUIPresenter;
     BOOL _isCandidateWithWildcard : 1;
 

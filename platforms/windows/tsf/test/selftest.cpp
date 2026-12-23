@@ -15,6 +15,7 @@
 #include "../HfwbTable.h"
 #include "../HfwbData.h"
 #include "../HfwbSettings.h"
+#include "../HfwbDigitMemory.h"
 
 static int g_failures = 0;
 
@@ -343,6 +344,46 @@ int wmain(int argc, wchar_t **argv)
         char what[160];
         sprintf_s(what, "书名号的层次：%s 出 %s", Hfwb::WideToUtf8(t.keys, wcslen(t.keys)).c_str(), Hfwb::WideToUtf8(got.c_str(), got.size()).c_str());
         Check(got == t.want, what);
+    }
+
+    // 数字后的句号、逗号、冒号保持英文：程序交键的几种办法都要认得出前面是数字。
+    // 每种办法打 1、9、句点、6、句点、句点：头两个句点前面是数字，第三个不是
+    const struct { int asks; bool always; const char *name; } routes[] = {
+        { 1, false, "先问，说不收就不再交来" }, { 1, true, "问过以后，说了不收照样交来" }, { 2, false, "连问两声" },
+        { 2, true, "连问两声，照样交来" }, { 0, true, "不问就交来" } };
+    for (const auto &route : routes)
+    {
+        CDigitMemory memory;
+        std::string seen;
+        for (const char *key = "19.6.."; *key; key++)
+        {
+            bool isPoint = *key == '.';
+            WPARAM vk = isPoint ? VK_OEM_PERIOD : *key;
+            BOOL isEaten = FALSE;
+            bool after = false, first = true, steady = true;
+            auto press = [&](BOOL isAsking)
+            {
+                memory.KeyDown(vk, 1, isAsking);
+                isEaten = isPoint && !memory.AfterDigit();
+                memory.Typed(!isPoint);
+                steady = steady && (first || after == (memory.AfterDigit() != FALSE));
+                after = memory.AfterDigit() != FALSE;
+                first = false;
+            };
+            for (int i = 0; i < route.asks; i++)
+            {
+                press(TRUE);
+            }
+            if (isEaten || route.always)
+            {
+                press(FALSE);
+            }
+            memory.KeyUp(vk);
+            seen += !steady ? '?' : isPoint ? (after ? '.' : 'o') : *key;
+        }
+        char what[200];
+        sprintf_s(what, "数字后的句点（%s）：19.6.. 出 %s", route.name, seen.c_str());
+        Check(seen == "19.6.o", what);
     }
 
     // 设置

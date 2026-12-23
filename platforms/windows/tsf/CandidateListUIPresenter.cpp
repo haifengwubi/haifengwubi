@@ -6,6 +6,7 @@
 // Copyright (c) Microsoft Corporation. All rights reserved
 
 #include "Private.h"
+#include "HfwbSettings.h"
 #include "SampleIME.h"
 #include "CandidateWindow.h"
 #include "CandidateListUIPresenter.h"
@@ -253,7 +254,9 @@ HRESULT CSampleIME::_HandleCandidateSelectByNumber(TfEditCookie ec, _In_ ITfCont
 
     if (isSemicolonQuote)
     {
-        return _HandleCompositionPunctuation(ec, pContext, wch);
+        HfwbSettings settings;
+        HfwbSettingsGet(&settings);
+        return _HandleCompositionPunctuation(ec, pContext, wch, settings.halfWidthPunctuation);
     }
     return S_FALSE;
 }

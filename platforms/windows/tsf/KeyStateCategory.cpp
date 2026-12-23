@@ -121,6 +121,7 @@ HRESULT CKeyStateCategory::KeyStateHandler(KEYSTROKE_FUNCTION function, KeyHandl
         return HandleKeyDoubleSingleByte(dto);
 
     case FUNCTION_PUNCTUATION:
+    case FUNCTION_ASCII:
         return HandleKeyPunctuation(dto);
 
     case FUNCTION_SELECT_BY_NUMBER:
@@ -291,7 +292,7 @@ HRESULT CKeyStateComposing::HandleKeyDoubleSingleByte(KeyHandlerEditSessionDTO d
 
 HRESULT CKeyStateComposing::HandleKeyPunctuation(KeyHandlerEditSessionDTO dto)
 {
-    return _pTextService->_HandleCompositionPunctuation(dto.ec, dto.pContext, dto.wch);
+    return _pTextService->_HandleCompositionPunctuation(dto.ec, dto.pContext, dto.wch, dto.arrowKey == FUNCTION_ASCII);
 }
 
 /*

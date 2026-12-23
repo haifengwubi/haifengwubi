@@ -12,6 +12,7 @@
 #include "SampleIME.h"
 #include "CandidateListUIPresenter.h"
 #include "CompositionProcessorEngine.h"
+#include "Compartment.h"
 
 //////////////////////////////////////////////////////////////////////
 //
@@ -544,9 +545,10 @@ Exit:
 //
 //----------------------------------------------------------------------------
 
-HRESULT CSampleIME::_HandleCompositionPunctuation(TfEditCookie ec, _In_ ITfContext *pContext, WCHAR wch)
+HRESULT CSampleIME::_HandleCompositionPunctuation(TfEditCookie ec, _In_ ITfContext *pContext, WCHAR wch, BOOL isKeptAscii)
 {
     // 海峰五笔：正在打编码时，先上屏首选（空码则清除编码），结束输入状态，再出标点。
+    // isKeptAscii 为真时不换成中文标点，原样出这个字符（全角状态下出全角的）。
     // 列着联想词语时，刚选的字词照原样上屏。
     if (_IsComposing() && _candidateMode == CANDIDATE_WITH_NEXT_COMPOSITION)
     {
@@ -570,7 +572,21 @@ HRESULT CSampleIME::_HandleCompositionPunctuation(TfEditCookie ec, _In_ ITfConte
         }
     }
 
-    WCHAR punctuation[2] = { _pCompositionProcessorEngine->GetPunctuation(wch), L'\0' };
+    WCHAR punctuation[2] = { wch, L'\0' };
+    if (!isKeptAscii)
+    {
+        punctuation[0] = _pCompositionProcessorEngine->GetPunctuation(wch);
+    }
+    else
+    {
+        BOOL isDoubleSingleByte = FALSE;
+        CCompartment CompartmentDoubleSingleByte(_pThreadMgr, _tfClientId, Global::SampleIMEGuidCompartmentDoubleSingleByte);
+        CompartmentDoubleSingleByte._GetCompartmentBOOL(isDoubleSingleByte);
+        if (isDoubleSingleByte && _pCompositionProcessorEngine->IsDoubleSingleByte(wch))
+        {
+            punctuation[0] = Global::FullWidthCharTable[wch - 0x20];
+        }
+    }
 
     // 省略号、破折号各上屏两个（……、——）。
     DWORD_PTR punctuationLen = 1;

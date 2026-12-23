@@ -13,7 +13,18 @@ project(HaifengWubi LANGUAGES CXX RC)
 file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/../../../VERSION" HFWB_VERSION_LINES)
 list(GET HFWB_VERSION_LINES 0 HFWB_VERSION)
 string(REPLACE "." "," HFWB_VERSION_COMMA "${HFWB_VERSION}")
-set(HFWB_VERSION_COMMA "${HFWB_VERSION_COMMA},0")
+
+# 版本不变、只重打 Windows 安装包时，../RESPIN 写成“版本:打包号”，打包号从 2 起；版本一换，自动作废（见 RELEASING.md）。
+# 重打过的，版本显示成 10.0.1-2，文件版本的第四位也是打包号
+file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/../RESPIN" HFWB_RESPIN LIMIT_COUNT 1)
+string(REGEX REPLACE ":.*" "" HFWB_RESPIN_VERSION "${HFWB_RESPIN}")
+string(REGEX REPLACE ".*:" "" HFWB_RESPIN_NUMBER "${HFWB_RESPIN}")
+if("${HFWB_RESPIN_VERSION}" STREQUAL "${HFWB_VERSION}")
+    set(HFWB_VERSION_COMMA "${HFWB_VERSION_COMMA},${HFWB_RESPIN_NUMBER}")
+    set(HFWB_VERSION "${HFWB_VERSION}-${HFWB_RESPIN_NUMBER}")
+else()
+    set(HFWB_VERSION_COMMA "${HFWB_VERSION_COMMA},0")
+endif()
 configure_file(hfwb_version.h.in "${CMAKE_CURRENT_BINARY_DIR}/hfwb_version.h" @ONLY)
 
 # 静态链接 C 运行库：输入法 DLL 会被载入各种程序，不能依赖目标机器装了 VC 运行库
@@ -68,6 +79,12 @@ add_executable(hfwb-loadtest test/loadtest.cpp)
 target_compile_definitions(hfwb-loadtest PRIVATE UNICODE _UNICODE NDEBUG)
 target_compile_options(hfwb-loadtest PRIVATE /utf-8 /W3 /EHsc)
 target_link_libraries(hfwb-loadtest PRIVATE ole32 oleaut32 uuid)
+
+# 打字测试：装好后运行，把按键交给输入法，核对上屏的字（CI 用，不随安装包发布）
+add_executable(hfwb-typetest test/typetest.cpp)
+target_compile_definitions(hfwb-typetest PRIVATE UNICODE _UNICODE NDEBUG)
+target_compile_options(hfwb-typetest PRIVATE /utf-8 /W3 /EHsc)
+target_link_libraries(hfwb-typetest PRIVATE ole32 oleaut32 uuid user32 advapi32)
 
 if(DEFINED BUILD_AS_ARM64X)
     set(ARM64X_TARGETS HaifengWubi)

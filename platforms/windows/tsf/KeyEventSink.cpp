@@ -53,6 +53,21 @@ __inline UINT VKeyFromVKPacketAndWchar(UINT vk, WCHAR wch)
     return vkRet;
 }
 
+static BOOL IsKeyDown(int vk)
+{
+    return (GetKeyState(vk) & 0x8000) ? TRUE : FALSE;
+}
+
+// 海峰五笔：这个键打的是不是写在数字键、减号、等号上面的符号（！＠＃￥％——＋ 等，要按着 Shift）
+static BOOL IsUpperSymbol(UINT code, WCHAR wch)
+{
+    if (code >= L'0' && code <= L'9')
+    {
+        return wch > L' ' && wch < 0x7F && !(wch >= L'0' && wch <= L'9');
+    }
+    return (code == VK_OEM_MINUS && wch != L'-') || (code == VK_OEM_PLUS && wch != L'=');
+}
+
 //+---------------------------------------------------------------------------
 //
 // _IsKeyEaten
@@ -128,6 +143,9 @@ BOOL CSampleIME::_IsKeyEaten(_In_ ITfContext *pContext, UINT codeIn, _Out_ UINT 
     CCompositionProcessorEngine *pCompositionProcessorEngine;
     pCompositionProcessorEngine = _pCompositionProcessorEngine;
 
+    // 海峰五笔：正在打编码（不算列着联想词语的时候）
+    BOOL isTypingCode = _IsComposing() && (_candidateMode == CANDIDATE_NONE || _candidateMode == CANDIDATE_INCREMENTAL);
+
     if (isOpen)
     {
         //
@@ -135,7 +153,9 @@ BOOL CSampleIME::_IsKeyEaten(_In_ ITfContext *pContext, UINT codeIn, _Out_ UINT 
         //
         // eat only keys that CKeyHandlerEditSession can handles.
         //
-        if (pCompositionProcessorEngine->IsVirtualKeyNeed(*pCodeOut, pwch, _IsComposing(), _candidateMode, _isCandidateWithWildcard, pKeyState))
+        // 海峰五笔：打编码时，数字键、减号、等号上面的符号是标点，不选候选、不翻页。
+        if (!(isTypingCode && IsUpperSymbol(codeIn, wch))
+            && pCompositionProcessorEngine->IsVirtualKeyNeed(*pCodeOut, pwch, _IsComposing(), _candidateMode, _isCandidateWithWildcard, pKeyState))
         {
             return TRUE;
         }
@@ -160,10 +180,12 @@ BOOL CSampleIME::_IsKeyEaten(_In_ ITfContext *pContext, UINT codeIn, _Out_ UINT 
     //
     if (pCompositionProcessorEngine->IsPunctuation(wch))
     {
-        // 海峰五笔：打编码时按标点，先上屏首选再出标点；数字后的句号、逗号、冒号保持英文。
-        BOOL isAfterDigit = _lastKeyWasDigit && !_IsComposing() && (wch == L'.' || wch == L',' || wch == L':');
+        // 海峰五笔：打编码时按标点，先上屏首选再出标点；数字后的句号、逗号、冒号保持英文；
+        // 小键盘的小数点，不管前面是什么都保持英文。
+        BOOL isAfterDigit = !_IsComposing() && _digitMemory.AfterDigit() && (wch == L'.' || wch == L',' || wch == L':');
+        BOOL isKeptAscii = isAfterDigit || codeIn == VK_DECIMAL;
         if ((_candidateMode == CANDIDATE_NONE || _candidateMode == CANDIDATE_INCREMENTAL || _candidateMode == CANDIDATE_WITH_NEXT_COMPOSITION)
-            && isPunctuation && !isAfterDigit)
+            && isPunctuation && !isKeptAscii)
         {
             if (pKeyState)
             {
@@ -172,6 +194,21 @@ BOOL CSampleIME::_IsKeyEaten(_In_ ITfContext *pContext, UINT codeIn, _Out_ UINT 
             }
             return TRUE;
         }
+    }
+
+    //
+    // 海峰五笔：打编码时按了别的字符——没有中文形式的符号、大写字母，或者标点设成了半角：先上屏首选，再原样出这个字符。
+    // 数字键走到这里，是本页没有那么多候选，不理会。
+    //
+    if (isTypingCode && wch > L' ' && wch < 0x7F && !IsKeyDown(VK_CONTROL) && !IsKeyDown(VK_MENU))
+    {
+        BOOL isDigit = (wch >= L'0' && wch <= L'9');
+        if (pKeyState)
+        {
+            pKeyState->Category = isDigit ? CATEGORY_NONE : CATEGORY_COMPOSING;
+            pKeyState->Function = isDigit ? FUNCTION_NONE : FUNCTION_ASCII;
+        }
+        return TRUE;
     }
 
     //
@@ -191,6 +228,38 @@ BOOL CSampleIME::_IsKeyEaten(_In_ ITfContext *pContext, UINT codeIn, _Out_ UINT 
     }
 
     return isTouchKeyboardSpecialKeys;
+}
+
+//+---------------------------------------------------------------------------
+//
+// _NoteTypedKey
+//
+// 海峰五笔：判断完一个按下的键收不收以后，记下它打出去的是不是数字。
+//----------------------------------------------------------------------------
+
+void CSampleIME::_NoteTypedKey(UINT code, WCHAR wch, BOOL isEaten)
+{
+    switch (code)
+    {
+    case VK_SHIFT: case VK_LSHIFT: case VK_RSHIFT:
+    case VK_CONTROL: case VK_LCONTROL: case VK_RCONTROL:
+    case VK_MENU: case VK_LMENU: case VK_RMENU:
+    case VK_LWIN: case VK_RWIN:
+    case VK_CAPITAL: case VK_NUMLOCK: case VK_SCROLL:
+        return;     // 不打出字
+    }
+
+    BOOL isDigit = FALSE;
+    if (wch != L'\0')
+    {
+        isDigit = (wch >= L'0' && wch <= L'9');
+    }
+    else if (!IsKeyDown(VK_CONTROL) && !IsKeyDown(VK_MENU))
+    {
+        // 英文状态下没有取字符，按键位认
+        isDigit = (code >= VK_NUMPAD0 && code <= VK_NUMPAD9) || (code >= L'0' && code <= L'9' && !IsKeyDown(VK_SHIFT));
+    }
+    _digitMemory.Typed(isDigit && !isEaten);
 }
 
 //+---------------------------------------------------------------------------
@@ -299,11 +368,13 @@ STDAPI CSampleIME::OnSetFocus(BOOL fForeground)
 STDAPI CSampleIME::OnTestKeyDown(ITfContext *pContext, WPARAM wParam, LPARAM lParam, BOOL *pIsEaten)
 {
     Global::UpdateModifiers(wParam, lParam);
+    _digitMemory.KeyDown(wParam, lParam, TRUE);
 
     _KEYSTROKE_STATE KeystrokeState;
     WCHAR wch = '\0';
     UINT code = 0;
     *pIsEaten = _IsKeyEaten(pContext, (UINT)wParam, &code, &wch, &KeystrokeState);
+    _NoteTypedKey((UINT)wParam, wch, *pIsEaten);    // 说了不收，就不会再到 OnKeyDown，所以在这里也要记
 
     if (KeystrokeState.Category == CATEGORY_INVOKE_COMPOSITION_EDIT_SESSION)
     {
@@ -329,18 +400,14 @@ STDAPI CSampleIME::OnTestKeyDown(ITfContext *pContext, WPARAM wParam, LPARAM lPa
 STDAPI CSampleIME::OnKeyDown(ITfContext *pContext, WPARAM wParam, LPARAM lParam, BOOL *pIsEaten)
 {
     Global::UpdateModifiers(wParam, lParam);
+    _digitMemory.KeyDown(wParam, lParam, FALSE);
 
     _KEYSTROKE_STATE KeystrokeState;
     WCHAR wch = '\0';
     UINT code = 0;
 
     *pIsEaten = _IsKeyEaten(pContext, (UINT)wParam, &code, &wch, &KeystrokeState);
-
-    // 海峰五笔：记下上一个打出去的字符是不是数字（修饰键不算）。
-    if (wch != L'\0')
-    {
-        _lastKeyWasDigit = (!*pIsEaten && wch >= L'0' && wch <= L'9');
-    }
+    _NoteTypedKey((UINT)wParam, wch, *pIsEaten);
 
     if (*pIsEaten)
     {
@@ -394,6 +461,7 @@ STDAPI CSampleIME::OnTestKeyUp(ITfContext *pContext, WPARAM wParam, LPARAM lPara
     UINT code = 0;
 
     *pIsEaten = _IsKeyEaten(pContext, (UINT)wParam, &code, &wch, NULL);
+    _digitMemory.KeyUp(wParam);
 
     return S_OK;
 }
@@ -414,6 +482,7 @@ STDAPI CSampleIME::OnKeyUp(ITfContext *pContext, WPARAM wParam, LPARAM lParam, B
     UINT code = 0;
 
     *pIsEaten = _IsKeyEaten(pContext, (UINT)wParam, &code, &wch, NULL);
+    _digitMemory.KeyUp(wParam);
 
     return S_OK;
 }

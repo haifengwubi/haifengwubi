@@ -80,7 +80,6 @@ CSampleIME::CSampleIME()
     _pCandidateListUIPresenter = nullptr;
     _isCandidateWithWildcard = FALSE;
     _incrementalCandidateCount = 0;
-    _lastKeyWasDigit = FALSE;
 
     _pDocMgrLastFocused = nullptr;
 

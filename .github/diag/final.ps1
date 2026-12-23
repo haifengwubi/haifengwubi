@@ -103,7 +103,7 @@ Write-Host "  前台：$(Front)"
 & $Type send '{ESC}{WAIT}{ESC}{WAIT}{DOWN}{WAIT}'
 Shot 'wps-front'
 $want = [ordered]@{ 'g ' = "'一'"; '19.6' = '19.6'; '{K1}{K9}{K.}{K6}' = '19.6'; '{K.}{K5}' = '0.5'; '1,234.5' = '1234.5'; '5.5' = '5.5'; '12:30' = 'datetime.time(12, 30)'
-  'g .' = "'一。'"; 'g 3.5' = "'一3.5'"; 'vb!' = "'好！'"; 'vb/' = "'好/'"; 'vb$' = "'好￥'"; 'vbG' = "'好G'"; 'vb7 ' = "'好'" }
+  'g .' = "'一。'"; 'g 3.5' = "'一3.5'"; 'vb!' = "'好！'"; 'vb/' = "'好/'"; 'vb$' = "'好￥'"; 'iOS' = "'iOS'"; 'xtgxC' = "'维生素C'"; '{CAPS}abc{CAPS}' = "'ABC'"; 'vb7 ' = "'好'" }
 foreach ($keys in $want.Keys) { & $Type send "$keys{WAIT}{ENTER}{WAIT}" }
 Start-Sleep -Seconds 1
 Shot 'wps-typed'

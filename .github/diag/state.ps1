@@ -48,22 +48,6 @@ Start-Sleep -Seconds 4
 Write-Host "装的是：$((Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{88A93C8C-0960-48A2-A4FF-025ED07758B0}_is1').DisplayName) $((Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{88A93C8C-0960-48A2-A4FF-025ED07758B0}_is1').DisplayVersion)，安装包 SHA-256 $((Get-FileHash $Setup).Hash)"
 New-Item -ItemType Directory -Force C:\hfwb-trace | Out-Null
 icacls C:\hfwb-trace /grant '*S-1-1-0:(OI)(CI)F' /grant '*S-1-15-2-1:(OI)(CI)F' | Out-Null
-Write-Host '== 新的打字测试，用还没改的 DLL：第一项应当不过'
-& $NewType | Select-Object -First 6 | ForEach-Object { Write-Host "  $_" }
-if ($Dll) {
-  $dst = "$env:ProgramFiles\HaifengWubi\$(if ($Dll -like '*x86*') { 'x86' } else { 'x64' })\HaifengWubi.dll"
-  Rename-Item $dst "HaifengWubi-$(Get-Random).dll"; Copy-Item $Dll $dst
-  Write-Host "换上 $dst $((Get-FileHash $dst).Hash.Substring(0,16))"
-}
-Write-Host '== 新的打字测试，用改过的 DLL'
-foreach ($way in 'direct', 'window', 'associate') {
-  if ($way -eq 'associate') { $env:HFWB_ASSOCIATE = '1' }
-  Write-Host "  --- $way"
-  & $NewType $way | Where-Object { $_ -match '失败|全部通过|不算|一开始|前台|关联' } | Select-Object -First 12 | ForEach-Object { Write-Host "  $_" }
-  Get-Content C:\hfwb-trace\compartments.log -Encoding utf8 | Where-Object { $_ -match 'typetest' } | Select-Object -First 24 | ForEach-Object { Write-Host "    $_" }
-  Remove-Item C:\hfwb-trace\compartments.log
-}
-$env:HFWB_ASSOCIATE = $null
 # 用户的键盘列表：中文排第一，默认海峰五笔
 $list = New-WinUserLanguageList zh-Hans-CN
 $list[0].InputMethodTips.Clear(); $list[0].InputMethodTips.Add($tip)
@@ -95,10 +79,10 @@ foreach ($o in $others) {
   $h = $w.MainWindowHandle
   Bring $h
   Write-Host "  前台：$(Front)"
-  & $Type send '{WAIT}g {WAIT}19.6,{K1}{K9}{K.}{K6}{WAIT}g .{WAIT}vb!vb/vb$vb7 {WAIT}{WAIT}'
+  & $Type send '{WAIT}g {WAIT}19.6,{K1}{K9}{K.}{K6}{WAIT}g .{WAIT}vb!vb/vb$vb7 {WAIT}iOS,xtgxC{CAPS}wps{CAPS}g {WAIT}{WAIT}'
   Start-Sleep -Seconds 1
   $text = if ($o.name -eq 'notepad') { [U]::EditText($h) } else { ([U]::Title($h) -replace '^hfwb ', '') -replace ' [-–—] .*$', '' }
-  Check $text '一19.6,19.6一。好！好/好￥好' $o.name
+  Check $text '一19.6,19.6一。好！好/好￥好iOS，维生素CWPS一' $o.name
   Shot $o.name
   # 再按一下 Shift，换到别的窗口又回来，开新标签页，各打一个字
   & $Type send '{SHIFT}{WAIT}g {WAIT}'
@@ -116,10 +100,8 @@ foreach ($o in $others) {
     & $Type send '{^W}{WAIT}{WAIT}'
     Stop-Process -Id $np.Id -Force -ErrorAction SilentlyContinue
   }
-  Get-Content C:\hfwb-trace\compartments.log -Encoding utf8 | Where-Object { $_ -match " $($o.name)" } | Select-Object -First 90 | ForEach-Object { Write-Host "    $_" }
   Get-Process $o.name -ErrorAction SilentlyContinue | Stop-Process -Force
   Start-Sleep -Seconds 2
 }
-Copy-Item C:\hfwb-trace trace -Recurse
 if ($script:bad) { Write-Host "有 $($script:bad) 项不对"; exit 1 }
 Write-Host '全部通过'

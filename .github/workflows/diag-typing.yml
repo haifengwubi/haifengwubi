@@ -14,14 +14,17 @@ env:
 jobs:
   catch:
     # 新的打字测试拿没改过的输入法试：应当查得出来
-    runs-on: windows-2025
+    strategy:
+      fail-fast: false
+      matrix: { os: [windows-2025, windows-11-arm], build: [middle, fixed] }
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - name: 编译
         shell: pwsh
         run: |
-          cmake -S new/platforms/windows/tsf -B n -A x64 | Out-Null
+          cmake -S new/platforms/windows/tsf -B n -A $(if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64') { 'ARM64' } else { 'x64' }) | Out-Null
           cmake --build n --config Release --target hfwb-typetest -- /v:q /nologo
           if ($LASTEXITCODE) { exit 1 }
       - name: 打字
@@ -29,15 +32,16 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh run download $env:RUN -n HaifengWubi-Windows -D old
-          Invoke-WebRequest https://github.com/haifengwubi/haifengwubi/releases/download/v10.0.1/HaifengWubi-Setup.exe -OutFile release.exe
-          foreach ($exe in @("$PWD\old\HaifengWubi-Setup.exe")) {
-            Start-Process $exe -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-' -Wait
-            Start-Sleep -Seconds 4
-            Write-Host "===== $exe"
-            foreach ($way in 'direct', 'window') {
-              $out = & n\Release\hfwb-typetest.exe $way
-              Write-Host "--- $way：退出码 $LASTEXITCODE，不对的 $(@($out | Where-Object { $_ -match '^\[失败\]' }).Count) 项"
-              $out | Where-Object { $_ -match '一开始|^\[失败\]' } | Select-Object -First 5 | ForEach-Object { Write-Host "    $_" }
-            }
+          $run = if ('${{ matrix.build }}' -eq 'middle') { '51293836965' } else { '51303145667' }
+          gh run download $run -R haifengwubi/haifengwubi -n HaifengWubi-Windows -D old
+          Get-Process WWAHost -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+          Start-Process old\HaifengWubi-Setup.exe -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-' -Wait
+          Start-Sleep -Seconds 4
+          for ($i = 0; $i -lt 5; $i++) {
+            $out = & n\Release\hfwb-typetest.exe direct
+            $code = $LASTEXITCODE
+            Write-Host "--- 退出码 $code，不对的 $(@($out | Where-Object { $_ -match '^\[失败\]' }).Count) 项"
+            $out | Where-Object { $_ -match '一开始|^\[失败\]|不算|测不了|全部通过' } | Select-Object -First 4 | ForEach-Object { Write-Host "    $_" }
+            if ($code -ne 2) { break }
+            Start-Sleep -Seconds 5
           }

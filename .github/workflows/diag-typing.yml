@@ -11,7 +11,7 @@ permissions:
 jobs:
   typing:
     runs-on: windows-2025
-    timeout-minutes: 50
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with: { path: new }
@@ -51,7 +51,7 @@ jobs:
       - name: WPS 表格
         shell: pwsh
         continue-on-error: true
-        timeout-minutes: 25
+        timeout-minutes: 32
         run: new\.github\diag\apps.ps1 "$PWD\dll\old" "$PWD\dll\new" "$PWD\b\test\Release\hfwb-typetest.exe"
       - uses: actions/upload-artifact@v4
         if: always()

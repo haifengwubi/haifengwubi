@@ -38,10 +38,8 @@ func enable(_ id: String) {
 }
 /// 逐键记下文本框里的字；正在打、还没有上屏的部分放在 [ ] 里
 let probes = [
-    "g{BS}",
-    "g{SP}", "khlg", "iOS", "iOS{SP}", "iOS{ENTER}", "macOS", "macOS{SP}", "mRNA{ENTER}", "iPhone", "iPhone{SP}", "iPhone{ENTER}", "iPgg{SP}",
-    "khlgC", "khlgC{SP}", "khlgC{ENTER}", "vbA", "vbA{SP}", "vbA{ENTER}", "gO{SP}", "Abc", "Abc{SP}", "Abc{ENTER}", "ABC", "Python{SP}", "Word{SP}g{SP}",
-    "{CAPS}abc{CAPS}g{SP}", "m{CAPS}rna{CAPS}g{SP}", "khlg{CAPS}c{CAPS}", "iOS,", "iOS1", "iO{BS}", "iO{BS}{BS}", "vb!", "vb/", "vb@", "vb+", "19.6", "g{SP}.", "vb9",
+    ",", ".", "{CAPS},{CAPS}", "{CAPS}.{CAPS}", "{CAPS}ab,cd.{CAPS}g{SP},", "{CAPS}!?:;{CAPS}", "{CAPS}\"'{CAPS}", "{CAPS}<>{CAPS}", "{CAPS}$^_{CAPS}",
+    "{CAPS}/\\[]{CAPS}", "{CAPS}12.5{CAPS}", "vb{CAPS},{CAPS}", "vb{CAPS}!{CAPS}", "vb{CAPS}2{CAPS}", "vb{CAPS} {CAPS}", "iP{CAPS},{CAPS}", "iP{CAPS}ad.{CAPS}",
 ]
 
 let keyCodes: [(Character, Character, UInt16)] = [

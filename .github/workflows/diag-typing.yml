@@ -1,25 +1,20 @@
-# 临时：拿要发布的安装包，在真的软件里打字。查完就删，不并进 main
+# 临时：拿发布页上的安装包，跑新的打字测试。查完就删，不并进 main
 name: 临时查打字
 on:
   push:
     branches: ['win-decimal-point']
     paths:
       - '.github/workflows/diag-typing.yml'
-      - '.github/diag/**'
 permissions:
   contents: read
   actions: read
-env:
-  RUN: '51313048047'
 jobs:
-  apps:
-    strategy:
-      fail-fast: false
-      matrix: { what: [state, final] }
+  released:
     runs-on: windows-2025
-    timeout-minutes: 45
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with: { ref: english-string }
       - name: 编译打字工具
         shell: pwsh
         run: |
@@ -28,15 +23,15 @@ jobs:
           if ($LASTEXITCODE) { exit 1 }
       - name: 打字
         shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
-          gh run download $env:RUN -n HaifengWubi-Windows -D new
-          & ".\.github\diag\${{ matrix.what }}.ps1" "$PWD\new\HaifengWubi-Setup.exe" "$PWD\b\Release\hfwb-typetest.exe"
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: diag-${{ matrix.what }}
-          path: |
-            shots
-            final.xlsx
+          Invoke-WebRequest https://github.com/haifengwubi/haifengwubi/releases/download/v10.0.1/HaifengWubi-Setup.exe -OutFile old.exe
+          (Get-Item old.exe).VersionInfo.FileVersion
+          Start-Process .\old.exe '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART' -Wait
+          foreach ($way in 'direct', 'window') {
+            Write-Host "===== $way"
+            $p = Start-Process b\Release\hfwb-typetest.exe $way -NoNewWindow -PassThru -Wait -RedirectStandardOutput out.txt
+            Get-Content out.txt -Encoding utf8 | Where-Object { $_ -notmatch '^\[通过\]' }
+            Write-Host ("退出码 0x{0:X}" -f $p.ExitCode)
+          }
+          Get-WinEvent -FilterHashtable @{ LogName = 'Application'; Id = 1000 } -MaxEvents 3 -ErrorAction SilentlyContinue | ForEach-Object { $_.Message }
+          exit 0

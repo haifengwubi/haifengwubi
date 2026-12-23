@@ -27,17 +27,6 @@ func select() -> OSStatus {
     if !enabled(s) { print("启用：\(TISEnableInputSource(s))，现在\(enabled(s) ? "已" : "未")启用") }
     return TISSelectInputSource(s)
 }
-/// 最前面的程序里，光标所在的输入框的内容（用辅助功能读，不发 AppleEvent）
-func focusedText() -> String {
-    guard let app = NSWorkspace.shared.frontmostApplication else { return "没有前台程序" }
-    let element = AXUIElementCreateApplication(app.processIdentifier)
-    AXUIElementSetAttributeValue(element, "AXManualAccessibility" as CFString, kCFBooleanTrue)
-    var focused: CFTypeRef?, value: CFTypeRef?
-    let e1 = AXUIElementCopyAttributeValue(element, kAXFocusedUIElementAttribute as CFString, &focused)
-    guard e1 == .success, let f = focused else { return "\(app.localizedName ?? "?")：读不到输入框 \(e1.rawValue)" }
-    let e2 = AXUIElementCopyAttributeValue(f as! AXUIElement, kAXValueAttribute as CFString, &value)
-    return "\(app.localizedName ?? "?")：\((value as? String)?.replacingOccurrences(of: "\n", with: "|") ?? "读不到内容 \(e2.rawValue)")"
-}
 /// 启用系统自带的输入法：先启用它所属的程序，再启用输入模式
 func enable(_ id: String) {
     let parent = id.split(separator: ".").dropLast().joined(separator: ".")
@@ -49,6 +38,7 @@ func enable(_ id: String) {
 }
 /// 逐键记下文本框里的字；正在打、还没有上屏的部分放在 [ ] 里
 let probes = [
+    "g{BS}",
     "g{SP}", "khlg", "iOS", "iOS{SP}", "iOS{ENTER}", "macOS", "macOS{SP}", "mRNA{ENTER}", "iPhone", "iPhone{SP}", "iPhone{ENTER}", "iPgg{SP}",
     "khlgC", "khlgC{SP}", "khlgC{ENTER}", "vbA", "vbA{SP}", "vbA{ENTER}", "gO{SP}", "Abc", "Abc{SP}", "Abc{ENTER}", "ABC", "Python{SP}", "Word{SP}g{SP}",
     "{CAPS}abc{CAPS}g{SP}", "m{CAPS}rna{CAPS}g{SP}", "khlg{CAPS}c{CAPS}", "iOS,", "iOS1", "iO{BS}", "iO{BS}{BS}", "vb!", "vb/", "vb@", "vb+", "19.6", "g{SP}.", "vb9",
@@ -118,11 +108,14 @@ func type(_ keys: String) {
 }
 
 let cases: [(String, String)] = [
-    ("g ", "一"), ("khlgg ", "中国一"), ("ylyi", "为"),
-    ("{CAPS}abc{CAPS}g ", "ABC一"), ("iOS", "iOS"), ("macOS", "macOS"), ("m{CAPS}rna{CAPS}g ", "mRNA一"),
-    ("iPgg ", "iP五"), ("iPhone{ENTER}", "iPhone"), ("xtgxC", "维生素C"), ("xtgx{CAPS}c{CAPS}", "维生素C"), ("aabqG", "aabqG"),
+    ("g ", "一"), ("khlgg ", "中国一"), ("ylyi", "为"), ("g{BS}", ""), ("g{ESC}", ""), ("g{ENTER}", "g"),
+    ("{SHIFT}abc,.{SHIFT}g ", "abc,.一"), ("{CAPS}abc{CAPS}g ", "ABC一"),
+    ("iOS", "[iOS]"), ("iOS g ", "iOS一"), ("iPhone g ", "iPhone一"), ("Python g ", "Python一"), ("macOS{ENTER}g ", "macOS一"),
+    ("iPhone15", "iPhone15"), ("iOS{K1}{K7}{K.}{K2}", "iOS17.2"), ("GPT4.5", "GPT4.5"), ("Word,g ", "Word，一"), ("Wi-Fi g ", "Wi-Fi一"),
+    ("gO{BS} ", "一"), ("aabqG{BS}{BS}{BS}{BS}{BS}g ", "一"), ("G{BS}g ", "一"), ("iPhone{ESC}g ", "一"), ("iPad{SHIFT}pro{SHIFT}g ", "iPadpro一"),
+    ("m{CAPS}rna{CAPS}g ", "mRNA一"), ("xtgxC g ", "维生素C一"), ("xtgx{CAPS}c{CAPS}g ", "维生素C一"), ("aabqG g ", "aabqG一"),
     ("19.6", "19.6"), ("{K1}{K9}{K.}{K6}", "19.6"), ("{K.}{K5}", ".5"), ("12:30", "12:30"), ("g .", "一。"),
-    ("vb!", "好！"), ("vb$", "好￥"), ("vb/", "好/"), ("vb@", "好@"), ("<<>>", "《〈〉》"), ("{SHIFT}abc,.{SHIFT}g ", "abc,.一"),
+    ("vb!", "好！"), ("vb$", "好￥"), ("vb/", "好/"), ("vb@", "好@"), ("vb{K.}", "好."), ("<<>>", "《〈〉》"),
 ]
 
 var probing = false
@@ -159,6 +152,14 @@ final class Delegate: NSObject, NSApplicationDelegate {
         NSApp.activate(ignoringOtherApps: true)
         DispatchQueue.global().async { self.run() }
     }
+    /// 文本框里的字，还没有上屏的放在 [ ] 里
+    func shown() -> String {
+        DispatchQueue.main.sync {
+            let all = view.string as NSString, m = view.markedRange()
+            guard m.location != NSNotFound, m.length > 0 else { return all as String }
+            return all.substring(to: m.location) + "[" + all.substring(with: m) + "]" + all.substring(from: NSMaxRange(m))
+        }
+    }
     func run() {
         sleep(2)
         print("可以发按键：\(CGPreflightPostEventAccess())")
@@ -179,11 +180,7 @@ final class Delegate: NSObject, NSApplicationDelegate {
                 for key in split(keys) {
                     type(key)
                     usleep(250_000)
-                    trace.append(DispatchQueue.main.sync { () -> String in
-                        let all = self.view.string as NSString, m = self.view.markedRange()
-                        guard m.location != NSNotFound, m.length > 0 else { return all as String }
-                        return all.substring(to: m.location) + "[" + all.substring(with: m) + "]" + all.substring(from: NSMaxRange(m))
-                    })
+                    trace.append(shown())
                 }
                 print("\(keys)　\(trace.joined(separator: " → "))")
                 if trace.last?.contains("[") == true {
@@ -205,10 +202,11 @@ final class Delegate: NSObject, NSApplicationDelegate {
             DispatchQueue.main.sync { self.view.string = "" }
             type(keys)
             usleep(500_000)
-            let got = DispatchQueue.main.sync { self.view.string }
+            let got = shown()
             if got != expected { failed += 1 }
             print("\(got == expected ? "通过" : "失败")　\(keys) 出“\(got)”\(got == expected ? "" : "，应该是“\(expected)”")")
-            if got != expected { type("{ESC}"); if caps { setCaps(false) } }
+            if caps { setCaps(false) }
+            type("{ESC}")
         }
         print("失败 \(failed) 项")
         fflush(stdout)
@@ -223,7 +221,7 @@ case "current": print(current())
 case "select": print("切换：\(select())"); usleep(500_000); print(current())
 case "keys": type(args[2]); usleep(300_000); if caps { setCaps(false) }
 case "enable": enable(args[2])
-case "read": print(focusedText())
+case "save": post(1, true, .maskCommand); post(1, false, .maskCommand)
 case "list":
     for s in (TISCreateInputSourceList(nil, true)?.takeRetainedValue() as? [TISInputSource]) ?? [] where sourceID(s).contains("SCIM") || sourceID(s).contains("aifeng") {
         print(sourceID(s), enabled(s) ? "已启用" : "未启用")

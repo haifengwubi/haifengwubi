@@ -12,25 +12,14 @@ tmp=$(mktemp -d); ditto -x -k "$1" "$tmp"
 /usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' -c 'Print CFBundleVersion' "$tmp/HaifengWubi.app/Contents/Info.plist"
 "$tmp/HaifengWubi.app/Contents/MacOS/HaifengWubi" --self-install 2>&1 | grep -v "Keyboard Layouts\|TISFile"
 ours=com.haifengwubi.inputmethod.HaifengWubi.wubi
-prefs() { defaults read com.apple.HIToolbox 2>/dev/null | tr -d '\n' | tr -s ' '; echo; }
 ok() { [ "$(./mactype select | tail -1)" = $ours ]; }
-try() { echo "== $1"; ./mactype list; if ok; then echo "切换成了"; return 0; else ./mactype select; return 1; fi; }
-prefs
-try "装好以后" || {
-  ./mactype enable $ours; prefs
-  try "连所属的程序一起启用" || {
-    killall TextInputMenuAgent TextInputSwitcher imklaunchagent SystemUIServer ControlCenter 2>&1 | head -5; sleep 4
-    try "重启输入法的几个后台程序" || {
-      defaults write com.apple.HIToolbox AppleEnabledInputSources -array-add '<dict><key>Bundle ID</key><string>com.haifengwubi.inputmethod.HaifengWubi</string><key>InputSourceKind</key><string>Keyboard Input Method</string></dict>' '<dict><key>Bundle ID</key><string>com.haifengwubi.inputmethod.HaifengWubi</string><key>Input Mode</key><string>com.haifengwubi.inputmethod.HaifengWubi.wubi</string><key>InputSourceKind</key><string>Input Mode</string></dict>'
-      killall cfprefsd 2>/dev/null; sleep 1; killall TextInputMenuAgent TextInputSwitcher imklaunchagent 2>/dev/null; sleep 3; prefs
-      try "写进系统的输入法清单" || {
-        sudo ditto "$HOME/Library/Input Methods/HaifengWubi.app" "/Library/Input Methods/HaifengWubi.app"; rm -r "$HOME/Library/Input Methods/HaifengWubi.app"
-        "/Library/Input Methods/HaifengWubi.app/Contents/MacOS/HaifengWubi" --install 2>&1 | grep -v "Keyboard Layouts\|TISFile"; ./mactype enable $ours; sleep 2
-        try "装进系统的输入法文件夹" || { ps ax | grep -i "input\|imk\|TextInput" | grep -v grep | head -20; exit 0; }
-      }
-    }
-  }
-}
+snap() { screencapture -x "shots/$1.png"; }
+snap 0-installed
+./mactype enable $ours & sleep 6; snap 1-enabled
+ps ax | grep -i "System Settings\|SecurityAgent\|UserNotificationCenter\|CoreServicesUIAgent" | grep -v grep
+osascript -e 'tell application "System Events" to get name of every process whose background only is false' & sleep 5; snap 2-osascript
+./mactype list
+exit 0
 echo "== 逐键"
 perl -e 'alarm 260; exec @ARGV' ./mactype probe $ours
 [ "$2" = old ] && exit 0

@@ -7,18 +7,52 @@ import Cocoa
 import IOKit
 import IOKit.hidsystem
 
-let modeID = "com.haifengwubi.inputmethod.HaifengWubi.wubi"
+var modeID = "com.haifengwubi.inputmethod.HaifengWubi.wubi"
 
 func sourceID(_ s: TISInputSource) -> String {
     guard let raw = TISGetInputSourceProperty(s, kTISPropertyInputSourceID) else { return "?" }
     return Unmanaged<CFString>.fromOpaque(raw).takeUnretainedValue() as String
 }
 func current() -> String { sourceID(TISCopyCurrentKeyboardInputSource().takeRetainedValue()) }
+func find(_ id: String, all: Bool) -> TISInputSource? {
+    let filter = [kTISPropertyInputSourceID as String: id] as CFDictionary
+    return (TISCreateInputSourceList(filter, all)?.takeRetainedValue() as? [TISInputSource])?.first
+}
+func enabled(_ s: TISInputSource) -> Bool {
+    guard let raw = TISGetInputSourceProperty(s, kTISPropertyInputSourceIsEnabled) else { return false }
+    return CFBooleanGetValue(Unmanaged<CFBoolean>.fromOpaque(raw).takeUnretainedValue())
+}
 func select() -> OSStatus {
-    let filter = [kTISPropertyInputSourceID as String: modeID] as CFDictionary
-    guard let list = TISCreateInputSourceList(filter, false)?.takeRetainedValue() as? [TISInputSource], let s = list.first else { return -1 }
+    guard let s = find(modeID, all: true) else { return -1 }
+    if !enabled(s) { print("启用：\(TISEnableInputSource(s))，现在\(enabled(s) ? "已" : "未")启用") }
     return TISSelectInputSource(s)
 }
+/// 最前面的程序里，光标所在的输入框的内容（用辅助功能读，不发 AppleEvent）
+func focusedText() -> String {
+    guard let app = NSWorkspace.shared.frontmostApplication else { return "没有前台程序" }
+    let element = AXUIElementCreateApplication(app.processIdentifier)
+    AXUIElementSetAttributeValue(element, "AXManualAccessibility" as CFString, kCFBooleanTrue)
+    var focused: CFTypeRef?, value: CFTypeRef?
+    let e1 = AXUIElementCopyAttributeValue(element, kAXFocusedUIElementAttribute as CFString, &focused)
+    guard e1 == .success, let f = focused else { return "\(app.localizedName ?? "?")：读不到输入框 \(e1.rawValue)" }
+    let e2 = AXUIElementCopyAttributeValue(f as! AXUIElement, kAXValueAttribute as CFString, &value)
+    return "\(app.localizedName ?? "?")：\((value as? String)?.replacingOccurrences(of: "\n", with: "|") ?? "读不到内容 \(e2.rawValue)")"
+}
+/// 启用系统自带的输入法：先启用它所属的程序，再启用输入模式
+func enable(_ id: String) {
+    let parent = id.split(separator: ".").dropLast().joined(separator: ".")
+    for one in [parent, id] {
+        guard let s = find(one, all: true) else { print("没有 \(one)"); continue }
+        print("启用 \(one)：\(TISEnableInputSource(s))")
+        usleep(300_000)
+    }
+}
+/// 逐键记下文本框里的字；正在打、还没有上屏的部分放在 [ ] 里
+let probes = [
+    "g{SP}", "khlg", "iOS", "iOS{SP}", "iOS{ENTER}", "macOS", "macOS{SP}", "mRNA{ENTER}", "iPhone", "iPhone{SP}", "iPhone{ENTER}", "iPgg{SP}",
+    "khlgC", "khlgC{SP}", "khlgC{ENTER}", "vbA", "vbA{SP}", "vbA{ENTER}", "gO{SP}", "Abc", "Abc{SP}", "Abc{ENTER}", "ABC", "Python{SP}", "Word{SP}g{SP}",
+    "{CAPS}abc{CAPS}g{SP}", "m{CAPS}rna{CAPS}g{SP}", "khlg{CAPS}c{CAPS}", "iOS,", "iOS1", "iO{BS}", "iO{BS}{BS}", "vb!", "vb/", "vb@", "vb+", "19.6", "g{SP}.", "vb9",
+]
 
 let keyCodes: [(Character, Character, UInt16)] = [
     ("a", "A", 0), ("s", "S", 1), ("d", "D", 2), ("f", "F", 3), ("h", "H", 4), ("g", "G", 5), ("z", "Z", 6), ("x", "X", 7),
@@ -61,6 +95,7 @@ func type(_ keys: String) {
             let name = String(rest[..<end])
             rest = rest[rest.index(after: end)...]
             switch name {
+            case "SP": post(49, true, base); post(49, false, base)
             case "BS": post(51, true, base); post(51, false, base)
             case "ENTER": post(36, true, base); post(36, false, base)
             case "ESC": post(53, true, base); post(53, false, base)
@@ -89,6 +124,19 @@ let cases: [(String, String)] = [
     ("19.6", "19.6"), ("{K1}{K9}{K.}{K6}", "19.6"), ("{K.}{K5}", ".5"), ("12:30", "12:30"), ("g .", "一。"),
     ("vb!", "好！"), ("vb$", "好￥"), ("vb/", "好/"), ("vb@", "好@"), ("<<>>", "《〈〉》"), ("{SHIFT}abc,.{SHIFT}g ", "abc,.一"),
 ]
+
+var probing = false
+/// 把一串按键拆成一个一个的键
+func split(_ keys: String) -> [String] {
+    var out: [String] = [], rest = Substring(keys)
+    while let ch = rest.popFirst() {
+        if ch == "{", let end = rest.firstIndex(of: "}"), end != rest.startIndex {
+            out.append("{" + rest[..<end] + "}")
+            rest = rest[rest.index(after: end)...]
+        } else { out.append(String(ch)) }
+    }
+    return out
+}
 
 final class Delegate: NSObject, NSApplicationDelegate {
     var window: NSWindow!
@@ -124,6 +172,34 @@ final class Delegate: NSObject, NSApplicationDelegate {
             print("第 \(i + 1) 次：\(state)，现在 \(now)")
             if now.hasPrefix(modeID) { break }
         }
+        if probing {
+            for keys in probes {
+                DispatchQueue.main.sync { self.view.string = "" }
+                var trace: [String] = []
+                for key in split(keys) {
+                    type(key)
+                    usleep(250_000)
+                    trace.append(DispatchQueue.main.sync { () -> String in
+                        let all = self.view.string as NSString, m = self.view.markedRange()
+                        guard m.location != NSNotFound, m.length > 0 else { return all as String }
+                        return all.substring(to: m.location) + "[" + all.substring(with: m) + "]" + all.substring(from: NSMaxRange(m))
+                    })
+                }
+                print("\(keys)　\(trace.joined(separator: " → "))")
+                if trace.last?.contains("[") == true {
+                    let name = keys.replacingOccurrences(of: "{", with: "_").replacingOccurrences(of: "}", with: "_").replacingOccurrences(of: "/", with: "slash")
+                    let p = Process()
+                    p.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
+                    p.arguments = ["-x", "shots/\(modeID.split(separator: ".").last!)-\(name).png"]
+                    try? p.run(); p.waitUntilExit()
+                }
+                if caps { setCaps(false) }
+                type("{ESC}{ESC}")
+                usleep(150_000)
+            }
+            fflush(stdout)
+            exit(0)
+        }
         var failed = 0
         for (keys, expected) in cases {
             DispatchQueue.main.sync { self.view.string = "" }
@@ -146,7 +222,14 @@ switch args.count > 1 ? args[1] : "" {
 case "current": print(current())
 case "select": print("切换：\(select())"); usleep(500_000); print(current())
 case "keys": type(args[2]); usleep(300_000); if caps { setCaps(false) }
-case "self":
+case "enable": enable(args[2])
+case "read": print(focusedText())
+case "list":
+    for s in (TISCreateInputSourceList(nil, true)?.takeRetainedValue() as? [TISInputSource]) ?? [] where sourceID(s).contains("SCIM") || sourceID(s).contains("aifeng") {
+        print(sourceID(s), enabled(s) ? "已启用" : "未启用")
+    }
+case "self", "probe":
+    if args[1] == "probe" { probing = true; modeID = args[2] }
     let app = NSApplication.shared
     let delegate = Delegate()
     app.setActivationPolicy(.regular)

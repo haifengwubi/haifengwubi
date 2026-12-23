@@ -12,22 +12,10 @@ permissions:
 env:
   RUN: '51318845472'
 jobs:
-  # 新加的打字测试，拿改动以前的输入控制来跑，应当有失败的
-  old:
-    runs-on: macos-15-intel
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v4
-        with: { ref: macos-10.0.1-2, fetch-depth: 0 }
-      - run: |
-          git show origin/main:platforms/macos/imk/Sources/InputController.swift > platforms/macos/imk/Sources/InputController.swift
-          git diff --stat
-          platforms/macos/build.sh > build.log 2>&1 || { tail -30 build.log; exit 1; }
-          CFFIXED_USER_HOME=$(mktemp -d) build/macos/HaifengWubi.app/Contents/MacOS/HaifengWubi --typetest | grep -v '^通过' || true
   real:
     strategy:
       fail-fast: false
-      matrix: { os: [macos-15-intel, macos-26-intel] }
+      matrix: { os: [macos-15-intel, macos-26-intel, xcode-27] }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:

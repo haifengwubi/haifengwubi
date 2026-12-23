@@ -1,0 +1,4 @@
+// 由 CMake 根据仓库根目录的 VERSION 生成
+#pragma once
+#define HFWB_VERSION_COMMA @HFWB_VERSION_COMMA@
+#define HFWB_VERSION_STR "@HFWB_VERSION@"

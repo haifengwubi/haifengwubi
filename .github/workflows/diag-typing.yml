@@ -1,48 +1,29 @@
-# 临时：试大写锁定的改法，再看打着编码按组合键、功能键会怎样。查完就删，不并进 main
+# 临时：海峰笔画的大写锁定。查完就删，不并进 main
 name: 临时查打字
 on:
   push:
     branches: ['win-decimal-point']
     paths:
       - '.github/workflows/diag-typing.yml'
-      - '.github/diag/**'
-      - 'new/**'
 permissions:
   contents: read
-  actions: read
 jobs:
-  caps:
+  bihua:
     runs-on: windows-2025
-    timeout-minutes: 25
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - name: 编译
         shell: pwsh
         run: |
-          cmake -S platforms/windows/tsf -B b -A x64 | Out-Null
+          cmake -S bihua-probe/platforms/windows/tsf -B b -A x64 | Out-Null
           cmake --build b --config Release --target hfwb-typetest -- /v:q /nologo
-          if ($LASTEXITCODE) { exit 1 }
-          cmake -S new/platforms/windows/tsf -B n -A x64 | Out-Null
-          cmake --build n --config Release --target HaifengWubi hfwb-typetest -- /v:q /nologo
           if ($LASTEXITCODE) { exit 1 }
       - name: 打字
         shell: pwsh
         run: |
-          Invoke-WebRequest https://github.com/haifengwubi/haifengwubi/releases/download/v10.0.1/HaifengWubi-Setup.exe -OutFile release.exe
-          Start-Process .\release.exe -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-' -Wait
+          Invoke-WebRequest https://github.com/haifengwubi/haifengbihua/releases/download/v1.1/HaifengBihua-Setup.exe -OutFile setup.exe
+          Write-Host "海峰笔画发布页上的：$((Get-FileHash setup.exe).Hash)"
+          Start-Process .\setup.exe -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-' -Wait
           Start-Sleep -Seconds 4
-          Write-Host "发布页上的安装包：$((Get-FileHash release.exe).Hash)"
-          $dst = "$env:ProgramFiles\HaifengWubi\x64\HaifengWubi.dll"
-          Write-Host '===== 现在发布页上的，逐项看'
           b\Release\hfwb-typetest.exe window probe
-          Rename-Item $dst 'HaifengWubi-old.dll'; Copy-Item n\Release\HaifengWubi.dll $dst
-          Write-Host '===== 改过的，逐项看'
-          b\Release\hfwb-typetest.exe window probe
-          Write-Host '===== 改过的，整套打字测试'
-          foreach ($way in 'direct', 'window') {
-            for ($i = 0; $i -lt 5; $i++) {
-              n\Release\hfwb-typetest.exe $way
-              if ($LASTEXITCODE -ne 2) { break }
-            }
-            Write-Host "--- $way 退出码 $LASTEXITCODE"
-          }

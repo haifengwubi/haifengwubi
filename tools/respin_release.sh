@@ -4,8 +4,9 @@
 # 用法：tools/respin_release.sh fcitx5|windows 新安装包所在的目录
 set -euo pipefail
 case "$1" in
-  fcitx5)  FILES=(fcitx5-table-wubi-haifeng.deb fcitx5-table-wubi-haifeng.rpm) ;;   # 打包号看第一个文件
-  windows) FILES=(HaifengWubi-Setup.exe) ;;
+  # 打包号看第一个文件；NAME 是 CHANGELOG 里的叫法
+  fcitx5)  NAME='Fcitx5 安装包'; FILES=(fcitx5-table-wubi-haifeng.deb fcitx5-table-wubi-haifeng.rpm) ;;
+  windows) NAME='Windows 安装包'; FILES=(HaifengWubi-Setup.exe) ;;
   *) echo "用法：$0 fcitx5|windows 新安装包所在的目录" >&2; exit 2 ;;
 esac
 NEW="$(cd "$2" && pwd)"
@@ -58,8 +59,8 @@ m = re.search(r'^## ' + re.escape(sys.argv[1]) + r'\b.*?$(.*?)(?=^## |\Z)', text
 print(m.group(1).strip())
 print('\n各文件的 SHA-256 校验值见 SHA256SUMS.txt。')
 PY
-grep -q "$now" "$T/notes.md" || { echo "CHANGELOG 里还没有写 $now 换了什么" >&2; exit 1; }
+grep "$NAME" "$T/notes.md" | grep -qF "$now" || { echo "CHANGELOG 里还没有写$NAME $now 换了什么" >&2; exit 1; }
 
 for f in "${FILES[@]}" SHA256SUMS.txt; do gh release upload "$TAG" "$T/new/$f" --clobber; done
 gh release edit "$TAG" --notes-file "$T/notes.md"
-echo "$TAG 的安装包（$1）：$was 换成 $now"
+echo "$TAG 的$NAME：$was 换成 $now"

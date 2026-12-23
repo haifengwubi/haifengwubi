@@ -8,7 +8,7 @@
 // 问过以后不管收不收都交的、连问几声的，规定里不该有，也一并测。不论哪种，打出来的字都应该一样。
 //
 // 按键的写法：直接写字符；{K0} 至 {K9} 是小键盘的数字，{K.} {K/} {K*} {K-} {K+} 是小键盘的符号，
-// {LB} {RB} 是花括号，另有 {BS} {ENTER} {ESC} {LEFT} {SHIFT}（单按一下）{FULL}（Shift+空格，切换全半角）。
+// {LB} {RB} 是花括号，另有 {BS} {ENTER} {ESC} {LEFT} {CAPS} {SHIFT}（单按一下）{FULL}（Shift+空格，切换全半角）。
 //
 // 全部通过返回 0，有不对的返回 1；测不了的，如取不到前台窗口、打字中途别的窗口跑到了前面，返回 2。
 
@@ -97,6 +97,7 @@ static bool ParseKeys(const wchar_t *text, std::vector<Key> *keys)
         { L"LB", { VK_OEM_4, true, false } }, { L"RB", { VK_OEM_6, true, false } },
         { L"BS", { VK_BACK, false, false } }, { L"ENTER", { VK_RETURN, false, false } }, { L"ESC", { VK_ESCAPE, false, false } },
         { L"LEFT", { VK_LEFT, false, true } }, { L"SHIFT", { VK_SHIFT, false, false } }, { L"FULL", { VK_SPACE, true, false } },
+        { L"CAPS", { VK_CAPITAL, false, false } },
     };
     // 美式键盘，每行是一个键上的两个字符：不按 Shift 的、按着 Shift 的
     static const struct { wchar_t plain; wchar_t shifted; UINT vk; } kKeys[] = {
@@ -184,6 +185,9 @@ static const Case kCases[] = {
     { L"g{ESC}",                                L"",           "Esc 清除" },
     { L"g{ENTER}",                              L"g",          "回车上屏编码字母" },
     { L"{SHIFT}abc,.{SHIFT}g ",                 L"abc,.一",    "单按 Shift 切换中英文" },
+    { L"{CAPS}abc{CAPS}g ",                     L"ABC一",      "大写锁定时，字母直接出大写英文" },
+    { L"{CAPS}aBc,{CAPS}",                      L"AbC，",      "大写锁定时，按着 Shift 出小写，标点照旧" },
+    { L"vb{CAPS}a{CAPS}",                       L"好A",        "打着编码按下大写锁定，先上屏首选再出大写字母" },
     { L"19.6",                                  L"19.6",       "数字后的句点出小数点" },
     { L"{K1}{K9}{K.}{K6}",                      L"19.6",       "小键盘的数字、小数点" },
     { L"{K.}{K5}",                              L".5",         "小键盘的小数点打头" },
@@ -583,7 +587,12 @@ private:
     {
         BYTE state[256] = {};
         GetKeyboardState(state);
-        state[vk] = down ? 0x80 : 0;
+        BYTE locked = state[vk] & 1;
+        if (vk == VK_CAPITAL && down)
+        {
+            locked ^= 1;
+        }
+        state[vk] = (down ? 0x80 : 0) | (vk == VK_CAPITAL ? locked : 0);
         if (vk == VK_SHIFT)
         {
             state[VK_LSHIFT] = state[vk];
@@ -769,6 +778,12 @@ static HWND CreateFrontWindow(ITfThreadMgr *threadMgr, ITfDocumentMgr *docMgr)
     }
     if (GetForegroundWindow() == hwnd)
     {
+        if (GetKeyState(VK_CAPITAL) & 1)    // 上一趟打到一半作废的，可能还锁着大写
+        {
+            SendStroke(VK_CAPITAL, false, true);
+            SendStroke(VK_CAPITAL, false, false);
+            Pump(100);
+        }
         g_deactivated = false;
         return hwnd;
     }

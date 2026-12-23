@@ -69,6 +69,12 @@ target_compile_definitions(hfwb-loadtest PRIVATE UNICODE _UNICODE NDEBUG)
 target_compile_options(hfwb-loadtest PRIVATE /utf-8 /W3 /EHsc)
 target_link_libraries(hfwb-loadtest PRIVATE ole32 oleaut32 uuid)
 
+# 打字测试：装好后运行，把按键交给输入法，核对上屏的字（CI 用，不随安装包发布）
+add_executable(hfwb-typetest test/typetest.cpp)
+target_compile_definitions(hfwb-typetest PRIVATE UNICODE _UNICODE NDEBUG)
+target_compile_options(hfwb-typetest PRIVATE /utf-8 /W3 /EHsc)
+target_link_libraries(hfwb-typetest PRIVATE ole32 oleaut32 uuid user32)
+
 if(DEFINED BUILD_AS_ARM64X)
     set(ARM64X_TARGETS HaifengWubi)
     include("${CMAKE_CURRENT_SOURCE_DIR}/arm64x.cmake")

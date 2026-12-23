@@ -1,0 +1,44 @@
+# 临时：查 Windows 上数字后的句点。查完就删，不并进 main
+name: 临时查打字
+on:
+  push:
+    branches: ['win-decimal-point']
+    paths:
+      - '.github/workflows/diag-typing.yml'
+permissions:
+  contents: read
+jobs:
+  released:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-11-arm, arch: ARM64 }
+          - { os: windows-2025, arch: x64 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: 编译打字测试
+        run: |
+          cmake -S platforms/windows/tsf -B build/t -A ${{ matrix.arch }}
+          cmake --build build/t --config Release --target hfwb-typetest
+      - name: 装正式版 10.0.1
+        shell: pwsh
+        run: |
+          Invoke-WebRequest 'https://github.com/haifengwubi/haifengwubi/releases/download/v10.0.1/HaifengWubi-Setup.exe' -OutFile setup.exe
+          $p = Start-Process .\setup.exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-' -Wait -PassThru
+          Write-Host "退出码 $($p.ExitCode)"
+          Start-Sleep -Seconds 5
+      - name: 经 TSF 直接交键
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          build\t\Release\hfwb-typetest.exe
+          Write-Host "退出码 $LASTEXITCODE"
+      - name: 真的按键（编辑框、RichEdit）
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          build\t\Release\hfwb-typetest.exe window
+          Write-Host "退出码 $LASTEXITCODE"

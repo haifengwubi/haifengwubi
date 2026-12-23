@@ -147,6 +147,7 @@ BOOL CSampleIME::_IsKeyEaten(_In_ ITfContext *pContext, UINT codeIn, _Out_ UINT 
     BOOL isTypingCode = _IsComposing() && (_candidateMode == CANDIDATE_NONE || _candidateMode == CANDIDATE_INCREMENTAL);
     BOOL isTypingEnglish = isTypingCode && pCompositionProcessorEngine->IsTypingEnglish();
     BOOL isPlainKey = !IsKeyDown(VK_CONTROL) && !IsKeyDown(VK_MENU);
+    BOOL isCapsLock = (GetKeyState(VK_CAPITAL) & 1) ? TRUE : FALSE;
 
     //
     // 海峰五笔：英文串，见 _HandleEnglishInput。按着 Shift 打一个大写字母就转成英文，全角状态下和大写锁定时不转；
@@ -154,7 +155,7 @@ BOOL CSampleIME::_IsKeyEaten(_In_ ITfContext *pContext, UINT codeIn, _Out_ UINT 
     //
     BOOL isCapital = (wch >= L'A' && wch <= L'Z');
     if (isPlainKey && (isTypingEnglish ? (isCapital || (wch >= L'a' && wch <= L'z'))
-                                       : (isCapital && !isDoubleSingleByte && !(GetKeyState(VK_CAPITAL) & 1))))
+                                       : (isCapital && !isDoubleSingleByte && !isCapsLock)))
     {
         if (pKeyState)
         {
@@ -201,9 +202,9 @@ BOOL CSampleIME::_IsKeyEaten(_In_ ITfContext *pContext, UINT codeIn, _Out_ UINT 
     }
 
     //
-    // 海峰五笔：分号、引号选第二、三个候选（设置里打开时；本页候选不够时由处理函数照常出标点）
+    // 海峰五笔：分号、引号选第二、三个候选（设置里打开时；本页候选不够时由处理函数照常出标点）；大写锁定时仍是标点
     //
-    if (settings.semicolonQuoteSelect && (wch == L';' || wch == L'\'') && _IsComposing()
+    if (settings.semicolonQuoteSelect && !isCapsLock && (wch == L';' || wch == L'\'') && _IsComposing()
         && _candidateMode == CANDIDATE_INCREMENTAL && Global::ModifiersValue == 0)
     {
         if (pKeyState)
@@ -220,9 +221,9 @@ BOOL CSampleIME::_IsKeyEaten(_In_ ITfContext *pContext, UINT codeIn, _Out_ UINT 
     if (pCompositionProcessorEngine->IsPunctuation(wch))
     {
         // 海峰五笔：打编码时按标点，先上屏首选再出标点；数字后的句号、逗号、冒号保持英文；
-        // 小键盘的小数点，不管前面是什么都保持英文。
+        // 小键盘的小数点，不管前面是什么都保持英文；大写锁定时是在打英文，标点都保持英文。
         BOOL isAfterDigit = !_IsComposing() && _digitMemory.AfterDigit() && (wch == L'.' || wch == L',' || wch == L':');
-        BOOL isKeptAscii = isAfterDigit || codeIn == VK_DECIMAL;
+        BOOL isKeptAscii = isAfterDigit || codeIn == VK_DECIMAL || isCapsLock;
         if ((_candidateMode == CANDIDATE_NONE || _candidateMode == CANDIDATE_INCREMENTAL || _candidateMode == CANDIDATE_WITH_NEXT_COMPOSITION)
             && isPunctuation && !isKeptAscii)
         {
@@ -236,7 +237,7 @@ BOOL CSampleIME::_IsKeyEaten(_In_ ITfContext *pContext, UINT codeIn, _Out_ UINT 
     }
 
     //
-    // 海峰五笔：打编码时按了别的字符——没有中文形式的符号、大写锁定时的字母，或者标点设成了半角：了结打着的编码，
+    // 海峰五笔：打编码时按了别的字符——没有中文形式的符号、大写锁定时的字母和标点，或者标点设成了半角：了结打着的编码，
     // 再原样出这个字符。打编码时数字键走到这里，是本页没有那么多候选，不理会；打英文串时照样出。
     //
     if (isTypingCode && wch > L' ' && wch < 0x7F && isPlainKey)

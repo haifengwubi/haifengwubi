@@ -9,7 +9,7 @@
 //   回车         上屏所打的编码字母（可改为清除）
 //   Esc          清除编码
 //   单按 Shift   中英文切换（可改为单按 Control 或不用）
-//   标点         中文标点；数字后的句号、逗号、冒号保持英文，小键盘的小数点一律出小数点
+//   标点         中文标点；数字后的句号、逗号、冒号保持英文，小键盘的小数点一律出小数点；大写锁定时都出英文的
 //   大写字母     转成英文接着打，见下；大写锁定时打的，直接出
 // 英文串：按着 Shift 打一个大写字母，就转成英文接着打，大小写、长短不限，如 iPhone、Python，不列候选。
 //   空格、回车   整串原样上屏，不另出空格、不换行
@@ -156,6 +156,7 @@ final class HFInputController: IMKInputController {
             return handled
         }
 
+        let capsLock = event.modifierFlags.contains(.capsLock)
         let wasAfterDigit = afterDigit
         afterDigit = false
         let vertical = settings.orientation == .vertical
@@ -219,7 +220,7 @@ final class HFInputController: IMKInputController {
             return true
         }
         if ch.isLetter {
-            return typeCapital(ch, client, capsLock: event.modifierFlags.contains(.capsLock))
+            return typeCapital(ch, client, capsLock: capsLock)
         }
         if let digit = ch.wholeNumberValue {
             guard !code.isEmpty else {
@@ -234,15 +235,16 @@ final class HFInputController: IMKInputController {
             turnPage(ch == "-" ? -1 : 1, client)
             return true
         }
-        // 分号选第二个候选、引号选第三个；本页没有那么多候选时照常出标点
-        if !code.isEmpty, settings.semicolonQuoteSelect, ch == ";" || ch == "'" {
+        // 分号选第二个候选、引号选第三个；本页没有那么多候选时照常出标点；大写锁定时仍是标点
+        if !code.isEmpty, settings.semicolonQuoteSelect, !capsLock, ch == ";" || ch == "'" {
             let offset = ch == ";" ? 1 : 2
             if offset < pageItems.count {
                 commitCandidate(at: page * pageSize + offset, client, associate: true)
                 return true
             }
         }
-        if !settings.halfWidthPunctuation, event.keyCode != 65,     // 65 是小键盘的小数点，不管前面是什么都保持英文
+        if !settings.halfWidthPunctuation, !capsLock,   // 大写锁定时是在打英文，标点也出英文的
+           event.keyCode != 65,                         // 65 是小键盘的小数点，不管前面是什么都保持英文
            let mark = chinesePunctuation(ch, afterDigit: wasAfterDigit) {
             if !code.isEmpty { commitHighlighted(client) }
             insert(mark, client)

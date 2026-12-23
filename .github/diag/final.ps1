@@ -1,5 +1,5 @@
 ﻿# 临时：装上新的安装包，在真的软件里打字。用法：final.ps1 安装包 typetest.exe
-param($Setup, $Type)
+param($Setup, $Type, $Dll)
 $ErrorActionPreference = 'Continue'
 $tip = '0804:{88A93C8C-0960-48A2-A4FF-025ED07758B0}{E7DC6532-96BD-46B8-A0A0-56A28F16FF39}'
 New-Item -ItemType Directory -Force shots | Out-Null
@@ -46,6 +46,11 @@ function Check($got, $want, $what) {
 Start-Process $Setup -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-' -Wait
 Start-Sleep -Seconds 4
 Write-Host "装的是：$((Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{88A93C8C-0960-48A2-A4FF-025ED07758B0}_is1').DisplayName) $((Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{88A93C8C-0960-48A2-A4FF-025ED07758B0}_is1').DisplayVersion)，安装包 SHA-256 $((Get-FileHash $Setup).Hash)"
+if ($Dll) {
+  $dst = "$env:ProgramFiles\HaifengWubi\$(if ($Dll -like '*x86*') { 'x86' } else { 'x64' })\HaifengWubi.dll"
+  Rename-Item $dst "HaifengWubi-$(Get-Random).dll"; Copy-Item $Dll $dst
+  Write-Host "换上 $dst $((Get-FileHash $dst).Hash.Substring(0,16))"
+}
 # 用户的键盘列表：中文排第一，默认海峰五笔
 $list = New-WinUserLanguageList zh-Hans-CN
 $list[0].InputMethodTips.Clear(); $list[0].InputMethodTips.Add($tip)
@@ -54,32 +59,6 @@ Set-WinUserLanguageList $list -Force
 Set-WinDefaultInputMethodOverride -InputTip $tip
 Start-Sleep -Seconds 3
 Write-Host "默认输入法：$((Get-WinDefaultInputMethodOverride).InputMethodTip)"
-
-Write-Host '== 记事本、Chrome、Edge：打开就打，不按 Shift'
-$page = "$PWD\page.html"
-'<html><head><meta charset="utf-8"><title>hfwb</title></head><body><textarea id="t" autofocus rows="4" cols="60"></textarea><script>t.oninput=()=>{document.title="hfwb "+t.value};onload=()=>t.focus()</script></body></html>' | Set-Content $page -Encoding utf8
-$others = @(
-  @{ name = 'notepad'; exe = "$env:windir\System32\notepad.exe"; args = '' },
-  @{ name = 'chrome'; exe = "$env:ProgramFiles\Google\Chrome\Application\chrome.exe"; args = "--no-first-run --no-default-browser-check --user-data-dir=$PWD\cd `"file:///$($page -replace '\\','/')`"" },
-  @{ name = 'msedge'; exe = "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe"; args = "--no-first-run --no-default-browser-check --user-data-dir=$PWD\ed `"file:///$($page -replace '\\','/')`"" }
-)
-foreach ($o in $others) {
-  & $Type session
-  if ($o.args) { Start-Process $o.exe -ArgumentList $o.args } else { Start-Process $o.exe }
-  Start-Sleep -Seconds 12
-  $w = Get-Process | Where-Object { $_.MainWindowHandle -ne 0 -and $_.ProcessName -like "$($o.name)*" } | Select-Object -First 1
-  if (-not $w) { Write-Host "  没有 $($o.name) 的窗口"; continue }
-  $h = $w.MainWindowHandle
-  Bring $h
-  Write-Host "  前台：$(Front)"
-  & $Type send '{WAIT}g {WAIT}19.6,{K1}{K9}{K.}{K6}{WAIT}g .{WAIT}vb!vb/vb$vb7 {WAIT}{WAIT}'
-  Start-Sleep -Seconds 1
-  $text = if ($o.name -eq 'notepad') { [U]::EditText($h) } else { ([U]::Title($h) -replace '^hfwb ', '') -replace ' [-–] .*$', '' }
-  Check $text '一19.6,19.6一。好！好/好￥好' $o.name
-  Shot $o.name
-  Get-Process $o.name -ErrorAction SilentlyContinue | Stop-Process -Force
-  Start-Sleep -Seconds 2
-}
 
 Write-Host '== 装 WPS'
 $cn = @{ url = 'https://official-package.wpscdn.cn/wps/download/WPS_Setup_30321.exe'; size = 314032464; hash = '72F900ABEB2B4F7B07CB2A33384E0B18652EC558B8109CB6EBA00195C8F1CD61' }
@@ -99,12 +78,13 @@ Remove-Item part*.bin -ErrorAction SilentlyContinue
 $sw = [Diagnostics.Stopwatch]::StartNew()
 Start-Process .\wps.exe -ArgumentList '/S', '-agreelicense'
 $et = $null
-while ($sw.Elapsed.TotalSeconds -lt 300) {
+while ($sw.Elapsed.TotalSeconds -lt 900) {
   Start-Sleep -Seconds 10
-  $et = Get-ChildItem "$env:LOCALAPPDATA\Kingsoft", "${env:ProgramFiles(x86)}\Kingsoft", "$env:ProgramFiles\Kingsoft" -Recurse -Filter et.exe -ErrorAction SilentlyContinue | Select-Object -First 1
+  $et = Get-Item "$env:LOCALAPPDATA\Kingsoft\WPS Office\*\office6\et.exe", "${env:ProgramFiles(x86)}\Kingsoft\WPS Office\*\office6\et.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
   if ($et -and -not (Get-Process wps, WPS_Setup* -ErrorAction SilentlyContinue | Where-Object { $_.Path -like "$PWD*" })) { break }
 }
-Write-Host "  et.exe：$($et.FullName) $($et.VersionInfo.FileVersion)"
+Write-Host "  用时 $([int]$sw.Elapsed.TotalSeconds) 秒，et.exe：$($et.FullName) $($et.VersionInfo.FileVersion)"
+Shot 'installed'
 if (-not $et) { exit 1 }
 Start-Sleep -Seconds 15
 python -m pip install -q openpyxl

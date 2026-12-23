@@ -197,7 +197,7 @@ BOOL CSampleIME::_IsKeyEaten(_In_ ITfContext *pContext, UINT codeIn, _Out_ UINT 
     }
 
     //
-    // 海峰五笔：打编码时按了别的字符——没有中文形式的符号、大写字母，或者标点设成了半角：先上屏首选，再原样出这个字符。
+    // 海峰五笔：打编码时按了别的字符——没有中文形式的符号、大写字母，或者标点设成了半角：了结打着的编码，再原样出这个字符。
     // 数字键走到这里，是本页没有那么多候选，不理会。
     //
     if (isTypingCode && wch > L' ' && wch < 0x7F && !IsKeyDown(VK_CONTROL) && !IsKeyDown(VK_MENU))

@@ -547,7 +547,7 @@ Exit:
 
 HRESULT CSampleIME::_HandleCompositionPunctuation(TfEditCookie ec, _In_ ITfContext *pContext, WCHAR wch, BOOL isKeptAscii)
 {
-    // 海峰五笔：正在打编码时，先上屏首选（空码则清除编码），结束输入状态，再出标点。
+    // 海峰五笔：正在打编码时，先上屏首选（空码则清除编码），结束输入状态，再出标点；按字母另有办法，见下。
     // isKeptAscii 为真时不换成中文标点，原样出这个字符（全角状态下出全角的）。
     // 列着联想词语时，刚选的字词照原样上屏。
     if (_IsComposing() && _candidateMode == CANDIDATE_WITH_NEXT_COMPOSITION)
@@ -562,7 +562,17 @@ HRESULT CSampleIME::_HandleCompositionPunctuation(TfEditCookie ec, _In_ ITfConte
         {
             selectedLen = _pCandidateListUIPresenter->_GetSelectedCandidateString(&pwchSelected);
         }
-        if (selectedLen)
+
+        // 按的是英文字母（按着 Shift 或大写锁定打的）：打满四码、有候选的，同第五码顶字一样，先上屏首选，如“维生素C”；
+        // 不满四码或者没有候选的，多半是大小写混着的英文串，编码字母原样上屏，与它连成一串，如 iOS、mRNA。
+        BOOL isLetter = isKeptAscii && ((wch >= L'A' && wch <= L'Z') || (wch >= L'a' && wch <= L'z'));
+        HfwbSettings settings;
+        HfwbSettingsGet(&settings);
+        if (isLetter && !(selectedLen && settings.topCommit && _pCompositionProcessorEngine->GetVirtualKeyLength() >= 4))
+        {
+            _HandleComplete(ec, pContext);
+        }
+        else if (selectedLen)
         {
             _HandleCandidateFinalize(ec, pContext);
         }

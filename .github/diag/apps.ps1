@@ -1,4 +1,4 @@
-# 临时：在 WPS 表格里真的打字。用法：apps.ps1 旧版DLL目录 新版DLL目录 typetest.exe
+﻿# 临时：在 WPS 表格里真的打字。用法：apps.ps1 旧版DLL目录 新版DLL目录 typetest.exe
 param($Old, $New, $Type)
 $ErrorActionPreference = 'Continue'
 $app = "$env:ProgramFiles\HaifengWubi"
@@ -26,7 +26,7 @@ function Shot($name) {
   [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen(0, 0, 0, 0, $bmp.Size)
   $bmp.Save(("$PWD\shots\{0:00}_{1}.png" -f $script:n, $name))
 }
-function Front { $h = [U]::GetForegroundWindow(); $p = 0; [U]::GetWindowThreadProcessId($h, [ref]$p) | Out-Null; "$((Get-Process -Id $p -ErrorAction SilentlyContinue).ProcessName)“$([U]::Title($h))”" }
+function Front { $h = [U]::GetForegroundWindow(); $p = 0; [U]::GetWindowThreadProcessId($h, [ref]$p) | Out-Null; "$((Get-Process -Id $p -ErrorAction SilentlyContinue).ProcessName) <$([U]::Title($h))>" }
 function Bring($h) {
   for ($i = 0; $i -lt 10 -and [U]::GetForegroundWindow() -ne $h; $i++) {
     [U]::keybd_event(0x12, 0, 0, [UIntPtr]::Zero); [U]::keybd_event(0x12, 0, 2, [UIntPtr]::Zero)
@@ -69,7 +69,7 @@ while ($sw.Elapsed.TotalSeconds -lt 420) {
 Write-Host "  用时 $([int]$sw.Elapsed.TotalSeconds) 秒，et.exe：$($et.FullName) $($et.VersionInfo.FileVersion)"
 Start-Sleep -Seconds 15
 Shot 'installed'
-Get-Process | Where-Object { $_.MainWindowHandle -ne 0 } | ForEach-Object { Write-Host "  窗口：$($_.ProcessName)“$($_.MainWindowTitle)”" }
+Get-Process | Where-Object { $_.MainWindowHandle -ne 0 } | ForEach-Object { Write-Host "  窗口：$($_.ProcessName) <$($_.MainWindowTitle)>" }
 if (-not $et) { exit 1 }
 
 python -m pip install -q openpyxl
@@ -85,7 +85,7 @@ foreach ($turn in @(@('old', $Old), @('new', $New))) {
   Start-Process $et.FullName -ArgumentList "`"$book`""
   Start-Sleep -Seconds 40
   Shot "$label-open"
-  Get-Process | Where-Object { $_.MainWindowHandle -ne 0 } | ForEach-Object { Write-Host "  窗口：$($_.ProcessName) $($_.Id)“$($_.MainWindowTitle)”" }
+  Get-Process | Where-Object { $_.MainWindowHandle -ne 0 } | ForEach-Object { Write-Host "  窗口：$($_.ProcessName) $($_.Id) <$($_.MainWindowTitle)>" }
   $w = Get-Process | Where-Object { $_.MainWindowTitle -like "*$label*" } | Select-Object -First 1
   if ($w) { Bring $w.MainWindowHandle }
   Write-Host "  前台：$(Front)"

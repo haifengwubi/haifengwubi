@@ -17,6 +17,13 @@ jobs:
         with: { path: new }
       - uses: actions/checkout@v4
         with: { path: old, ref: v10.0.1 }
+      - name: 查脚本语法
+        shell: pwsh
+        run: |
+          $e = $null; $t = $null
+          [System.Management.Automation.Language.Parser]::ParseFile("$PWD\new\.github\diag\apps.ps1", [ref]$t, [ref]$e) | Out-Null
+          $e | ForEach-Object { Write-Host "$($_.Extent.StartLineNumber): $($_.Message)" }
+          if ($e) { exit 1 }
       - name: 编译（新旧两版，都带按键记录）
         shell: pwsh
         run: |
@@ -41,27 +48,6 @@ jobs:
           Write-Host "退出码 $($p.ExitCode)"
           Start-Sleep -Seconds 5
           New-Item -ItemType Directory -Force C:\hfwb-trace | Out-Null
-      - name: 打字测试（正式版 10.0.1）
-        shell: pwsh
-        continue-on-error: true
-        run: |
-          b\test\Release\hfwb-typetest.exe
-          Write-Host "直接交键 退出码 $LASTEXITCODE"
-          b\test\Release\hfwb-typetest.exe window
-          Write-Host "真的按键 退出码 $LASTEXITCODE"
-          $global:LASTEXITCODE = 0
-      - name: 打字测试（改过的）
-        shell: pwsh
-        continue-on-error: true
-        run: |
-          $dst = "$env:ProgramFiles\HaifengWubi\x64\HaifengWubi.dll"
-          Rename-Item $dst 'HaifengWubi-release.dll'
-          Copy-Item dll\new\x64\HaifengWubi.dll $dst
-          b\test\Release\hfwb-typetest.exe
-          Write-Host "直接交键 退出码 $LASTEXITCODE"
-          b\test\Release\hfwb-typetest.exe window
-          Write-Host "真的按键 退出码 $LASTEXITCODE"
-          $global:LASTEXITCODE = 0
       - name: WPS 表格
         shell: pwsh
         continue-on-error: true

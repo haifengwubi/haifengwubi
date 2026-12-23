@@ -1,0 +1,45 @@
+# 临时：在真的 macOS 上打字。查完就删，不并进 main
+name: 临时查 macOS 打字
+on:
+  push:
+    branches: ['win-decimal-point']
+    paths:
+      - '.github/workflows/diag-mac.yml'
+      - '.github/diagmac/**'
+permissions:
+  contents: read
+  actions: read
+env:
+  RUN: '51318845472'
+jobs:
+  # 新加的打字测试，拿改动以前的输入控制来跑，应当有失败的
+  old:
+    runs-on: macos-15-intel
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: macos-10.0.1-2, fetch-depth: 0 }
+      - run: |
+          git show origin/main:platforms/macos/imk/Sources/InputController.swift > platforms/macos/imk/Sources/InputController.swift
+          git diff --stat
+          platforms/macos/build.sh > build.log 2>&1 || { tail -30 build.log; exit 1; }
+          CFFIXED_USER_HOME=$(mktemp -d) build/macos/HaifengWubi.app/Contents/MacOS/HaifengWubi --typetest | grep -v '^通过' || true
+  real:
+    strategy:
+      fail-fast: false
+      matrix: { os: [macos-15-intel, macos-26-intel] }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: 打字
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download $RUN -n HaifengWubi-macOS -D new
+          bash .github/diagmac/run.sh new/HaifengWubi-macOS.zip
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mac-${{ matrix.os }}
+          path: shots

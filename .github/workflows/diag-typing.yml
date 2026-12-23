@@ -1,4 +1,4 @@
-# 临时：看刚切过来时为什么是英文状态；看 Arm 版 Windows 11 能不能真的按键。查完就删，不并进 main
+# 临时：把打字规则整个扫一遍。查完就删，不并进 main
 name: 临时查打字
 on:
   push:
@@ -9,7 +9,10 @@ on:
 permissions:
   contents: read
 jobs:
-  mode:
+  sweep:
+    strategy:
+      fail-fast: false
+      matrix: { what: [wubi, bihua] }
     runs-on: windows-2025
     timeout-minutes: 25
     steps:
@@ -18,69 +21,25 @@ jobs:
         shell: pwsh
         run: |
           $env:PYTHONUTF8 = '1'
-          python .github/diag/trace2.py .
+          if ('${{ matrix.what }}' -eq 'bihua') { python .github/diag/bihua.py }
           cmake -S platforms/windows/tsf -B b -A x64 | Out-Null
           cmake --build b --config Release --target HaifengWubi hfwb-typetest -- /v:q /nologo
-      - name: 装 10.0.1，换上带记录的
+          if ($LASTEXITCODE) { exit 1 }
+      - name: 安装
         shell: pwsh
         run: |
-          Invoke-WebRequest 'https://github.com/haifengwubi/haifengwubi/releases/download/v10.0.1/HaifengWubi-Setup.exe' -OutFile setup.exe
+          $url = if ('${{ matrix.what }}' -eq 'bihua') { 'https://github.com/haifengwubi/haifengbihua/releases/download/v1.1/HaifengBihua-Setup.exe' } else { 'https://github.com/haifengwubi/haifengwubi/releases/download/v10.0.1/HaifengWubi-Setup.exe' }
+          Invoke-WebRequest $url -OutFile setup.exe
           Start-Process .\setup.exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-' -Wait
-          New-Item -ItemType Directory -Force C:\hfwb-trace | Out-Null
-          $dst = "$env:ProgramFiles\HaifengWubi\x64\HaifengWubi.dll"
-          Rename-Item $dst 'HaifengWubi-release.dll'
-          Copy-Item b\Release\HaifengWubi.dll $dst
+          if ('${{ matrix.what }}' -eq 'wubi') {
+            $dst = "$env:ProgramFiles\HaifengWubi\x64\HaifengWubi.dll"
+            Rename-Item $dst 'HaifengWubi-release.dll'
+            Copy-Item b\Release\HaifengWubi.dll $dst
+          }
           Start-Sleep -Seconds 4
-      - name: 英文系统
+      - name: 扫一遍
         shell: pwsh
         continue-on-error: true
         run: |
-          Write-Host "地区 $((Get-Culture).Name)，界面 $((Get-UICulture).Name)"
-          b\Release\hfwb-typetest.exe window | Select-Object -First 8
-          Get-Content C:\hfwb-trace\compartments.log; Remove-Item C:\hfwb-trace\compartments.log
-      - name: 中文地区、中文键盘排第一
-        shell: pwsh
-        continue-on-error: true
-        run: |
-          Set-Culture zh-CN; Set-WinHomeLocation 45
-          $tip = '0804:{88A93C8C-0960-48A2-A4FF-025ED07758B0}{E7DC6532-96BD-46B8-A0A0-56A28F16FF39}'
-          $list = New-WinUserLanguageList zh-Hans-CN
-          $list[0].InputMethodTips.Add($tip)
-          Set-WinUserLanguageList $list -Force
-          Set-WinDefaultInputMethodOverride -InputTip $tip
-          Start-Sleep -Seconds 3
-          Write-Host "地区 $((Get-Culture).Name)，键盘 $((Get-WinUserLanguageList)[0].InputMethodTips -join ' ')"
-          b\Release\hfwb-typetest.exe window | Select-Object -First 8
-          Get-Content C:\hfwb-trace\compartments.log; Remove-Item C:\hfwb-trace\compartments.log
-          Write-Host '--- 记事本，新开的，默认就是海峰五笔'
-          Start-Process notepad; Start-Sleep -Seconds 4
-          Get-Content C:\hfwb-trace\compartments.log
-  arm:
-    runs-on: windows-11-arm
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v4
-      - name: 编译
-        shell: pwsh
-        run: |
-          cmake -S platforms/windows/tsf -B b -A ARM64 | Out-Null
-          cmake --build b --config Release --target hfwb-typetest -- /v:q /nologo
-          Invoke-WebRequest 'https://github.com/haifengwubi/haifengwubi/releases/download/v10.0.1/HaifengWubi-Setup.exe' -OutFile setup.exe
-          Start-Process .\setup.exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-' -Wait
-          Start-Sleep -Seconds 4
-      - name: 关掉挡在前面的欢迎页，再打字
-        shell: pwsh
-        continue-on-error: true
-        run: |
-          Get-Process | Where-Object { $_.SessionId -eq (Get-Process -Id $PID).SessionId } | Select-Object -ExpandProperty ProcessName | Sort-Object -Unique | ForEach-Object { Write-Host -NoNewline "$_ " }
-          Write-Host ''
-          Get-Process WWAHost, CloudExperienceHost*, UserOOBEBroker -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "  关掉 $($_.ProcessName)"; $_ | Stop-Process -Force }
-          Start-Sleep -Seconds 3
-          b\Release\hfwb-typetest.exe window | Select-Object -First 20
-          Add-Type -AssemblyName System.Drawing, System.Windows.Forms
-          $s = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
-          $bmp = New-Object System.Drawing.Bitmap $s.Width, $s.Height
-          [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen(0, 0, 0, 0, $bmp.Size); $bmp.Save("$PWD\arm.png")
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: arm, path: arm.png }
+          b\Release\hfwb-typetest.exe direct probe
+          b\Release\hfwb-typetest.exe window probe

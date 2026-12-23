@@ -26,6 +26,7 @@ static const GUID kProfile = { 0xe7dc6532, 0x96bd, 0x46b8, { 0xa0, 0xa0, 0x56, 0
 static const LANGID kLangid = 0x0804;
 
 static int g_failed = 0;
+static bool g_probe = false;    // 只把打出来的字列出来看
 
 static std::string Utf8(const std::wstring &s)
 {
@@ -83,7 +84,11 @@ static bool ParseKeys(const wchar_t *text, std::vector<Key> *keys)
     static const struct { wchar_t ch; UINT vk; bool shift; } kSymbols[] = {
         { L'.', VK_OEM_PERIOD, false }, { L',', VK_OEM_COMMA, false }, { L':', VK_OEM_1, true }, { L';', VK_OEM_1, false },
         { L' ', VK_SPACE, false }, { L'/', VK_OEM_2, false }, { L'-', VK_OEM_MINUS, false }, { L'=', VK_OEM_PLUS, false },
-        { L'?', VK_OEM_2, true }, { L'!', '1', true }, { L'%', '5', true },
+        { L'?', VK_OEM_2, true }, { L'!', '1', true }, { L'%', '5', true }, { L'(', '9', true }, { L')', '0', true },
+        { L'[', VK_OEM_4, false }, { L']', VK_OEM_6, false }, { L'\\', VK_OEM_5, false }, { L'^', '6', true }, { L'_', VK_OEM_MINUS, true },
+        { L'`', VK_OEM_3, false }, { L'~', VK_OEM_3, true }, { L'$', '4', true }, { L'"', VK_OEM_7, true }, { L'\'', VK_OEM_7, false },
+        { L'<', VK_OEM_COMMA, true }, { L'>', VK_OEM_PERIOD, true }, { L'+', VK_OEM_PLUS, true }, { L'*', '8', true }, { L'@', '2', true },
+        { L'#', '3', true }, { L'&', '7', true }, { L'|', VK_OEM_5, true },
     };
     for (const wchar_t *p = text; *p; p++)
     {
@@ -96,6 +101,16 @@ static bool ParseKeys(const wchar_t *text, std::vector<Key> *keys)
             }
             std::wstring name(p + 1, close);
             p = close;
+            if (name == L"LB" || name == L"RB")
+            {
+                keys->push_back(Key{ static_cast<UINT>(name == L"LB" ? VK_OEM_4 : VK_OEM_6), true, false, false });
+                continue;
+            }
+            if (name == L"SHIFT+SPACE")
+            {
+                keys->push_back(Key{ VK_SPACE, true, false, false });
+                continue;
+            }
             if (name == L"SHIFT")
             {
                 keys->push_back(Key{ VK_SHIFT, false, false, false });
@@ -139,6 +154,11 @@ static bool ParseKeys(const wchar_t *text, std::vector<Key> *keys)
         if (*p >= L'a' && *p <= L'z')
         {
             keys->push_back(Key{ static_cast<UINT>(*p - L'a' + L'A'), false, false, false });
+            continue;
+        }
+        if (*p >= L'A' && *p <= L'Z')
+        {
+            keys->push_back(Key{ static_cast<UINT>(*p), true, false, false });
             continue;
         }
         bool found = false;
@@ -191,6 +211,19 @@ static const Case kCases[] = {
     { L"g 3.5",                                        L"\x4E00" L"3.5", "汉字后面打小数" },
     { L"{K1}{K/}{K2}{K*}{K3}{K-}{K4}{K+}{K5}",         L"1/2*3-4+5", "小键盘的加减乘除" },
     { L"g{K.}",                                        L"\x4E00.",   "打着码按小键盘的小数点，先上屏首选" },
+};
+
+static const wchar_t *const kProbe[] = {
+#ifdef PROBE_BIHUA
+    PROBE_BIHUA
+#else
+    L"g ", L"ylyi", L"lfwo", L"khlgg ", L"qxxu ", L"gg2", L"gg3", L"g{ENTER}", L"g{ESC}", L"gg{BS} ", L"g{BS}", L"gggg= ", L"gggg{DOWN} ", L"gg{RIGHT} ",
+#endif
+    L",", L".", L"?", L"!", L";", L":", L"()", L"[]", L"\\", L"^", L"_", L"`", L"{LB}{RB}", L"~", L"$", L"\"\"", L"''", L"<<>>",
+    L"g,", L"g?", L"g:", L"g(", L"g^", L"g/", L"g+", L"g*", L"g@", L"g#", L"g%", L"g&", L"g|", L"g- ",
+    L"/", L"+", L"*", L"@", L"#", L"%", L"&", L"|", L"-", L"=",
+    L"{SHIFT}abc,.{SHIFT}g ", L"G", L"gG", L"3g ", L"g 5", L"g{SHIFT}{SHIFT}", L"{SHIFT+SPACE}12,.{SHIFT+SPACE}3", L"gz ", L"g{K5}", L"g{LEFT} ",
+    L"{SHIFT}19.6{SHIFT}", L"{SHIFT}5{SHIFT}.",
 };
 
 //
@@ -815,7 +848,37 @@ static int TestDirect()
 
     for (const auto &route : kRoutes)
     {
+        if (g_probe && route.route != ROUTE_CONTRACT && route.route != ROUTE_NO_ASK)
+        {
+            continue;
+        }
         printf("----- 软件交键的办法：%s -----\n", route.name);
+        for (const wchar_t *probe : kProbe)
+        {
+            if (!g_probe)
+            {
+                break;
+            }
+            std::vector<Key> keys;
+            if (!ParseKeys(probe, &keys))
+            {
+                printf("看不懂 %s\n", Utf8(probe).c_str());
+                continue;
+            }
+            store.Replace(0, static_cast<LONG>(store.text.size()), L"");
+            DirectTyper typer(keystrokes, &store, route.route);
+            typer.Type(std::vector<Key>{ Key{ VK_LEFT, false, false, true } });
+            typer.Type(keys);
+            Pump(20);
+            std::wstring got = store.text;
+            typer.Type(std::vector<Key>{ Key{ VK_ESCAPE, false, false, false } });
+            Pump(5);
+            printf("  %-28s 出“%s”%s\n", Utf8(probe).c_str(), Utf8(got).c_str(), CompartmentValue(threadMgr, GUID_COMPARTMENT_KEYBOARD_OPENCLOSE) == 1 ? "" : "  （成了英文状态）");
+        }
+        if (g_probe)
+        {
+            continue;
+        }
         for (const Case &c : kCases)
         {
             std::vector<Key> keys;
@@ -887,6 +950,26 @@ static int TestWindow()
         OpenChinese(threadMgr, clientId);
         Pump(100);
         ShowState(threadMgr, "切换以后");
+        for (const wchar_t *probe : kProbe)
+        {
+            if (!g_probe)
+            {
+                break;
+            }
+            std::vector<Key> keys;
+            ParseKeys(probe, &keys);
+            SetWindowTextW(box.hwnd, L"");
+            SendKeys(std::vector<Key>{ Key{ VK_LEFT, false, false, true } }, Pump);
+            SendKeys(keys, Pump);
+            Pump(120);
+            std::wstring got = WindowText(box.hwnd);
+            SendKeys(std::vector<Key>{ Key{ VK_ESCAPE, false, false, false } }, Pump);
+            printf("  %-28s 出“%s”%s\n", Utf8(probe).c_str(), Utf8(got).c_str(), CompartmentValue(threadMgr, GUID_COMPARTMENT_KEYBOARD_OPENCLOSE) == 1 ? "" : "  （成了英文状态）");
+        }
+        if (g_probe)
+        {
+            continue;
+        }
         for (const Case &c : kCases)
         {
             std::vector<Key> keys;
@@ -938,6 +1021,7 @@ int wmain(int argc, wchar_t **argv)
     }
     else
     {
+        g_probe = argc > 2 && std::wstring(argv[2]) == L"probe";
         code = mode == L"window" ? TestWindow() : TestDirect();
         if (code == 0)
         {

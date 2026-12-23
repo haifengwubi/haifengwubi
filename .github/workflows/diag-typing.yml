@@ -31,7 +31,7 @@ jobs:
         run: |
           gh run download $env:RUN -n HaifengWubi-Windows -D old
           Invoke-WebRequest https://github.com/haifengwubi/haifengwubi/releases/download/v10.0.1/HaifengWubi-Setup.exe -OutFile release.exe
-          foreach ($exe in "$PWD\release.exe", "$PWD\old\HaifengWubi-Setup.exe") {
+          foreach ($exe in @("$PWD\old\HaifengWubi-Setup.exe")) {
             Start-Process $exe -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-' -Wait
             Start-Sleep -Seconds 4
             Write-Host "===== $exe"

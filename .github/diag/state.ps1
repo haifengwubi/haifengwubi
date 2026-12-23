@@ -56,7 +56,14 @@ if ($Dll) {
   Write-Host "换上 $dst $((Get-FileHash $dst).Hash.Substring(0,16))"
 }
 Write-Host '== 新的打字测试，用改过的 DLL'
-foreach ($way in 'direct', 'window') { & $NewType $way | Where-Object { $_ -match '失败|全部通过|不算|一开始' } | ForEach-Object { Write-Host "  $_" } }
+foreach ($way in 'direct', 'window', 'associate') {
+  if ($way -eq 'associate') { $env:HFWB_ASSOCIATE = '1' }
+  Write-Host "  --- $way"
+  & $NewType $way | Where-Object { $_ -match '失败|全部通过|不算|一开始|前台|关联' } | Select-Object -First 12 | ForEach-Object { Write-Host "  $_" }
+  Get-Content C:\hfwb-trace\compartments.log -Encoding utf8 | Where-Object { $_ -match 'typetest' } | Select-Object -First 24 | ForEach-Object { Write-Host "    $_" }
+  Remove-Item C:\hfwb-trace\compartments.log
+}
+$env:HFWB_ASSOCIATE = $null
 # 用户的键盘列表：中文排第一，默认海峰五笔
 $list = New-WinUserLanguageList zh-Hans-CN
 $list[0].InputMethodTips.Clear(); $list[0].InputMethodTips.Add($tip)
@@ -113,5 +120,6 @@ foreach ($o in $others) {
   Get-Process $o.name -ErrorAction SilentlyContinue | Stop-Process -Force
   Start-Sleep -Seconds 2
 }
+Copy-Item C:\hfwb-trace trace -Recurse
 if ($script:bad) { Write-Host "有 $($script:bad) 项不对"; exit 1 }
 Write-Host '全部通过'

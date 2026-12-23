@@ -63,12 +63,19 @@ static void Pump(DWORD ms)
 
 static HWND g_window = nullptr;
 static bool g_deactivated = false;
+static ITfThreadMgr *g_threadMgr = nullptr;     // 自己管文档的时候用：窗口拿到焦点，就把焦点交给文档
+static ITfDocumentMgr *g_docMgr = nullptr;
 
 static LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
 {
     if (message == WM_ACTIVATE && LOWORD(wParam) == WA_INACTIVE)
     {
         g_deactivated = true;
+    }
+    if (message == WM_SETFOCUS && g_docMgr)
+    {
+        g_threadMgr->SetFocus(g_docMgr);
+        return 0;
     }
     return DefWindowProcW(hwnd, message, wParam, lParam);
 }
@@ -295,8 +302,6 @@ private:
 class TextStore : public ITextStoreACP, public ITfContextOwnerCompositionSink
 {
 public:
-    explicit TextStore(HWND hwnd) : _hwnd(hwnd) {}
-
     std::wstring text;
     LONG start = 0;
     LONG end = 0;
@@ -532,10 +537,9 @@ public:
         return S_OK;
     }
     STDMETHODIMP GetScreenExt(TsViewCookie, RECT *rect) override { SetRect(rect, 100, 100, 700, 500); return S_OK; }
-    STDMETHODIMP GetWnd(TsViewCookie, HWND *hwnd) override { *hwnd = _hwnd; return S_OK; }
+    STDMETHODIMP GetWnd(TsViewCookie, HWND *hwnd) override { *hwnd = g_window; return S_OK; }
 
 private:
-    HWND _hwnd;
     ITextStoreACPSink *_sink = nullptr;
     DWORD _lock = 0;
     bool _upgrade = false;
@@ -748,6 +752,14 @@ static HWND CreateFrontWindow()
     wc.hbrBackground = reinterpret_cast<HBRUSH>(COLOR_WINDOW + 1);
     RegisterClassW(&wc);
     HWND hwnd = CreateWindowExW(0, wc.lpszClassName, L"hfwb-typetest", WS_OVERLAPPEDWINDOW, 100, 100, 640, 360, nullptr, nullptr, wc.hInstance, nullptr);
+    g_window = hwnd;
+    if (g_docMgr && GetEnvironmentVariableW(L"HFWB_ASSOCIATE", nullptr, 0))
+    {
+        ITfDocumentMgr *previous = nullptr;
+        g_threadMgr->AssociateFocus(hwnd, g_docMgr, &previous);
+        g_docMgr = nullptr;
+        printf("先关联，再显示窗口\n");
+    }
     ShowWindow(hwnd, SW_SHOWNORMAL);
     for (int i = 0; i < 20 && GetForegroundWindow() != hwnd; i++)
     {
@@ -761,7 +773,6 @@ static HWND CreateFrontWindow()
     }
     if (GetForegroundWindow() == hwnd)
     {
-        g_window = hwnd;
         g_deactivated = false;
         return hwnd;
     }
@@ -778,7 +789,7 @@ static HWND CreateFrontWindow()
 
 static int TestDirect()
 {
-    // 照 Chrome 的次序：先激活 TSF 和输入法，再出窗口，最后把焦点交给文档
+    // 照 Chrome 的次序：先激活 TSF 和输入法，再出窗口，窗口拿到焦点时才把焦点交给文档
     ITfThreadMgrEx *threadMgr = nullptr;
     HRESULT hr = CoCreateInstance(CLSID_TF_ThreadMgr, nullptr, CLSCTX_INPROC_SERVER, IID_ITfThreadMgrEx, reinterpret_cast<void **>(&threadMgr));
     TfClientId clientId = TF_CLIENTID_NULL;
@@ -807,14 +818,7 @@ static int TestDirect()
         Pump(200);
     }
 
-    HWND hwnd = CreateFrontWindow();
-    if (!hwnd)
-    {
-        return 2;
-    }
-    SetFocus(hwnd);
-    Pump(500);
-    TextStore store(hwnd);
+    TextStore store;
     ITfDocumentMgr *docMgr = nullptr;
     ITfContext *context = nullptr;
     TfEditCookie cookie = 0;
@@ -827,22 +831,19 @@ static int TestDirect()
     {
         hr = docMgr->Push(context);
     }
-    if (SUCCEEDED(hr))
-    {
-        ITfDocumentMgr *previous = nullptr;
-        threadMgr->AssociateFocus(hwnd, docMgr, &previous);
-        if (previous)
-        {
-            previous->Release();
-        }
-        hr = threadMgr->SetFocus(docMgr);
-    }
     if (FAILED(hr))
     {
-        printf("建不起文字窗口（0x%08lX）\n", static_cast<unsigned long>(hr));
+        printf("建不起文档（0x%08lX）\n", static_cast<unsigned long>(hr));
         return 2;
     }
-    Pump(200);
+    g_threadMgr = threadMgr;
+    g_docMgr = docMgr;
+    HWND hwnd = CreateFrontWindow();
+    if (!hwnd)
+    {
+        return 2;
+    }
+    Pump(500);
 
     ITfKeystrokeMgr *keystrokes = nullptr;
     threadMgr->QueryInterface(IID_ITfKeystrokeMgr, reinterpret_cast<void **>(&keystrokes));
@@ -877,6 +878,7 @@ static int TestDirect()
         tip->Release();
     }
     keystrokes->Release();
+    g_docMgr = nullptr;
     docMgr->Pop(TF_POPF_ALL);
     context->Release();
     docMgr->Release();

@@ -46,35 +46,4 @@ jobs:
           name: diag-state
           path: |
             shots
-            C:\hfwb-trace
-  wps:
-    runs-on: windows-2025
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v4
-      - name: 编译
-        shell: pwsh
-        run: |
-          $env:PYTHONUTF8 = '1'
-          cmake -S platforms/windows/tsf -B b -A x64 | Out-Null
-          cmake --build b --config Release --target hfwb-typetest -- /v:q /nologo
-          if ($LASTEXITCODE) { exit 1 }
-          cmake -S new/platforms/windows/tsf -B x86 -A Win32 | Out-Null
-          cmake --build x86 --config Release --target HaifengWubi -- /v:q /nologo
-          if ($LASTEXITCODE) { exit 1 }
-      - name: 取新的安装包
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh run download $env:RUN -n HaifengWubi-Windows -D old
-      - name: 打字
-        shell: pwsh
-        run: |
-          .\.github\diag\final.ps1 "$PWD\old\HaifengWubi-Setup.exe" "$PWD\b\Release\hfwb-typetest.exe" "$PWD\x86\Release\HaifengWubi.dll"
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: diag-wps
-          path: |
-            shots
-            final.xlsx
+            trace

@@ -21,15 +21,18 @@ s = s.replace('#include "Globals.h"\n', '#include "Globals.h"\n' + helper, 1)
 s = s.replace('        var.lVal = flag;\n', '        var.lVal = flag;\n        HfwbNote("we set", _guidCompartment, flag);\n', 1)
 s = s.replace('        var.lVal = dw;\n', '        var.lVal = dw;\n        HfwbNote("we set", _guidCompartment, (long)dw);\n', 1)
 open(p, 'w', encoding='utf-8').write(s)
+import os
+who = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'who.inc'), encoding='utf-8').read()
 p = root + 'CompositionProcessorEngine.cpp'
 s = open(p, encoding='utf-8').read()
-i = s.index('//////////'); s = s[:i] + helper + s[i:]
+i = s.index('//////////'); s = s[:i] + helper + who + s[i:]
 s = s.replace('''    if (IsEqualGUID(guidCompartment, Global::SampleIMEGuidCompartmentDoubleSingleByte) ||
 ''', '''    {
         DWORD now = 0;
         CCompartment c(pThreadMgr, fakeThis->_tfClientId, guidCompartment);
         c._GetCompartmentDWORD(now);
         HfwbNote("changed", guidCompartment, (long)now);
+        if (IsEqualGUID(guidCompartment, GUID_COMPARTMENT_KEYBOARD_INPUTMODE_CONVERSION) || IsEqualGUID(guidCompartment, GUID_COMPARTMENT_KEYBOARD_OPENCLOSE)) HfwbWho(pThreadMgr);
     }
     if (IsEqualGUID(guidCompartment, Global::SampleIMEGuidCompartmentDoubleSingleByte) ||
 ''', 1)
@@ -67,7 +70,10 @@ s = s.replace('    _digitMemory.KeyDown(wParam, lParam, FALSE);\n', """    _digi
         DWORD a = 9, b = 9;
         CCompartment c1(_pThreadMgr, _tfClientId, GUID_COMPARTMENT_KEYBOARD_OPENCLOSE), c2(_pThreadMgr, _tfClientId, GUID_COMPARTMENT_KEYBOARD_INPUTMODE_CONVERSION);
         c1._GetCompartmentDWORD(a); c2._GetCompartmentDWORD(b);
-        HfwbNote("key", GUID_COMPARTMENT_KEYBOARD_OPENCLOSE, (long)a); HfwbNote("key", GUID_COMPARTMENT_KEYBOARD_INPUTMODE_CONVERSION, (long)b);
+        static DWORD la = 99, lb = 99;
+        if (a != la) HfwbNote("key", GUID_COMPARTMENT_KEYBOARD_OPENCLOSE, (long)a);
+        if (b != lb) HfwbNote("key", GUID_COMPARTMENT_KEYBOARD_INPUTMODE_CONVERSION, (long)b);
+        la = a; lb = b;
     }
 """, 1)
 open(p, 'w', encoding='utf-8').write(s)

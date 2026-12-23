@@ -82,7 +82,23 @@ foreach ($o in $others) {
   $text = if ($o.name -eq 'notepad') { [U]::EditText($h) } else { ([U]::Title($h) -replace '^hfwb ', '') -replace ' [-–] .*$', '' }
   Check $text '一19.6,19.6一。好！好/好￥好' $o.name
   Shot $o.name
-  Get-Content C:\hfwb-trace\compartments.log -Encoding utf8 | Where-Object { $_ -match " $($o.name)" } | Select-Object -First 70 | ForEach-Object { Write-Host "    $_" }
+  # 再按一下 Shift，换到别的窗口又回来，开新标签页，各打一个字
+  & $Type send '{SHIFT}{WAIT}g {WAIT}'
+  Write-Host "  按过 Shift：$([U]::Title($h))"
+  if ($o.name -ne 'notepad') {
+    $np = Start-Process notepad.exe -PassThru; Start-Sleep -Seconds 4
+    Write-Host "  前台：$(Front)"
+    & $Type send 'g {WAIT}'
+    Bring $h; Start-Sleep -Seconds 1
+    Write-Host "  前台：$(Front)"
+    & $Type send '{WAIT}g {WAIT}'
+    Write-Host "  换回来：$([U]::Title($h))"
+    & $Type send '{^T}{WAIT}{WAIT}{WAIT}g {WAIT}{WAIT}'
+    Shot "$($o.name)-newtab"
+    & $Type send '{^W}{WAIT}{WAIT}'
+    Stop-Process -Id $np.Id -Force -ErrorAction SilentlyContinue
+  }
+  Get-Content C:\hfwb-trace\compartments.log -Encoding utf8 | Where-Object { $_ -match " $($o.name)" } | Select-Object -First 90 | ForEach-Object { Write-Host "    $_" }
   Get-Process $o.name -ErrorAction SilentlyContinue | Stop-Process -Force
   Start-Sleep -Seconds 2
 }

@@ -25,11 +25,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           if [ ${{ matrix.what }} = new ]; then
-            gh run download $RUN -n HaifengWubi-macOS -D new
+            gh run download $RUN -n HaifengWubi-macOS -D pkg
           else
-            mkdir new; curl -fsSL -o new/HaifengWubi-macOS.zip https://github.com/haifengwubi/haifengwubi/releases/download/v10.0.1/HaifengWubi-macOS.zip
+            mkdir pkg; curl -fsSL -o pkg/HaifengWubi-macOS.zip https://github.com/haifengwubi/haifengwubi/releases/download/v10.0.1/HaifengWubi-macOS.zip
           fi
-          bash .github/diagmac/run.sh new/HaifengWubi-macOS.zip ${{ matrix.what }}
+          bash .github/diagmac/run.sh pkg/HaifengWubi-macOS.zip ${{ matrix.what }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:

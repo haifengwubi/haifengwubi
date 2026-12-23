@@ -223,8 +223,13 @@ case "keys": type(args[2]); usleep(300_000); if caps { setCaps(false) }
 case "enable": enable(args[2])
 case "save": post(1, true, .maskCommand); post(1, false, .maskCommand)
 case "list":
-    for s in (TISCreateInputSourceList(nil, true)?.takeRetainedValue() as? [TISInputSource]) ?? [] where sourceID(s).contains("SCIM") || sourceID(s).contains("aifeng") {
-        print(sourceID(s), enabled(s) ? "已启用" : "未启用")
+    func flag(_ s: TISInputSource, _ k: CFString) -> String {
+        guard let raw = TISGetInputSourceProperty(s, k) else { return "无" }
+        return CFBooleanGetValue(Unmanaged<CFBoolean>.fromOpaque(raw).takeUnretainedValue()) ? "是" : "否"
+    }
+    for s in (TISCreateInputSourceList(nil, true)?.takeRetainedValue() as? [TISInputSource]) ?? [] where sourceID(s).contains("aifeng") {
+        print(sourceID(s), "可启用", flag(s, kTISPropertyInputSourceIsEnableCapable), "已启用", flag(s, kTISPropertyInputSourceIsEnabled),
+              "可选用", flag(s, kTISPropertyInputSourceIsSelectCapable), "在用", flag(s, kTISPropertyInputSourceIsSelected))
     }
 case "self", "probe":
     if args[1] == "probe" { probing = true; modeID = args[2] }

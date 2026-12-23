@@ -79,10 +79,10 @@ foreach ($o in $others) {
   $h = $w.MainWindowHandle
   Bring $h
   Write-Host "  前台：$(Front)"
-  & $Type send '{WAIT}g {WAIT}19.6,{K1}{K9}{K.}{K6}{WAIT}g .{WAIT}vb!vb/vb$vb7 {WAIT}iOS,xtgxC{CAPS}wps{CAPS}g {WAIT}{WAIT}'
+  & $Type send '{WAIT}g {WAIT}19.6,{K1}{K9}{K.}{K6}{WAIT}g .{WAIT}vb!vb/vb$vb7 {WAIT}iOS,iPhone Python GPT4.5{WAIT}xtgxC {CAPS}wps{CAPS}g {WAIT}{WAIT}'
   Start-Sleep -Seconds 1
   $text = if ($o.name -eq 'notepad') { [U]::EditText($h) } else { ([U]::Title($h) -replace '^hfwb ', '') -replace ' [-–—] .*$', '' }
-  Check $text '一19.6,19.6一。好！好/好￥好iOS，维生素CWPS一' $o.name
+  Check $text '一19.6,19.6一。好！好/好￥好iOS，iPhonePythonGPT4.5维生素CWPS一' $o.name
   Shot $o.name
   # 再按一下 Shift，换到别的窗口又回来，开新标签页，各打一个字
   & $Type send '{SHIFT}{WAIT}g {WAIT}'

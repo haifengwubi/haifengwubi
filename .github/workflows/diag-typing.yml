@@ -31,7 +31,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh run download $env:RUN -n HaifengWubi-Windows -D new
+          New-Item -ItemType Directory new | Out-Null
+          Invoke-WebRequest https://github.com/haifengwubi/haifengwubi/releases/download/v10.0.1/HaifengWubi-Setup.exe -OutFile new\HaifengWubi-Setup.exe
           & ".\.github\diag\${{ matrix.what }}.ps1" "$PWD\new\HaifengWubi-Setup.exe" "$PWD\b\Release\hfwb-typetest.exe"
       - uses: actions/upload-artifact@v4
         if: always()

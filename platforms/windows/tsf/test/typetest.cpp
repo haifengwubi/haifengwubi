@@ -10,7 +10,7 @@
 // 按键的写法：直接写字符；{K0} 至 {K9} 是小键盘的数字，{K.} {K/} {K*} {K-} {K+} 是小键盘的符号，
 // {LB} {RB} 是花括号，另有 {BS} {ENTER} {ESC} {LEFT} {SHIFT}（单按一下）{FULL}（Shift+空格，切换全半角）。
 //
-// 全部通过返回 0，有不对的返回 1，这台机器上测不了（取不到前台窗口等）返回 2。
+// 全部通过返回 0，有不对的返回 1；测不了的，如取不到前台窗口、打字中途别的窗口跑到了前面，返回 2。
 
 #include <windows.h>
 #include <msctf.h>
@@ -55,6 +55,27 @@ static void Pump(DWORD ms)
         }
         Sleep(1);
     } while (GetTickCount64() < until);
+}
+
+//
+// 前台窗口。TSF 只把按键交给前台窗口的输入法，别的窗口跑到前面，这一趟就不算
+//
+
+static HWND g_window = nullptr;
+static bool g_deactivated = false;
+
+static LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
+{
+    if (message == WM_ACTIVATE && LOWORD(wParam) == WA_INACTIVE)
+    {
+        g_deactivated = true;
+    }
+    return DefWindowProcW(hwnd, message, wParam, lParam);
+}
+
+static bool Interrupted()
+{
+    return g_deactivated || GetForegroundWindow() != g_window;
 }
 
 //
@@ -195,14 +216,22 @@ static const struct { const wchar_t *keys; const wchar_t *chinese; const wchar_t
 
 // 逐项打字。type 清空文字、照着按键、交回上屏的字
 template <class Type>
-static void RunCases(Type type, bool isHalfWidth)
+static void RunCases(Type type, bool isRealKeys, bool isHalfWidth)
 {
     if (!isHalfWidth)
     {
         for (const Case &c : kCases)
         {
+            if (!isRealKeys && wcsstr(c.keys, L"{FULL}"))
+            {
+                continue;   // 直接交键时，系统认不出 Shift+空格 这样的组合键
+            }
             std::vector<Key> keys;
             std::wstring got = ParseKeys(c.keys, &keys) ? type(keys) : L"（看不懂的按键）";
+            if (Interrupted())
+            {
+                return;
+            }
             Report(got == c.expect, std::string(c.what) + "：" + Utf8(c.keys) + " 出“" + Utf8(got) + "”"
                 + (got == c.expect ? "" : "，应该是“" + Utf8(c.expect) + "”"));
         }
@@ -214,6 +243,10 @@ static void RunCases(Type type, bool isHalfWidth)
         std::wstring text = std::wstring(L"vb") + symbol.keys;
         std::wstring expect = std::wstring(L"好") + (isHalfWidth ? symbol.ascii : symbol.chinese);
         std::wstring got = ParseKeys(text.c_str(), &keys) ? type(keys) : L"（看不懂的按键）";
+        if (Interrupted())
+        {
+            return;
+        }
         if (got != expect)
         {
             Report(false, "打着编码按 " + Utf8(symbol.keys) + "：出“" + Utf8(got) + "”，应该是“" + Utf8(expect) + "”");
@@ -706,22 +739,10 @@ static long CompartmentValue(IUnknown *owner, REFGUID guid)
     return value;
 }
 
-static HWND g_window = nullptr;
-static bool g_lostFront = false;
-
-// 打字中途别的窗口跑到前面，按键就到不了输入法，这一趟不算数
-static void CheckFront()
-{
-    if (GetForegroundWindow() != g_window)
-    {
-        g_lostFront = true;
-    }
-}
-
 static HWND CreateFrontWindow()
 {
     WNDCLASSW wc = {};
-    wc.lpfnWndProc = DefWindowProcW;
+    wc.lpfnWndProc = WndProc;
     wc.hInstance = GetModuleHandleW(nullptr);
     wc.lpszClassName = L"hfwb-typetest";
     wc.hbrBackground = reinterpret_cast<HBRUSH>(COLOR_WINDOW + 1);
@@ -741,6 +762,7 @@ static HWND CreateFrontWindow()
     if (GetForegroundWindow() == hwnd)
     {
         g_window = hwnd;
+        g_deactivated = false;
         return hwnd;
     }
     HWND front = GetForegroundWindow();
@@ -830,6 +852,10 @@ static int TestDirect()
 
     for (const auto &route : kRoutes)
     {
+        if (Interrupted())
+        {
+            break;
+        }
         printf("----- 软件交键的办法：%s -----\n", route.name);
         DirectTyper typer(keystrokes, &store, route.route);
         RunCases([&](const std::vector<Key> &keys)
@@ -838,10 +864,10 @@ static int TestDirect()
             store.Replace(0, static_cast<LONG>(store.text.size()), L"");
             typer.Type(keys);
             Pump(10);
-            CheckFront();
             return store.text;
-        }, false);
+        }, false, false);
     }
+    bool isInterrupted = Interrupted();
 
     if (tip)
     {
@@ -855,7 +881,7 @@ static int TestDirect()
     threadMgr->Deactivate();
     threadMgr->Release();
     DestroyWindow(hwnd);
-    return 0;
+    return isInterrupted ? 2 : 0;
 }
 
 static int TestWindow()
@@ -883,6 +909,10 @@ static int TestWindow()
         HalfWidthPunctuation setting(isHalfWidth);
         for (const auto &box : boxes)
         {
+            if (Interrupted())
+            {
+                break;
+            }
             printf("----- %s%s -----\n", box.name, isHalfWidth ? "，标点设成半角" : "");
             if (!box.hwnd)
             {
@@ -897,13 +927,13 @@ static int TestWindow()
                 SetWindowTextW(box.hwnd, L"");
                 SendKeys(keys);
                 Pump(60);
-                CheckFront();
                 return WindowText(box.hwnd);
-            }, isHalfWidth != 0);
+            }, true, isHalfWidth != 0);
         }
     }
+    bool isInterrupted = Interrupted();
     DestroyWindow(hwnd);
-    return 0;
+    return isInterrupted ? 2 : 0;
 }
 
 int wmain(int argc, wchar_t **argv)
@@ -917,10 +947,9 @@ int wmain(int argc, wchar_t **argv)
         return 2;
     }
     int code = (argc > 1 && wcscmp(argv[1], L"window") == 0) ? TestWindow() : TestDirect();
-    if (code == 0 && g_failed && g_lostFront)
+    if (code == 2 && g_deactivated)
     {
-        printf("打字中途失去了前台窗口，这一趟不算\n");
-        code = 2;
+        printf("打字中途别的窗口跑到了前面，这一趟不算\n");
     }
     if (code == 0)
     {

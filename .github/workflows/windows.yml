@@ -214,14 +214,18 @@ jobs:
             Check ($code -eq 0) ("$arch 程序里能载入、切换到海峰五笔（退出码 0x{0:X8}）" -f $code)
           }
 
-          # 真的打字，核对上屏的字。欢迎页、开始菜单挡在前面时取不到前台窗口，先收起来；还是取不到就跳过
-          Get-Process WWAHost, StartMenuExperienceHost, SearchHost -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+          # 真的打字，核对上屏的字。要占着前台窗口：先收起欢迎页；打字中途别的窗口跑到前面的，那一趟不算，重来；五趟都不成就跳过
+          Get-Process WWAHost -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
           foreach ($arch in '${{ matrix.arches }}'.Split(' ')) {
             foreach ($way in 'direct', 'window') {
-              Write-Host "----- $arch 程序里打字：$(if ($way -eq 'direct') { '经 TSF 交键' } else { '真的按键' }) -----"
-              & "tests\hfwb-typetest-$arch.exe" $way
-              if ($LASTEXITCODE -eq 2) { Write-Host "::warning::$arch 程序里打字没有测（$way）"; continue }
-              Check ($LASTEXITCODE -eq 0) "$arch 程序里打字"
+              $label = "$arch 程序里打字，$(if ($way -eq 'direct') { '经 TSF 交键' } else { '真的按键' })"
+              for ($i = 0; $i -lt 5; $i++) {
+                if ($i) { Start-Sleep -Seconds 5 }
+                Write-Host "----- $label -----"
+                & "tests\hfwb-typetest-$arch.exe" $way
+                if ($LASTEXITCODE -ne 2) { break }
+              }
+              if ($LASTEXITCODE -eq 2) { Write-Host "::warning::$label：没有测成" } else { Check ($LASTEXITCODE -eq 0) $label }
             }
           }
 

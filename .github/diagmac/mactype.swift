@@ -220,7 +220,13 @@ switch args.count > 1 ? args[1] : "" {
 case "current": print(current())
 case "select": print("切换：\(select())"); usleep(500_000); print(current())
 case "keys": type(args[2]); usleep(300_000); if caps { setCaps(false) }
-case "enable": enable(args[2])
+case "enable": enable(args[2]); if args.count > 3 { sleep(UInt32(args[3])!) }
+case "click":
+    let at = CGPoint(x: Double(args[2])!, y: Double(args[3])!)
+    for t in [CGEventType.mouseMoved, .leftMouseDown, .leftMouseUp] {
+        CGEvent(mouseEventSource: source, mouseType: t, mouseCursorPosition: at, mouseButton: .left)?.post(tap: .cghidEventTap)
+        usleep(200_000)
+    }
 case "save": post(1, true, .maskCommand); post(1, false, .maskCommand)
 case "list":
     func flag(_ s: TISInputSource, _ k: CFString) -> String {

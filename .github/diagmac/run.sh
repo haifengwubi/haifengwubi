@@ -14,9 +14,13 @@ tmp=$(mktemp -d); ditto -x -k "$1" "$tmp"
 ours=com.haifengwubi.inputmethod.HaifengWubi.wubi
 ok() { [ "$(./mactype select | tail -1)" = $ours ]; }
 snap() { screencapture -x "shots/$1.png"; }
-# 系统会打开“系统设置”问允不允许启用这个输入法，默认的按钮是“允许”，按回车
-./mactype enable $ours; sleep 14; snap 1-asked
-./mactype keys '{ENTER}'; sleep 4; snap 2-answered
+# 系统会打开“系统设置”问允不允许启用这个输入法。先把“系统设置”开着，等它载入完
+open -a "System Settings"; sleep 25; snap 0-settings
+./mactype enable $ours 60 & asker=$!
+sleep 20; snap 1-asked
+case "$(sw_vers -productVersion)" in 15*) ./mactype click 1018 618;; *) ./mactype keys '{ENTER}';; esac
+sleep 5; snap 2-answered; ./mactype list
+wait $asker
 killall "System Settings"; sleep 1
 ./mactype list
 if ok; then echo "切换成了"; else ./mactype select; exit 0; fi

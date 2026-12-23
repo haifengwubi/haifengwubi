@@ -65,7 +65,7 @@ import re, sys
 text = open('CHANGELOG.md', encoding='utf-8').read()
 m = re.search(r'^## ' + re.escape(sys.argv[1]) + r'\b.*?$(.*?)(?=^## |\Z)', text, re.S | re.M)
 print(m.group(1).strip())
-print('\n各文件的 SHA-256 校验值见 SHA256SUMS.txt。')
+print('\n各文件的 SHA-256 校验值见 SHA256SUMS.txt。Windows 安装程序的代码签名，见 [Code signing policy](https://github.com/haifengwubi/haifengwubi/blob/main/CODE_SIGNING_POLICY.md)。')
 PY
 grep "$NAME" "$T/notes.md" | grep -qF "$now" || { echo "CHANGELOG 里还没有写$NAME $now 换了什么" >&2; exit 1; }
 

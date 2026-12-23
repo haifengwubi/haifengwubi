@@ -4,6 +4,8 @@
 
 主页与下载：<https://okuc.net/haifengwubi/>
 
+作者：孙海峰（SUN Haifeng）　·　English: [README.en.md](README.en.md)
+
 ## 特点
 
 - **收字**：按 Unicode 18.0 统计，收录汉字、部首和笔画 102,381 个，分属 16 个区段；另收符号 3,607 个，分属 38 个区段。86 与 98 两版字集完全相同。各区段见下文“收字范围”。
@@ -112,6 +114,12 @@
 **Arch Linux**：没有本项目的安装包。用 IBus 的，运行 `sudo pacman -S ibus-table-chinese` 即可，里面就有 86、98 两版。
 
 各发行版共用的 ibus-table-chinese 里也有海峰五笔：1.8.16（2026 年 12 月 21 日）起是海峰五笔 10.0.0，86、98 两版都有；更早的只有 86 版，出自 2005 年公开的源码表。本项目的 Linux 安装包与它是同一个输入法，标识都是 `wubi-haifeng86`、`wubi-haifeng98`，装上即换成这里的版本：输入法列表里不会多出一个，已经添加的输入源、自造词和设置照用；卸载后可换回发行版自带的版本，极点五笔等其他码表不受影响。Linux 版用中词库。
+
+## 代码签名（Code signing policy）
+
+Windows 版正在向 SignPath Foundation 申请代码签名，现在发布的安装程序还没有签名。获准以后，签名由它提供：Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
+
+签名范围、团队角色、隐私和安装时改动的系统设置，见 [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md)。
 
 ## 码表
 

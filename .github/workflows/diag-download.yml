@@ -1,0 +1,24 @@
+# 临时：看 WPS 安装包从测试机上下载有多快。查完就删
+name: 临时测下载
+on:
+  push:
+    branches: ['win-decimal-point']
+    paths: ['.github/workflows/diag-download.yml']
+permissions:
+  contents: read
+jobs:
+  speed:
+    strategy:
+      fail-fast: false
+      matrix: { os: [windows-2025, ubuntu-latest] }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 6
+    steps:
+      - name: 国内版
+        shell: bash
+        run: |
+          curl -sSL -m 60 -o a.bin -w '国内版 %{http_code} %{size_download} 字节，%{speed_download} 字节/秒，连接 %{time_connect} 秒，%{remote_ip}\n' https://official-package.wpscdn.cn/wps/download/WPS_Setup_30321.exe || true
+      - name: 国际版
+        shell: bash
+        run: |
+          curl -sSL -m 60 -o b.bin -w '国际版 %{http_code} %{size_download} 字节，%{speed_download} 字节/秒，连接 %{time_connect} 秒，%{remote_ip}\n' "https://wdl1.pcfg.cache.wpscdn.com/wpsdl/wpsoffice/download/12.2.0.23196/500.1001/WPSOffice_23196.exe" || true

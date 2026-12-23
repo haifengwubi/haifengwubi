@@ -1,4 +1,4 @@
-# 临时：把打字规则整个扫一遍。查完就删，不并进 main
+# 临时：装上新的安装包，在真的软件里打字。查完就删，不并进 main
 name: 临时查打字
 on:
   push:
@@ -8,39 +8,43 @@ on:
       - '.github/diag/**'
 permissions:
   contents: read
+  actions: read
+env:
+  RUN: '51293836965'
 jobs:
-  sweep:
-    strategy:
-      fail-fast: false
-      matrix: { what: [wubi] }
+  final:
     runs-on: windows-2025
-    timeout-minutes: 25
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
-      - name: 编译
+      - name: 编译打字工具
         shell: pwsh
         run: |
-          $env:PYTHONUTF8 = '1'
-          if ('${{ matrix.what }}' -eq 'bihua') { python .github/diag/bihua.py }
           cmake -S platforms/windows/tsf -B b -A x64 | Out-Null
-          cmake --build b --config Release --target HaifengWubi hfwb-typetest -- /v:q /nologo
+          cmake --build b --config Release --target hfwb-typetest -- /v:q /nologo
           if ($LASTEXITCODE) { exit 1 }
-      - name: 安装
+      - name: 取新的安装包
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh run download $env:RUN -n HaifengWubi-Windows -D new
+          Get-FileHash new\HaifengWubi-Setup.exe
+      - name: 查语法
         shell: pwsh
         run: |
-          $url = if ('${{ matrix.what }}' -eq 'bihua') { 'https://github.com/haifengwubi/haifengbihua/releases/download/v1.1/HaifengBihua-Setup.exe' } else { 'https://github.com/haifengwubi/haifengwubi/releases/download/v10.0.1/HaifengWubi-Setup.exe' }
-          Invoke-WebRequest $url -OutFile setup.exe
-          Start-Process .\setup.exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-' -Wait
-          Start-Sleep -Seconds 4
-      - name: 扫一遍
+          $e = $null
+          [System.Management.Automation.Language.Parser]::ParseFile("$PWD\.github\diag\final.ps1", [ref]$null, [ref]$e) | Out-Null
+          $e | ForEach-Object { Write-Host "$($_.Extent.StartLineNumber): $($_.Message)" }
+          if ($e) { exit 1 }
+      - name: 打字
         shell: pwsh
-        continue-on-error: true
         run: |
-          Write-Host '===== 正式版 10.0.1'
-          b\Release\hfwb-typetest.exe direct probe
-          b\Release\hfwb-typetest.exe window probe
-          Write-Host '===== 正式版 10.0.1，设成半角标点'
-          New-Item 'HKCU:\Software\HaifengWubi' -Force | Out-Null
-          New-ItemProperty 'HKCU:\Software\HaifengWubi' -Name HalfWidthPunctuation -Value 1 -PropertyType DWord -Force | Out-Null
-          Start-Sleep -Seconds 2
-          b\Release\hfwb-typetest.exe window probe
+          .\.github\diag\final.ps1 "$PWD\new\HaifengWubi-Setup.exe" "$PWD\b\Release\hfwb-typetest.exe"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: diag-shots
+          path: |
+            shots
+            final.xlsx

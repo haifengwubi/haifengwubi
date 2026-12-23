@@ -12,38 +12,32 @@ permissions:
 env:
   RUN: '51293836965'
 jobs:
-  state:
+  catch:
+    # 新的打字测试拿没改过的输入法试：应当查得出来
     runs-on: windows-2025
-    timeout-minutes: 30
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - name: 编译
         shell: pwsh
         run: |
-          $env:PYTHONUTF8 = '1'
-          cmake -S platforms/windows/tsf -B b -A x64 | Out-Null
-          cmake --build b --config Release --target hfwb-typetest -- /v:q /nologo
-          if ($LASTEXITCODE) { exit 1 }
           cmake -S new/platforms/windows/tsf -B n -A x64 | Out-Null
           cmake --build n --config Release --target hfwb-typetest -- /v:q /nologo
           if ($LASTEXITCODE) { exit 1 }
-          python .github/diag/trace3.py new
-          cmake -S new/platforms/windows/tsf -B t -A x64 | Out-Null
-          cmake --build t --config Release --target HaifengWubi -- /v:q /nologo
-          if ($LASTEXITCODE) { exit 1 }
-      - name: 取新的安装包
+      - name: 打字
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh run download $env:RUN -n HaifengWubi-Windows -D old
-      - name: 打字
-        shell: pwsh
         run: |
-          .\.github\diag\state.ps1 "$PWD\old\HaifengWubi-Setup.exe" "$PWD\b\Release\hfwb-typetest.exe" "$PWD\t\Release\HaifengWubi.dll" "$PWD\n\Release\hfwb-typetest.exe"
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: diag-state
-          path: |
-            shots
-            trace
+          gh run download $env:RUN -n HaifengWubi-Windows -D old
+          Invoke-WebRequest https://github.com/haifengwubi/haifengwubi/releases/download/v10.0.1/HaifengWubi-Setup.exe -OutFile release.exe
+          foreach ($exe in "$PWD\release.exe", "$PWD\old\HaifengWubi-Setup.exe") {
+            Start-Process $exe -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-' -Wait
+            Start-Sleep -Seconds 4
+            Write-Host "===== $exe"
+            foreach ($way in 'direct', 'window') {
+              $out = & n\Release\hfwb-typetest.exe $way
+              Write-Host "--- $way：退出码 $LASTEXITCODE，不对的 $(@($out | Where-Object { $_ -match '^\[失败\]' }).Count) 项"
+              $out | Where-Object { $_ -match '一开始|^\[失败\]' } | Select-Object -First 5 | ForEach-Object { Write-Host "    $_" }
+            }
+          }

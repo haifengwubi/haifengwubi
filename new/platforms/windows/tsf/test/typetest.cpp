@@ -63,19 +63,12 @@ static void Pump(DWORD ms)
 
 static HWND g_window = nullptr;
 static bool g_deactivated = false;
-static ITfThreadMgr *g_threadMgr = nullptr;     // 自己管文档的时候用：窗口拿到焦点，就把焦点交给文档
-static ITfDocumentMgr *g_docMgr = nullptr;
 
 static LRESULT CALLBACK WndProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
 {
     if (message == WM_ACTIVATE && LOWORD(wParam) == WA_INACTIVE)
     {
         g_deactivated = true;
-    }
-    if (message == WM_SETFOCUS && g_docMgr)
-    {
-        g_threadMgr->SetFocus(g_docMgr);
-        return 0;
     }
     return DefWindowProcW(hwnd, message, wParam, lParam);
 }
@@ -743,7 +736,8 @@ static long CompartmentValue(IUnknown *owner, REFGUID guid)
     return value;
 }
 
-static HWND CreateFrontWindow()
+// 开一个窗口，放到最前面。给了文档的，窗口拿到焦点时，系统就把焦点交给这个文档
+static HWND CreateFrontWindow(ITfThreadMgr *threadMgr, ITfDocumentMgr *docMgr)
 {
     WNDCLASSW wc = {};
     wc.lpfnWndProc = WndProc;
@@ -753,12 +747,14 @@ static HWND CreateFrontWindow()
     RegisterClassW(&wc);
     HWND hwnd = CreateWindowExW(0, wc.lpszClassName, L"hfwb-typetest", WS_OVERLAPPEDWINDOW, 100, 100, 640, 360, nullptr, nullptr, wc.hInstance, nullptr);
     g_window = hwnd;
-    if (g_docMgr && GetEnvironmentVariableW(L"HFWB_ASSOCIATE", nullptr, 0))
+    if (docMgr)
     {
         ITfDocumentMgr *previous = nullptr;
-        g_threadMgr->AssociateFocus(hwnd, g_docMgr, &previous);
-        g_docMgr = nullptr;
-        printf("先关联，再显示窗口\n");
+        threadMgr->AssociateFocus(hwnd, docMgr, &previous);
+        if (previous)
+        {
+            previous->Release();
+        }
     }
     ShowWindow(hwnd, SW_SHOWNORMAL);
     for (int i = 0; i < 20 && GetForegroundWindow() != hwnd; i++)
@@ -789,7 +785,7 @@ static HWND CreateFrontWindow()
 
 static int TestDirect()
 {
-    // 照 Chrome 的次序：先激活 TSF 和输入法，再出窗口，窗口拿到焦点时才把焦点交给文档
+    // 照 Chrome 的次序：先激活 TSF 和输入法，再出窗口。窗口刚拿到焦点时，系统会把转换模式清成 0，输入法不该跟着变成英文
     ITfThreadMgrEx *threadMgr = nullptr;
     HRESULT hr = CoCreateInstance(CLSID_TF_ThreadMgr, nullptr, CLSCTX_INPROC_SERVER, IID_ITfThreadMgrEx, reinterpret_cast<void **>(&threadMgr));
     TfClientId clientId = TF_CLIENTID_NULL;
@@ -836,9 +832,7 @@ static int TestDirect()
         printf("建不起文档（0x%08lX）\n", static_cast<unsigned long>(hr));
         return 2;
     }
-    g_threadMgr = threadMgr;
-    g_docMgr = docMgr;
-    HWND hwnd = CreateFrontWindow();
+    HWND hwnd = CreateFrontWindow(threadMgr, docMgr);
     if (!hwnd)
     {
         return 2;
@@ -878,7 +872,6 @@ static int TestDirect()
         tip->Release();
     }
     keystrokes->Release();
-    g_docMgr = nullptr;
     docMgr->Pop(TF_POPF_ALL);
     context->Release();
     docMgr->Release();
@@ -891,7 +884,7 @@ static int TestDirect()
 static int TestWindow()
 {
     LoadLibraryW(L"msftedit.dll");
-    HWND hwnd = CreateFrontWindow();
+    HWND hwnd = CreateFrontWindow(nullptr, nullptr);
     if (!hwnd)
     {
         return 2;

@@ -8,13 +8,30 @@ on:
       - '.github/diagmac/**'
 permissions:
   contents: read
+  actions: read
+env:
+  RUN: '51447958200'
 jobs:
   real:
     strategy:
       fail-fast: false
-      matrix: { os: [macos-15-intel, macos-26-intel] }
+      matrix: { os: [macos-15-intel], what: [new] }
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
-      - run: bash .github/diagmac/run.sh
+      - name: 打字
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ ${{ matrix.what }} = new ]; then
+            gh run download $RUN -n HaifengWubi-macOS -D pkg
+          else
+            mkdir pkg; curl -fsSL -o pkg/HaifengWubi-macOS.zip https://github.com/haifengwubi/haifengwubi/releases/download/v10.0.1/HaifengWubi-macOS.zip
+          fi
+          bash .github/diagmac/run.sh pkg/HaifengWubi-macOS.zip ${{ matrix.what }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mac-${{ matrix.os }}-${{ matrix.what }}
+          path: shots

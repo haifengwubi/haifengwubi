@@ -103,7 +103,7 @@ Write-Host "  前台：$(Front)"
 & $Type send '{ESC}{WAIT}{ESC}{WAIT}{DOWN}{WAIT}'
 Shot 'wps-front'
 $want = [ordered]@{ 'g ' = "'一'"; '19.6' = '19.6'; '{K1}{K9}{K.}{K6}' = '19.6'; '{K.}{K5}' = '0.5'; '1,234.5' = '1234.5'; '5.5' = '5.5'; '12:30' = 'datetime.time(12, 30)'
-  'g .' = "'一。'"; 'g 3.5' = "'一3.5'"; 'vb!' = "'好！'"; 'vb/' = "'好/'"; 'vb$' = "'好￥'"; 'iOS ' = "'iOS'"; 'iPhone ' = "'iPhone'"; 'Python ' = "'Python'"; 'GPT4.5' = "'GPT4.5'"; 'xtgxC ' = "'维生素C'"; 'Word,g ' = "'Word，一'"; '{CAPS}abc{CAPS}' = "'ABC'"; 'vb7 ' = "'好'" }
+  'g .' = "'一。'"; 'g 3.5' = "'一3.5'"; 'vb!' = "'好！'"; 'vb/' = "'好/'"; 'vb$' = "'好￥'"; 'iOS ' = "'iOS'"; 'iPhone ' = "'iPhone'"; 'Python ' = "'Python'"; 'GPT4.5' = "'GPT4.5'"; 'xtgxC ' = "'维生素C'"; 'Word,g ' = "'Word，一'"; '{CAPS}abc{CAPS}' = "'ABC'"; '{CAPS}ab,c.!{CAPS}g ,' = "'AB,C.!一，'"; 'vb{CAPS},{CAPS}g ' = "'好,一'"; 'vb7 ' = "'好'" }
 foreach ($keys in $want.Keys) { & $Type send "$keys{WAIT}{ENTER}{WAIT}" }
 Start-Sleep -Seconds 1
 Shot 'wps-typed'

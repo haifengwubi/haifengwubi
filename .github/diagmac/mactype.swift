@@ -38,8 +38,10 @@ func enable(_ id: String) {
 }
 /// 逐键记下文本框里的字；正在打、还没有上屏的部分放在 [ ] 里
 let probes = [
-    ",", ".", "{CAPS},{CAPS}", "{CAPS}.{CAPS}", "{CAPS}ab,cd.{CAPS}g{SP},", "{CAPS}!?:;{CAPS}", "{CAPS}\"'{CAPS}", "{CAPS}<>{CAPS}", "{CAPS}$^_{CAPS}",
-    "{CAPS}/\\[]{CAPS}", "{CAPS}12.5{CAPS}", "vb{CAPS},{CAPS}", "vb{CAPS}!{CAPS}", "vb{CAPS}2{CAPS}", "vb{CAPS} {CAPS}", "iP{CAPS},{CAPS}", "iP{CAPS}ad.{CAPS}",
+    "g{BS}",
+    "g{SP}", "khlg", "iOS", "iOS{SP}", "iOS{ENTER}", "macOS", "macOS{SP}", "mRNA{ENTER}", "iPhone", "iPhone{SP}", "iPhone{ENTER}", "iPgg{SP}",
+    "khlgC", "khlgC{SP}", "khlgC{ENTER}", "vbA", "vbA{SP}", "vbA{ENTER}", "gO{SP}", "Abc", "Abc{SP}", "Abc{ENTER}", "ABC", "Python{SP}", "Word{SP}g{SP}",
+    "{CAPS}abc{CAPS}g{SP}", "m{CAPS}rna{CAPS}g{SP}", "khlg{CAPS}c{CAPS}", "iOS,", "iOS1", "iO{BS}", "iO{BS}{BS}", "vb!", "vb/", "vb@", "vb+", "19.6", "g{SP}.", "vb9",
 ]
 
 let keyCodes: [(Character, Character, UInt16)] = [
@@ -107,7 +109,9 @@ func type(_ keys: String) {
 
 let cases: [(String, String)] = [
     ("g ", "一"), ("khlgg ", "中国一"), ("ylyi", "为"), ("g{BS}", ""), ("g{ESC}", ""), ("g{ENTER}", "g"),
-    ("{SHIFT}abc,.{SHIFT}g ", "abc,.一"), ("{CAPS}abc{CAPS}g ", "ABC一"),
+    ("{SHIFT}abc,.{SHIFT}g ", "abc,.一"), ("{CAPS}abc{CAPS}g ", "ABC一"), ("{CAPS}ab,cd.{CAPS}g ,", "AB,CD.一，"),
+    ("{CAPS}a!?:;\"'<>$^_\\/[]{CAPS}vb!", "A!?:;\"'<>$^_\\/[]好！"), ("vb{CAPS},{CAPS}g ", "好,一"), ("vb{CAPS};'{CAPS}g ", "好;'一"),
+    ("vb{CAPS}1{CAPS}g ", "好一"), ("iP{CAPS}ad.{CAPS}g ", "iPAD.一"),
     ("iOS", "[iOS]"), ("iOS g ", "iOS一"), ("iPhone g ", "iPhone一"), ("Python g ", "Python一"), ("macOS{ENTER}g ", "macOS一"),
     ("iPhone15", "iPhone15"), ("iOS{K1}{K7}{K.}{K2}", "iOS17.2"), ("GPT4.5", "GPT4.5"), ("Word,g ", "Word，一"), ("Wi-Fi g ", "Wi-Fi一"),
     ("gO{BS} ", "一"), ("aabqG{BS}{BS}{BS}{BS}{BS}g ", "一"), ("G{BS}g ", "一"), ("iPhone{ESC}g ", "一"), ("iPad{SHIFT}pro{SHIFT}g ", "iPadpro一"),

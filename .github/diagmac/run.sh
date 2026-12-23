@@ -14,12 +14,12 @@ tmp=$(mktemp -d); ditto -x -k "$1" "$tmp"
 ours=com.haifengwubi.inputmethod.HaifengWubi.wubi
 ok() { [ "$(./mactype select | tail -1)" = $ours ]; }
 snap() { screencapture -x "shots/$1.png"; }
-snap 0-installed
-./mactype enable $ours & sleep 6; snap 1-enabled
-ps ax | grep -i "System Settings\|SecurityAgent\|UserNotificationCenter\|CoreServicesUIAgent" | grep -v grep
-osascript -e 'tell application "System Events" to get name of every process whose background only is false' & sleep 5; snap 2-osascript
+# 系统会打开“系统设置”问允不允许启用这个输入法，默认的按钮是“允许”，按回车
+./mactype enable $ours; sleep 14; snap 1-asked
+./mactype keys '{ENTER}'; sleep 4; snap 2-answered
+killall "System Settings"; sleep 1
 ./mactype list
-exit 0
+if ok; then echo "切换成了"; else ./mactype select; exit 0; fi
 echo "== 逐键"
 perl -e 'alarm 260; exec @ARGV' ./mactype probe $ours
 [ "$2" = old ] && exit 0

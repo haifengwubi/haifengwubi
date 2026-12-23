@@ -191,6 +191,7 @@ static const Case kCases[] = {
     { L"macOS",                                 L"macOS",      "没有候选的也连成一串" },
     { L"m{CAPS}rna{CAPS}g ",                    L"mRNA一",     "用大写锁定打也一样" },
     { L"iPgg ",                                 L"iP五",       "大写字母后面的小写字母仍是编码" },
+    { L"iPhone{ENTER}",                         L"iPhone",     "大写字母后面的小写字母，按回车原样上屏" },
     { L"xtgxC",                                 L"维生素C",    "打满四码接着打大写字母，先上屏首选" },
     { L"xtgx{CAPS}c{CAPS}",                     L"维生素C",    "用大写锁定打也一样" },
     { L"aabqG",                                 L"aabqG",      "打满四码、没有候选的，编码字母原样上屏" },

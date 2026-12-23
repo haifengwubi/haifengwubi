@@ -2025,6 +2025,12 @@ BOOL CCompositionProcessorEngine::IsVirtualKeyKeystrokeComposition(UINT uCode, _
     pKeyState->Category = CATEGORY_NONE;
     pKeyState->Function = FUNCTION_NONE;
 
+    // 海峰五笔：大写锁定时打的字母是英文，不算编码
+    if (uCode >= 'A' && uCode <= 'Z' && (GetKeyState(VK_CAPITAL) & 1))
+    {
+        return FALSE;
+    }
+
     for (UINT i = 0; i < _KeystrokeComposition.Count(); i++)
     {
         _KEYSTROKE *pKeystroke = nullptr;

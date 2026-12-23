@@ -80,6 +80,7 @@ static bool ParseKeys(const wchar_t *text, std::vector<Key> *keys)
         { L"BS", VK_BACK, false }, { L"ENTER", VK_RETURN, false }, { L"TAB", VK_TAB, false }, { L"ESC", VK_ESCAPE, false },
         { L"LEFT", VK_LEFT, true }, { L"RIGHT", VK_RIGHT, true }, { L"UP", VK_UP, true }, { L"DOWN", VK_DOWN, true },
         { L"HOME", VK_HOME, true }, { L"END", VK_END, true }, { L"F2", VK_F2, false },
+        { L"CAPS", VK_CAPITAL, false }, { L"DEL", VK_DELETE, true }, { L"INS", VK_INSERT, true }, { L"F5", VK_F5, false }, { L"PGUP", VK_PRIOR, true },
     };
     static const struct { wchar_t ch; UINT vk; bool shift; } kSymbols[] = {
         { L'.', VK_OEM_PERIOD, false }, { L',', VK_OEM_COMMA, false }, { L':', VK_OEM_1, true }, { L';', VK_OEM_1, false },
@@ -214,8 +215,9 @@ static const Case kCases[] = {
 };
 
 static const wchar_t *const kProbe[] = {
-    L"vb!", L"vb$", L"vb_", L"vb+", L"vb@", L"vb#", L"vb%", L"vb&", L"vb*", L"vb/", L"vb|", L"vb(", L"vb)", L"vb^", L"vb~", L"vb{LB}", L"vb{RB}", L"vb<", L"vb>", L"vb\"", L"vb'",
-    L"vb;", L"vb:", L"vb?", L"vb,", L"vb.", L"vb[", L"vb]", L"vb\\", L"vb`", L"vb1", L"vb2", L"vb6", L"vb7", L"vb0", L"vbG", L"vb{K1}", L"vb{K7}", L"vb{K/}", L"vb{K*}", L"vb{K-}", L"vb{K+}", L"vb{K.}",
+    L"{CAPS}abc{CAPS}", L"{CAPS}aBc{CAPS}", L"vb{CAPS}a{CAPS}", L"{CAPS}wps,.{CAPS}", L"g {CAPS}abc{CAPS}g ",
+    L"vb{^S}", L"vb{^C}", L"vb{^A}", L"vb{^Z}", L"vb{TAB}", L"vb{DEL}", L"vb{INS}", L"vb{F2}", L"vb{F5}", L"vb{HOME}", L"vb{END}", L"vb{F5} ", L"vb{DEL} ",
+    L"xqxq{^S}", L"xqxq{TAB}", L"xqxq{F5}", L"g {^S}g ", L"vb{SHIFT}", L"vb{SHIFT}a{SHIFT}",
 };
 
 //

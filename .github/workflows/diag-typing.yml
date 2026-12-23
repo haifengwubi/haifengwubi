@@ -1,4 +1,4 @@
-# 临时：装上新的安装包，在真的软件里打字。查完就删，不并进 main
+# 临时：试大写锁定的改法，再看打着编码按组合键、功能键会怎样。查完就删，不并进 main
 name: 临时查打字
 on:
   push:
@@ -6,42 +6,43 @@ on:
     paths:
       - '.github/workflows/diag-typing.yml'
       - '.github/diag/**'
+      - 'new/**'
 permissions:
   contents: read
   actions: read
-env:
-  RUN: '51293836965'
 jobs:
-  catch:
-    # 新的打字测试拿没改过的输入法试：应当查得出来
-    strategy:
-      fail-fast: false
-      matrix: { os: [windows-2025, windows-11-arm], build: [middle, fixed] }
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
+  caps:
+    runs-on: windows-2025
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - name: 编译
         shell: pwsh
         run: |
-          cmake -S new/platforms/windows/tsf -B n -A $(if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64') { 'ARM64' } else { 'x64' }) | Out-Null
-          cmake --build n --config Release --target hfwb-typetest -- /v:q /nologo
+          cmake -S platforms/windows/tsf -B b -A x64 | Out-Null
+          cmake --build b --config Release --target hfwb-typetest -- /v:q /nologo
+          if ($LASTEXITCODE) { exit 1 }
+          cmake -S new/platforms/windows/tsf -B n -A x64 | Out-Null
+          cmake --build n --config Release --target HaifengWubi hfwb-typetest -- /v:q /nologo
           if ($LASTEXITCODE) { exit 1 }
       - name: 打字
         shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
-          $run = if ('${{ matrix.build }}' -eq 'middle') { '51293836965' } else { '51303145667' }
-          gh run download $run -R haifengwubi/haifengwubi -n HaifengWubi-Windows -D old
-          Get-Process WWAHost -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
-          Start-Process old\HaifengWubi-Setup.exe -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-' -Wait
+          Invoke-WebRequest https://github.com/haifengwubi/haifengwubi/releases/download/v10.0.1/HaifengWubi-Setup.exe -OutFile release.exe
+          Start-Process .\release.exe -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-' -Wait
           Start-Sleep -Seconds 4
-          for ($i = 0; $i -lt 5; $i++) {
-            $out = & n\Release\hfwb-typetest.exe direct
-            $code = $LASTEXITCODE
-            Write-Host "--- 退出码 $code，不对的 $(@($out | Where-Object { $_ -match '^\[失败\]' }).Count) 项"
-            $out | Where-Object { $_ -match '一开始|^\[失败\]|不算|测不了|全部通过' } | Select-Object -First 4 | ForEach-Object { Write-Host "    $_" }
-            if ($code -ne 2) { break }
-            Start-Sleep -Seconds 5
+          Write-Host "发布页上的安装包：$((Get-FileHash release.exe).Hash)"
+          $dst = "$env:ProgramFiles\HaifengWubi\x64\HaifengWubi.dll"
+          Write-Host '===== 现在发布页上的，逐项看'
+          b\Release\hfwb-typetest.exe window probe
+          Rename-Item $dst 'HaifengWubi-old.dll'; Copy-Item n\Release\HaifengWubi.dll $dst
+          Write-Host '===== 改过的，逐项看'
+          b\Release\hfwb-typetest.exe window probe
+          Write-Host '===== 改过的，整套打字测试'
+          foreach ($way in 'direct', 'window') {
+            for ($i = 0; $i -lt 5; $i++) {
+              n\Release\hfwb-typetest.exe $way
+              if ($LASTEXITCODE -ne 2) { break }
+            }
+            Write-Host "--- $way 退出码 $LASTEXITCODE"
           }

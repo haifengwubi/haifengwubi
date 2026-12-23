@@ -12,39 +12,39 @@ permissions:
 env:
   RUN: '51293836965'
 jobs:
-  final:
+  state:
     runs-on: windows-2025
-    timeout-minutes: 40
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
-      - name: 编译打字工具
+      - uses: actions/checkout@v4
+        with:
+          ref: windows-10.0.1-2
+          path: src
+      - name: 编译
         shell: pwsh
         run: |
+          $env:PYTHONUTF8 = '1'
           cmake -S platforms/windows/tsf -B b -A x64 | Out-Null
           cmake --build b --config Release --target hfwb-typetest -- /v:q /nologo
+          if ($LASTEXITCODE) { exit 1 }
+          python .github/diag/trace3.py src
+          cmake -S src/platforms/windows/tsf -B t -A x64 | Out-Null
+          cmake --build t --config Release --target HaifengWubi -- /v:q /nologo
           if ($LASTEXITCODE) { exit 1 }
       - name: 取新的安装包
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          gh run download $env:RUN -n HaifengWubi-Windows -D new
-          Get-FileHash new\HaifengWubi-Setup.exe
-      - name: 查语法
-        shell: pwsh
-        run: |
-          $e = $null
-          [System.Management.Automation.Language.Parser]::ParseFile("$PWD\.github\diag\final.ps1", [ref]$null, [ref]$e) | Out-Null
-          $e | ForEach-Object { Write-Host "$($_.Extent.StartLineNumber): $($_.Message)" }
-          if ($e) { exit 1 }
+        run: gh run download $env:RUN -n HaifengWubi-Windows -D new
       - name: 打字
         shell: pwsh
         run: |
-          .\.github\diag\final.ps1 "$PWD\new\HaifengWubi-Setup.exe" "$PWD\b\Release\hfwb-typetest.exe"
+          .\.github\diag\state.ps1 "$PWD\new\HaifengWubi-Setup.exe" "$PWD\b\Release\hfwb-typetest.exe" "$PWD\t\Release\HaifengWubi.dll"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: diag-shots
           path: |
             shots
-            final.xlsx
+            C:\hfwb-trace

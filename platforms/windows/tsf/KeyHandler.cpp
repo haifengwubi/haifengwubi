@@ -544,7 +544,7 @@ Exit:
 //
 //----------------------------------------------------------------------------
 
-HRESULT CSampleIME::_HandleCompositionPunctuation(TfEditCookie ec, _In_ ITfContext *pContext, WCHAR wch)
+HRESULT CSampleIME::_HandleCompositionPunctuation(TfEditCookie ec, _In_ ITfContext *pContext, WCHAR wch, UINT code)
 {
     // 海峰五笔：正在打编码时，先上屏首选（空码则清除编码），结束输入状态，再出标点。
     // 列着联想词语时，刚选的字词照原样上屏。
@@ -570,7 +570,8 @@ HRESULT CSampleIME::_HandleCompositionPunctuation(TfEditCookie ec, _In_ ITfConte
         }
     }
 
-    WCHAR punctuation[2] = { _pCompositionProcessorEngine->GetPunctuation(wch), L'\0' };
+    // 小键盘的小数点原样出
+    WCHAR punctuation[2] = { code == VK_DECIMAL ? wch : _pCompositionProcessorEngine->GetPunctuation(wch), L'\0' };
 
     // 省略号、破折号各上屏两个（……、——）。
     DWORD_PTR punctuationLen = 1;

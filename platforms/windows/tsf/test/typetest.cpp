@@ -10,7 +10,7 @@
 // 不论哪种，打出来的字都应该一样。
 //
 // 按键的写法：直接写字符，{K0} 至 {K9} 是小键盘的数字，{K.} {K/} {K*} {K-} {K+} 是小键盘的符号，
-// 另有 {BS} {ENTER} {TAB} {ESC} {LEFT} {RIGHT} {UP} {DOWN} {HOME} {END} {F2}、{^S} 这样的 Ctrl 组合键、{WAIT}（停半秒）。
+// 另有 {BS} {ENTER} {TAB} {ESC} {LEFT} {RIGHT} {UP} {DOWN} {HOME} {END} {F2} {SHIFT}（单按一下）、{^S} 这样的 Ctrl 组合键、{WAIT}（停半秒）。
 //
 // 全部通过返回 0，有不对的返回 1；这台机器上测不了（取不到前台窗口等）返回 2。
 
@@ -96,6 +96,11 @@ static bool ParseKeys(const wchar_t *text, std::vector<Key> *keys)
             }
             std::wstring name(p + 1, close);
             p = close;
+            if (name == L"SHIFT")
+            {
+                keys->push_back(Key{ VK_SHIFT, false, false, false });
+                continue;
+            }
             if (name == L"WAIT")
             {
                 keys->push_back(Key{ 0, false, false, false });
@@ -559,6 +564,54 @@ private:
 };
 
 //
+// 真的按键
+//
+
+static void SendStroke(UINT vk, bool extended, bool down)
+{
+    INPUT input = {};
+    input.type = INPUT_KEYBOARD;
+    input.ki.wVk = static_cast<WORD>(vk);
+    input.ki.wScan = static_cast<WORD>(MapVirtualKeyW(vk, MAPVK_VK_TO_VSC));
+    input.ki.dwFlags = (extended ? KEYEVENTF_EXTENDEDKEY : 0) | (down ? 0 : KEYEVENTF_KEYUP);
+    SendInput(1, &input, sizeof(input));
+}
+
+static void SendKeys(const std::vector<Key> &keys, void (*wait)(DWORD))
+{
+    for (const Key &key : keys)
+    {
+        if (key.vk == 0)
+        {
+            wait(500);
+            continue;
+        }
+        if (key.ctrl) SendStroke(VK_CONTROL, false, true);
+        if (key.shift) SendStroke(VK_SHIFT, false, true);
+        SendStroke(key.vk, key.extended, true);
+        wait(20);
+        SendStroke(key.vk, key.extended, false);
+        if (key.shift) SendStroke(VK_SHIFT, false, false);
+        if (key.ctrl) SendStroke(VK_CONTROL, false, false);
+        wait(40);
+    }
+}
+
+static void JustSleep(DWORD ms)
+{
+    Sleep(ms);
+}
+
+static std::wstring WindowText(HWND hwnd)
+{
+    int n = GetWindowTextLengthW(hwnd);
+    std::wstring s(n + 1, L'\0');
+    n = GetWindowTextW(hwnd, &s[0], n + 1);
+    s.resize(n);
+    return s;
+}
+
+//
 // 切换到海峰五笔
 //
 
@@ -646,9 +699,47 @@ static void OpenChinese(ITfThreadMgr *threadMgr, TfClientId clientId)
     }
 }
 
+static HWND CreateFrontWindow()
+{
+    WNDCLASSW wc = {};
+    wc.lpfnWndProc = DefWindowProcW;
+    wc.hInstance = GetModuleHandleW(nullptr);
+    wc.lpszClassName = L"hfwb-typetest";
+    wc.hbrBackground = reinterpret_cast<HBRUSH>(COLOR_WINDOW + 1);
+    RegisterClassW(&wc);
+    HWND hwnd = CreateWindowExW(0, wc.lpszClassName, L"hfwb-typetest", WS_OVERLAPPEDWINDOW, 100, 100, 640, 360, nullptr, nullptr, wc.hInstance, nullptr);
+    ShowWindow(hwnd, SW_SHOWNORMAL);
+    for (int i = 0; i < 20 && GetForegroundWindow() != hwnd; i++)
+    {
+        // 系统不让后台程序抢前台；先按一下 Alt，就让了
+        SendStroke(VK_MENU, false, true);
+        SendStroke(VK_MENU, false, false);
+        SetForegroundWindow(hwnd);
+        Pump(100);
+    }
+    if (GetForegroundWindow() == hwnd)
+    {
+        return hwnd;
+    }
+    HWND front = GetForegroundWindow();
+    wchar_t cls[100] = {};
+    if (front)
+    {
+        GetClassNameW(front, cls, ARRAYSIZE(cls));
+    }
+    printf("取不到前台窗口，打字测不了。现在的前台：类 %s，标题 %s\n", Utf8(cls).c_str(), front ? Utf8(WindowText(front)).c_str() : "");
+    DestroyWindow(hwnd);
+    return nullptr;
+}
+
 static int TestDirect()
 {
-    HWND hwnd = CreateWindowExW(0, L"STATIC", L"hfwb-typetest", WS_OVERLAPPEDWINDOW, 100, 100, 600, 400, nullptr, nullptr, GetModuleHandleW(nullptr), nullptr);
+    HWND hwnd = CreateFrontWindow();
+    if (!hwnd)
+    {
+        return 2;
+    }
+    SetFocus(hwnd);
     ITfThreadMgrEx *threadMgr = nullptr;
     HRESULT hr = CoCreateInstance(CLSID_TF_ThreadMgr, nullptr, CLSCTX_INPROC_SERVER, IID_ITfThreadMgrEx, reinterpret_cast<void **>(&threadMgr));
     TfClientId clientId = TF_CLIENTID_NULL;
@@ -673,6 +764,12 @@ static int TestDirect()
     }
     if (SUCCEEDED(hr))
     {
+        ITfDocumentMgr *previous = nullptr;
+        threadMgr->AssociateFocus(hwnd, docMgr, &previous);
+        if (previous)
+        {
+            previous->Release();
+        }
         hr = threadMgr->SetFocus(docMgr);
     }
     if (FAILED(hr))
@@ -752,101 +849,19 @@ static int TestDirect()
     return 0;
 }
 
-//
-// 真的按键
-//
-
-static void SendStroke(UINT vk, bool extended, bool down)
-{
-    INPUT input = {};
-    input.type = INPUT_KEYBOARD;
-    input.ki.wVk = static_cast<WORD>(vk);
-    input.ki.wScan = static_cast<WORD>(MapVirtualKeyW(vk, MAPVK_VK_TO_VSC));
-    input.ki.dwFlags = (extended ? KEYEVENTF_EXTENDEDKEY : 0) | (down ? 0 : KEYEVENTF_KEYUP);
-    SendInput(1, &input, sizeof(input));
-}
-
-static void SendKeys(const std::vector<Key> &keys, void (*wait)(DWORD))
-{
-    for (const Key &key : keys)
-    {
-        if (key.vk == 0)
-        {
-            wait(500);
-            continue;
-        }
-        if (key.ctrl) SendStroke(VK_CONTROL, false, true);
-        if (key.shift) SendStroke(VK_SHIFT, false, true);
-        SendStroke(key.vk, key.extended, true);
-        wait(20);
-        SendStroke(key.vk, key.extended, false);
-        if (key.shift) SendStroke(VK_SHIFT, false, false);
-        if (key.ctrl) SendStroke(VK_CONTROL, false, false);
-        wait(40);
-    }
-}
-
-static void JustSleep(DWORD ms)
-{
-    Sleep(ms);
-}
-
-static std::wstring WindowText(HWND hwnd)
-{
-    int n = GetWindowTextLengthW(hwnd);
-    std::wstring s(n + 1, L'\0');
-    n = GetWindowTextW(hwnd, &s[0], n + 1);
-    s.resize(n);
-    return s;
-}
-
-static bool ComeForward(HWND hwnd)
-{
-    ShowWindow(hwnd, SW_SHOWNORMAL);
-    for (int i = 0; i < 20 && GetForegroundWindow() != hwnd; i++)
-    {
-        // 系统不让后台程序抢前台；先按一下 Alt，就让了
-        SendStroke(VK_MENU, false, true);
-        SendStroke(VK_MENU, false, false);
-        SetForegroundWindow(hwnd);
-        Pump(100);
-    }
-    return GetForegroundWindow() == hwnd;
-}
-
-static LRESULT CALLBACK WindowProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
-{
-    return DefWindowProcW(hwnd, message, wParam, lParam);
-}
-
 static int TestWindow()
 {
     LoadLibraryW(L"msftedit.dll");
-    WNDCLASSW wc = {};
-    wc.lpfnWndProc = WindowProc;
-    wc.hInstance = GetModuleHandleW(nullptr);
-    wc.lpszClassName = L"hfwb-typetest";
-    wc.hbrBackground = reinterpret_cast<HBRUSH>(COLOR_WINDOW + 1);
-    RegisterClassW(&wc);
-    HWND hwnd = CreateWindowExW(0, wc.lpszClassName, L"hfwb-typetest", WS_OVERLAPPEDWINDOW, 100, 100, 640, 360, nullptr, nullptr, wc.hInstance, nullptr);
-    struct { const char *name; HWND hwnd; } boxes[] = {
-        { "普通编辑框", CreateWindowExW(WS_EX_CLIENTEDGE, L"EDIT", L"", WS_CHILD | WS_VISIBLE | ES_AUTOHSCROLL, 10, 10, 600, 30, hwnd, nullptr, wc.hInstance, nullptr) },
-        { "RichEdit", CreateWindowExW(WS_EX_CLIENTEDGE, L"RICHEDIT50W", L"", WS_CHILD | WS_VISIBLE | ES_AUTOHSCROLL, 10, 60, 600, 40, hwnd, nullptr, wc.hInstance, nullptr) },
-    };
-    if (!ComeForward(hwnd))
+    HWND hwnd = CreateFrontWindow();
+    if (!hwnd)
     {
-        HWND front = GetForegroundWindow();
-        wchar_t cls[100] = {};
-        DWORD pid = 0;
-        if (front)
-        {
-            GetClassNameW(front, cls, ARRAYSIZE(cls));
-            GetWindowThreadProcessId(front, &pid);
-        }
-        printf("取不到前台窗口，真的按键测不了。现在的前台：%p，类 %s，标题 %s，进程 %lu\n", static_cast<void *>(front),
-               Utf8(cls).c_str(), front ? Utf8(WindowText(front)).c_str() : "", pid);
         return 2;
     }
+    HINSTANCE instance = GetModuleHandleW(nullptr);
+    struct { const char *name; HWND hwnd; } boxes[] = {
+        { "普通编辑框", CreateWindowExW(WS_EX_CLIENTEDGE, L"EDIT", L"", WS_CHILD | WS_VISIBLE | ES_AUTOHSCROLL, 10, 10, 600, 30, hwnd, nullptr, instance, nullptr) },
+        { "RichEdit", CreateWindowExW(WS_EX_CLIENTEDGE, L"RICHEDIT50W", L"", WS_CHILD | WS_VISIBLE | ES_AUTOHSCROLL, 10, 60, 600, 40, hwnd, nullptr, instance, nullptr) },
+    };
     HRESULT hr = ActivateHaifeng(TF_IPPMF_FORPROCESS);
     if (FAILED(hr))
     {

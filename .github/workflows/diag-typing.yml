@@ -5,24 +5,34 @@ on:
     branches: ['win-decimal-point']
     paths:
       - '.github/workflows/diag-typing.yml'
+      - '.github/diag/**'
 permissions:
   contents: read
 jobs:
-  released:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { os: windows-11-arm, arch: ARM64 }
-          - { os: windows-2025, arch: x64 }
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
+  typing:
+    runs-on: windows-2025
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@v4
-      - name: 编译打字测试
+        with: { path: new }
+      - uses: actions/checkout@v4
+        with: { path: old, ref: v10.0.1 }
+      - name: 编译（新旧两版，都带按键记录）
+        shell: pwsh
         run: |
-          cmake -S platforms/windows/tsf -B build/t -A ${{ matrix.arch }}
-          cmake --build build/t --config Release --target hfwb-typetest
+          $env:PYTHONUTF8 = '1'
+          cmake -S new/platforms/windows/tsf -B b/test -A x64
+          cmake --build b/test --config Release --target hfwb-typetest -- /v:q /nologo
+          foreach ($v in 'old', 'new') {
+            python new/.github/diag/trace.py $v
+            foreach ($a in @('x86', 'Win32'), @('x64', 'x64')) {
+              cmake -S $v/platforms/windows/tsf -B "b/$v-$($a[0])" -A $a[1] | Out-Null
+              cmake --build "b/$v-$($a[0])" --config Release --target HaifengWubi -- /v:q /nologo
+              New-Item -ItemType Directory -Force "dll/$v/$($a[0])" | Out-Null
+              Copy-Item "b/$v-$($a[0])/Release/HaifengWubi.dll" "dll/$v/$($a[0])/"
+            }
+          }
+          Get-ChildItem dll -Recurse -File | ForEach-Object { "$($_.FullName) $($_.Length)" }
       - name: 装正式版 10.0.1
         shell: pwsh
         run: |
@@ -30,31 +40,38 @@ jobs:
           $p = Start-Process .\setup.exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/SP-' -Wait -PassThru
           Write-Host "退出码 $($p.ExitCode)"
           Start-Sleep -Seconds 5
-      - name: 看看桌面
+          New-Item -ItemType Directory -Force C:\hfwb-trace | Out-Null
+      - name: 打字测试（正式版 10.0.1）
         shell: pwsh
         continue-on-error: true
         run: |
-          Add-Type -AssemblyName System.Drawing, System.Windows.Forms
-          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
-          Write-Host "屏幕 $($b.Width)x$($b.Height)，会话 $((Get-Process -Id $PID).SessionId)"
-          $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
-          [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen(0, 0, 0, 0, $bmp.Size)
-          $bmp.Save("$PWD\desktop.png")
-          Get-Process | Where-Object { $_.MainWindowHandle -ne 0 } | ForEach-Object { Write-Host "  $($_.ProcessName) “$($_.MainWindowTitle)”" }
-          Get-Process ctfmon, TextInputHost, explorer -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "  有 $($_.ProcessName)（会话 $($_.SessionId)）" }
+          b\test\Release\hfwb-typetest.exe
+          Write-Host "直接交键 退出码 $LASTEXITCODE"
+          b\test\Release\hfwb-typetest.exe window
+          Write-Host "真的按键 退出码 $LASTEXITCODE"
+          $global:LASTEXITCODE = 0
+      - name: 打字测试（改过的）
+        shell: pwsh
+        continue-on-error: true
+        run: |
+          $dst = "$env:ProgramFiles\HaifengWubi\x64\HaifengWubi.dll"
+          Rename-Item $dst 'HaifengWubi-release.dll'
+          Copy-Item dll\new\x64\HaifengWubi.dll $dst
+          b\test\Release\hfwb-typetest.exe
+          Write-Host "直接交键 退出码 $LASTEXITCODE"
+          b\test\Release\hfwb-typetest.exe window
+          Write-Host "真的按键 退出码 $LASTEXITCODE"
+          $global:LASTEXITCODE = 0
+      - name: WPS 表格
+        shell: pwsh
+        continue-on-error: true
+        timeout-minutes: 25
+        run: new\.github\diag\apps.ps1 "$PWD\dll\old" "$PWD\dll\new" "$PWD\b\test\Release\hfwb-typetest.exe"
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: desktop-${{ matrix.os }}
-          path: desktop.png
-      - name: 经 TSF 直接交键
-        shell: pwsh
-        continue-on-error: true
-        run: |
-          build\t\Release\hfwb-typetest.exe
-          Write-Host "退出码 $LASTEXITCODE"
-      - name: 真的按键（编辑框、RichEdit）
-        shell: pwsh
-        continue-on-error: true
-        run: |
-          build\t\Release\hfwb-typetest.exe window
-          Write-Host "退出码 $LASTEXITCODE"
+          name: diag
+          path: |
+            shots
+            trace
+            *.xlsx

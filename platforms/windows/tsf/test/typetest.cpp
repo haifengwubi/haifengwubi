@@ -187,14 +187,24 @@ static const Case kCases[] = {
     { L"{SHIFT}abc,.{SHIFT}g ",                 L"abc,.一",    "单按 Shift 切换中英文" },
     { L"{CAPS}abc{CAPS}g ",                     L"ABC一",      "大写锁定时，字母直接出大写英文" },
     { L"{CAPS}aBc,{CAPS}",                      L"AbC，",      "大写锁定时，按着 Shift 出小写，标点照旧" },
-    { L"iOS",                                   L"iOS",        "不满四码接着打大写字母，连成一串" },
-    { L"macOS",                                 L"macOS",      "没有候选的也连成一串" },
-    { L"m{CAPS}rna{CAPS}g ",                    L"mRNA一",     "用大写锁定打也一样" },
-    { L"iPgg ",                                 L"iP五",       "大写字母后面的小写字母仍是编码" },
-    { L"iPhone{ENTER}",                         L"iPhone",     "大写字母后面的小写字母，按回车原样上屏" },
-    { L"xtgxC",                                 L"维生素C",    "打满四码接着打大写字母，先上屏首选" },
-    { L"xtgx{CAPS}c{CAPS}",                     L"维生素C",    "用大写锁定打也一样" },
-    { L"aabqG",                                 L"aabqG",      "打满四码、没有候选的，编码字母原样上屏" },
+    { L"iOS g ",                                L"iOS一",      "打着编码按大写字母，转成英文接着打，空格整串上屏" },
+    { L"iPhone g ",                             L"iPhone一",   "英文串大小写、长短不限" },
+    { L"Python g ",                             L"Python一",   "大写字母开头的也一样" },
+    { L"macOS{ENTER}g ",                        L"macOS一",    "回车也是整串上屏" },
+    { L"iPhone15",                              L"iPhone15",   "按数字，先把整串上屏" },
+    { L"iOS{K1}{K7}{K.}{K2}",                   L"iOS17.2",    "按小键盘的数字也一样" },
+    { L"GPT4.5",                                L"GPT4.5",     "英文串后面打小数" },
+    { L"Word,g ",                               L"Word，一",   "按标点，先把整串上屏" },
+    { L"Wi-Fi g ",                              L"Wi-Fi一",    "按减号，先把整串上屏" },
+    { L"gO{BS} ",                               L"一",         "大写字母删完了，又回到编码" },
+    { L"aabqG{BS}{BS}{BS}{BS}{BS}g ",           L"一",         "回到没有候选的编码，再一直删到空" },
+    { L"G{BS}g ",                               L"一",         "英文串删到空" },
+    { L"iPhone{ESC}g ",                         L"一",         "Esc 清除整串" },
+    { L"iPad{SHIFT}pro{SHIFT}g ",               L"iPadpro一",  "单按 Shift，整串上屏，再切换" },
+    { L"m{CAPS}rna{CAPS}g ",                    L"mRNA一",     "大写锁定时，编码字母原样上屏，字母直接出" },
+    { L"xtgxC g ",                              L"维生素C一",  "打满四码接着打大写字母，先上屏首选，字母另起一串" },
+    { L"xtgx{CAPS}c{CAPS}g ",                   L"维生素C一",  "用大写锁定打也一样" },
+    { L"aabqG g ",                              L"aabqG一",    "打满四码、没有候选的，编码字母并进英文串" },
     { L"19.6",                                  L"19.6",       "数字后的句点出小数点" },
     { L"{K1}{K9}{K.}{K6}",                      L"19.6",       "小键盘的数字、小数点" },
     { L"{K.}{K5}",                              L".5",         "小键盘的小数点打头" },
@@ -225,7 +235,27 @@ static const struct { const wchar_t *keys; const wchar_t *chinese; const wchar_t
     { L"{K/}", L"/", L"/" }, { L"{K*}", L"*", L"*" }, { L"{K-}", L"-", L"-" }, { L"{K+}", L"+", L"+" }, { L"{K.}", L".", L"." },
 };
 
+// 改了设置再打
+static const struct { const wchar_t *setting; DWORD value; Case c; } kSettingCases[] = {
+    { L"WildcardZ", 0,         { L"g z{BS}g ",                    L"一一",        "关掉 Z 键万能查询，z 没有候选" } },
+    { L"TopCommit", 0,         { L"xtgxC g ",                     L"xtgxC一",     "关掉第五码顶字，满四码的编码字母也并进英文串" } },
+    { L"EnterClears", 1,       { L"g{ENTER}iPhone{ENTER}g ",      L"iPhone一",    "回车设成清除编码，英文串仍然上屏" } },
+    { L"SwitchCommitsCode", 0, { L"g{SHIFT}a{SHIFT}iPad{SHIFT}{SHIFT}g ", L"aiPad一", "切换时设成清除编码，英文串仍然上屏" } },
+};
+
 // 逐项打字。type 清空文字、照着按键、交回上屏的字
+template <class Type>
+static void RunCase(Type type, const Case &c)
+{
+    std::vector<Key> keys;
+    std::wstring got = ParseKeys(c.keys, &keys) ? type(keys) : L"（看不懂的按键）";
+    if (!Interrupted())
+    {
+        Report(got == c.expect, std::string(c.what) + "：" + Utf8(c.keys) + " 出“" + Utf8(got) + "”"
+            + (got == c.expect ? "" : "，应该是“" + Utf8(c.expect) + "”"));
+    }
+}
+
 template <class Type>
 static void RunCases(Type type, bool isRealKeys, bool isHalfWidth)
 {
@@ -237,14 +267,11 @@ static void RunCases(Type type, bool isRealKeys, bool isHalfWidth)
             {
                 continue;   // 直接交键时，系统认不出 Shift+空格 这样的组合键
             }
-            std::vector<Key> keys;
-            std::wstring got = ParseKeys(c.keys, &keys) ? type(keys) : L"（看不懂的按键）";
+            RunCase(type, c);
             if (Interrupted())
             {
                 return;
             }
-            Report(got == c.expect, std::string(c.what) + "：" + Utf8(c.keys) + " 出“" + Utf8(got) + "”"
-                + (got == c.expect ? "" : "，应该是“" + Utf8(c.expect) + "”"));
         }
     }
     int wrong = 0;
@@ -268,36 +295,51 @@ static void RunCases(Type type, bool isRealKeys, bool isHalfWidth)
         + (wrong ? "，不对的有 " + std::to_string(wrong) + " 种" : "，都是先上屏首选再出符号"));
 }
 
-// 标点设成半角或全角，用完放回原来的设置。输入法至多每秒重读一次设置
-class HalfWidthPunctuation
+// 改一项设置，用完放回原来的。输入法至多每秒重读一次设置
+class Setting
 {
 public:
-    explicit HalfWidthPunctuation(DWORD value)
+    Setting(const wchar_t *name, DWORD value) : _name(name)
     {
         DWORD size = sizeof(_previous);
-        _hadPrevious = RegGetValueW(HKEY_CURRENT_USER, kPath, kName, RRF_RT_REG_DWORD, nullptr, &_previous, &size) == ERROR_SUCCESS;
-        RegSetKeyValueW(HKEY_CURRENT_USER, kPath, kName, REG_DWORD, &value, sizeof(value));
+        _hadPrevious = RegGetValueW(HKEY_CURRENT_USER, kPath, _name, RRF_RT_REG_DWORD, nullptr, &_previous, &size) == ERROR_SUCCESS;
+        RegSetKeyValueW(HKEY_CURRENT_USER, kPath, _name, REG_DWORD, &value, sizeof(value));
         Pump(1500);
     }
-    ~HalfWidthPunctuation()
+    ~Setting()
     {
         if (_hadPrevious)
         {
-            RegSetKeyValueW(HKEY_CURRENT_USER, kPath, kName, REG_DWORD, &_previous, sizeof(_previous));
+            RegSetKeyValueW(HKEY_CURRENT_USER, kPath, _name, REG_DWORD, &_previous, sizeof(_previous));
         }
         else
         {
-            RegDeleteKeyValueW(HKEY_CURRENT_USER, kPath, kName);
+            RegDeleteKeyValueW(HKEY_CURRENT_USER, kPath, _name);
         }
         Pump(1500);
     }
 
 private:
     static constexpr const wchar_t *kPath = L"Software\\HaifengWubi";
-    static constexpr const wchar_t *kName = L"HalfWidthPunctuation";
+    const wchar_t *_name;
     DWORD _previous = 0;
     bool _hadPrevious = false;
 };
+
+template <class Type>
+static void RunSettingCases(Type type)
+{
+    printf("----- 改了设置再打 -----\n");
+    for (const auto &s : kSettingCases)
+    {
+        if (Interrupted())
+        {
+            return;
+        }
+        Setting setting(s.setting, s.value);
+        RunCase(type, s.c);
+    }
+}
 
 //
 // 自己处理文字的软件（ITextStoreACP），文字都在内存里
@@ -881,14 +923,19 @@ static int TestDirect()
         }
         printf("----- 软件交键的办法：%s -----\n", route.name);
         DirectTyper typer(keystrokes, &store, route.route);
-        RunCases([&](const std::vector<Key> &keys)
+        auto type = [&](const std::vector<Key> &keys)
         {
             typer.Type(std::vector<Key>{ Key{ VK_ESCAPE, false, false }, Key{ VK_LEFT, false, true } });    // 每项从头开始
             store.Replace(0, static_cast<LONG>(store.text.size()), L"");
             typer.Type(keys);
             Pump(10);
             return store.text;
-        }, false, false);
+        };
+        RunCases(type, false, false);
+        if (route.route == ROUTE_CONTRACT)
+        {
+            RunSettingCases(type);
+        }
     }
     bool isInterrupted = Interrupted();
 
@@ -929,7 +976,7 @@ static int TestWindow()
     Pump(1000);
     for (int isHalfWidth = 0; isHalfWidth < 2; isHalfWidth++)
     {
-        HalfWidthPunctuation setting(isHalfWidth);
+        Setting setting(L"HalfWidthPunctuation", isHalfWidth);
         for (const auto &box : boxes)
         {
             if (Interrupted())
@@ -944,14 +991,19 @@ static int TestWindow()
             }
             SetFocus(box.hwnd);
             Pump(300);
-            RunCases([&](const std::vector<Key> &keys)
+            auto type = [&](const std::vector<Key> &keys)
             {
                 SendKeys(std::vector<Key>{ Key{ VK_ESCAPE, false, false }, Key{ VK_LEFT, false, true } });     // 每项从头开始
                 SetWindowTextW(box.hwnd, L"");
                 SendKeys(keys);
                 Pump(60);
                 return WindowText(box.hwnd);
-            }, true, isHalfWidth != 0);
+            };
+            RunCases(type, true, isHalfWidth != 0);
+            if (!isHalfWidth)
+            {
+                RunSettingCases(type);
+            }
         }
     }
     bool isInterrupted = Interrupted();

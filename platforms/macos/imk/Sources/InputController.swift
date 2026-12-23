@@ -10,7 +10,13 @@
 //   Esc          清除编码
 //   单按 Shift   中英文切换（可改为单按 Control 或不用）
 //   标点         中文标点；数字后的句号、逗号、冒号保持英文，小键盘的小数点一律出小数点
-//   大写字母     原样交给程序；正打着编码的，打满四码、有候选的先上屏首选，否则编码字母原样上屏，与它连成一串
+//   大写字母     转成英文接着打，见下；大写锁定时打的，直接出
+// 英文串：按着 Shift 打一个大写字母，就转成英文接着打，大小写、长短不限，如 iPhone、Python，不列候选。
+//   空格、回车   整串原样上屏，不另出空格、不换行
+//   数字、标点、符号  先把整串上屏，再照常出这个字符
+//   退格         删最后一个字母；大写字母删完了，又回到编码
+//   Esc          清除整串
+//   正打着编码的，不满四码或者没有候选，编码字母并进这一串；打满四码、有候选的，先上屏首选，字母另起一串，如“维生素C”。
 // 五笔方案（86、98）和词库（无词库、小词库、中词库、大词库）在设置里选。
 // 可选：分号、引号选第二、三个候选；四码空码自动清除、提示音；逐码提示；字符集；自定义短语；联想词语。
 // 联想词语列出时：数字键或空格选用，Esc 收起，回车收起后照常换行，接着打字也会收起。
@@ -40,6 +46,7 @@ final class HFInputController: IMKInputController {
     private var page = 0
     private var highlight = 0
     private var english = false
+    private var typingEnglish = false   // 正在打英文串，字母也放在 code 里
     private var heldModifier: NSEvent.ModifierFlags?
     private var modifierUsed = false
     private var afterDigit = false
@@ -138,11 +145,12 @@ final class HFInputController: IMKInputController {
 
         // 带 Command、Control、Option 的组合键交给程序处理。
         if !event.modifierFlags.intersection([.command, .control, .option]).isEmpty {
-            if !code.isEmpty { commitHighlighted(client) }
+            if typingEnglish { insert(code, client) } else if !code.isEmpty { commitHighlighted(client) }
             closeAssociations()
             return false
         }
         if english { return false }
+        if typingEnglish, let handled = handleEnglishKey(event, client) { return handled }
 
         if showingAssociations, let handled = handleAssociationKey(event, client) {
             return handled
@@ -210,6 +218,9 @@ final class HFInputController: IMKInputController {
             typeLetter(ch, client)
             return true
         }
+        if ch.isLetter {
+            return typeCapital(ch, client, capsLock: event.modifierFlags.contains(.capsLock))
+        }
         if let digit = ch.wholeNumberValue {
             guard !code.isEmpty else {
                 afterDigit = true
@@ -237,16 +248,8 @@ final class HFInputController: IMKInputController {
             insert(mark, client)
             return true
         }
-        // 大写字母和其余符号原样交给程序；有未上屏的编码时先上屏高亮的候选。
-        // 按的是大写字母，而编码不满四码或者没有候选的，多半是大小写混着的英文串：编码字母原样上屏，与它连成一串，
-        // 如 iOS、mRNA。打满四码、有候选的，同第五码顶字一样，先上屏高亮的候选，如“维生素C”。
-        if !code.isEmpty {
-            if ch.isLetter, highlightedIndex == nil || code.count < 4 || !settings.topCommitFifth {
-                insert(code, client)
-            } else {
-                commitHighlighted(client)
-            }
-        }
+        // 其余符号原样交给程序；有未上屏的编码时先上屏高亮的候选
+        if !code.isEmpty { commitHighlighted(client) }
         return false
     }
 
@@ -271,6 +274,66 @@ final class HFInputController: IMKInputController {
         } else {
             modifierUsed = true // 与其他修饰键同按，不算单按
         }
+    }
+
+    // MARK: 英文串
+
+    /// 打了一个大写字母。返回 false 表示这个字母由程序自己出。
+    private func typeCapital(_ letter: Character, _ client: IMKTextInput, capsLock: Bool) -> Bool {
+        closeAssociations()
+        // 打满四码、有候选的，同第五码顶字一样，先上屏高亮的候选
+        if code.count >= 4, highlightedIndex != nil, settings.topCommitFifth { commitHighlighted(client) }
+        if capsLock {
+            if !code.isEmpty { insert(code, client) }
+            return false
+        }
+        if code.isEmpty { version = settings.scheme }
+        code.append(letter)
+        typingEnglish = true
+        showEnglish(client)
+        return true
+    }
+
+    /// 打着英文串时的按键。返回 nil 表示整串已经上屏，这个键照常处理。
+    private func handleEnglishKey(_ event: NSEvent, _ client: IMKTextInput) -> Bool? {
+        switch event.keyCode {
+        case 49, 36, 76: // 空格、回车
+            insert(code, client)
+            return true
+        case 53: // Esc
+            discard(client)
+            return true
+        case 51: // 退格
+            code.removeLast()
+            if code.isEmpty {
+                discard(client)
+            } else if code.contains(where: { $0.isUppercase }) {
+                showEnglish(client)
+            } else {
+                typingEnglish = false
+                lookUp(client)
+            }
+            return true
+        case 115, 116, 119, 121, 123, 124, 125, 126: // Home、PageUp、End、PageDown 和方向键，不理会
+            return true
+        default:
+            break
+        }
+        if let characters = event.characters, characters.count == 1, let ch = characters.first, ch.isASCII, ch.isLetter {
+            code.append(ch)
+            showEnglish(client)
+            return true
+        }
+        insert(code, client)
+        return nil
+    }
+
+    private func showEnglish(_ client: IMKTextInput) {
+        items = []
+        page = 0
+        highlight = 0
+        showMarkedText(client)
+        Self.panel.hide()
     }
 
     // MARK: 编码与候选
@@ -362,13 +425,17 @@ final class HFInputController: IMKInputController {
         showComposition(client)
     }
 
-    private func showComposition(_ client: IMKTextInput) {
+    private func showMarkedText(_ client: IMKTextInput) {
         let marked = NSAttributedString(string: code, attributes: [
             .underlineStyle: NSUnderlineStyle.single.rawValue,
         ])
         client.setMarkedText(marked,
                              selectionRange: NSRange(location: code.utf16.count, length: 0),
                              replacementRange: NSRange(location: NSNotFound, length: NSNotFound))
+    }
+
+    private func showComposition(_ client: IMKTextInput) {
+        showMarkedText(client)
         Self.panel.show(items: pageItems.map { PanelItem(text: $0.text, hint: $0.hint) }, highlight: highlight,
                         hasPrevious: page > 0, hasNext: page + 1 < pageCount, at: caretRect(client))
     }
@@ -402,16 +469,15 @@ final class HFInputController: IMKInputController {
     }
 
     private func discard(_ client: IMKTextInput) {
-        if !code.isEmpty {
-            client.setMarkedText("",
-                                 selectionRange: NSRange(location: 0, length: 0),
-                                 replacementRange: NSRange(location: NSNotFound, length: NSNotFound))
-        }
+        client.setMarkedText("",
+                             selectionRange: NSRange(location: 0, length: 0),
+                             replacementRange: NSRange(location: NSNotFound, length: NSNotFound))
         reset()
     }
 
     private func reset() {
         code = ""
+        typingEnglish = false
         items = []
         page = 0
         highlight = 0
@@ -421,7 +487,7 @@ final class HFInputController: IMKInputController {
 
     private func toggleEnglish(_ client: IMKTextInput) {
         if !code.isEmpty {
-            if settings.switchCommitsCode { insert(code, client) } else { discard(client) }
+            if typingEnglish || settings.switchCommitsCode { insert(code, client) } else { discard(client) }
         }
         closeAssociations()
         english.toggle()

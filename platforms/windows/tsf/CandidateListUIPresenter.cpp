@@ -901,6 +901,11 @@ void CCandidateListUIPresenter::SetPageIndexWithScrollInfo(_In_ CSampleImeArray<
 
 void CCandidateListUIPresenter::_ClearList()
 {
+    // 海峰五笔：候选窗没有开成或者已经收起的，没有东西可清
+    if (_pCandidateWnd == nullptr)
+    {
+        return;
+    }
     _pCandidateWnd->_ClearList();
     _pCandidateWnd->_InvalidateRect();
 }
@@ -930,6 +935,11 @@ void CCandidateListUIPresenter::_SetFillColor(HBRUSH hBrush)
 
 DWORD_PTR CCandidateListUIPresenter::_GetSelectedCandidateString(_Outptr_result_maybenull_ const WCHAR **ppwchCandidateString)
 {
+    if (_pCandidateWnd == nullptr)
+    {
+        *ppwchCandidateString = nullptr;
+        return 0;
+    }
     return _pCandidateWnd->_GetSelectedCandidateString(ppwchCandidateString);
 }
 

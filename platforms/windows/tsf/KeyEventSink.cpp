@@ -143,8 +143,47 @@ BOOL CSampleIME::_IsKeyEaten(_In_ ITfContext *pContext, UINT codeIn, _Out_ UINT 
     CCompositionProcessorEngine *pCompositionProcessorEngine;
     pCompositionProcessorEngine = _pCompositionProcessorEngine;
 
-    // 海峰五笔：正在打编码（不算列着联想词语的时候）
+    // 海峰五笔：正在打编码（不算列着联想词语的时候），或者正在打英文串
     BOOL isTypingCode = _IsComposing() && (_candidateMode == CANDIDATE_NONE || _candidateMode == CANDIDATE_INCREMENTAL);
+    BOOL isTypingEnglish = isTypingCode && pCompositionProcessorEngine->IsTypingEnglish();
+    BOOL isPlainKey = !IsKeyDown(VK_CONTROL) && !IsKeyDown(VK_MENU);
+
+    //
+    // 海峰五笔：英文串，见 _HandleEnglishInput。按着 Shift 打一个大写字母就转成英文，全角状态下和大写锁定时不转；
+    // 转了以后，字母接着往下打，空格、回车整串原样上屏，方向键和翻页键不理会，别的键照常往下判断
+    //
+    BOOL isCapital = (wch >= L'A' && wch <= L'Z');
+    if (isPlainKey && (isTypingEnglish ? (isCapital || (wch >= L'a' && wch <= L'z'))
+                                       : (isCapital && !isDoubleSingleByte && !(GetKeyState(VK_CAPITAL) & 1))))
+    {
+        if (pKeyState)
+        {
+            pKeyState->Category = CATEGORY_COMPOSING;
+            pKeyState->Function = FUNCTION_ENGLISH;
+        }
+        return TRUE;
+    }
+    if (isTypingEnglish)
+    {
+        KEYSTROKE_FUNCTION function = FUNCTION_NONE;
+        switch (codeIn)
+        {
+        case VK_SPACE:
+        case VK_RETURN: function = FUNCTION_FINALIZE_TEXTSTORE; break;
+        case VK_ESCAPE: function = FUNCTION_CANCEL; break;
+        case VK_BACK:   function = FUNCTION_BACKSPACE; break;
+        }
+        BOOL isMoving = codeIn >= VK_PRIOR && codeIn <= VK_DOWN;    // PageUp、PageDown、End、Home 和四个方向键
+        if (function != FUNCTION_NONE || isMoving)
+        {
+            if (pKeyState)
+            {
+                pKeyState->Category = isMoving ? CATEGORY_NONE : CATEGORY_COMPOSING;
+                pKeyState->Function = function;
+            }
+            return TRUE;
+        }
+    }
 
     if (isOpen)
     {
@@ -153,8 +192,8 @@ BOOL CSampleIME::_IsKeyEaten(_In_ ITfContext *pContext, UINT codeIn, _Out_ UINT 
         //
         // eat only keys that CKeyHandlerEditSession can handles.
         //
-        // 海峰五笔：打编码时，数字键、减号、等号上面的符号是标点，不选候选、不翻页。
-        if (!(isTypingCode && IsUpperSymbol(codeIn, wch))
+        // 海峰五笔：打编码时，数字键、减号、等号上面的符号是标点，不选候选、不翻页；打英文串时，这些键上的都不是。
+        if (!(isTypingCode && IsUpperSymbol(codeIn, wch)) && !(isTypingEnglish && wch > L' ' && wch < 0x7F)
             && pCompositionProcessorEngine->IsVirtualKeyNeed(*pCodeOut, pwch, _IsComposing(), _candidateMode, _isCandidateWithWildcard, pKeyState))
         {
             return TRUE;
@@ -197,16 +236,16 @@ BOOL CSampleIME::_IsKeyEaten(_In_ ITfContext *pContext, UINT codeIn, _Out_ UINT 
     }
 
     //
-    // 海峰五笔：打编码时按了别的字符——没有中文形式的符号、大写字母，或者标点设成了半角：了结打着的编码，再原样出这个字符。
-    // 数字键走到这里，是本页没有那么多候选，不理会。
+    // 海峰五笔：打编码时按了别的字符——没有中文形式的符号、大写锁定时的字母，或者标点设成了半角：了结打着的编码，
+    // 再原样出这个字符。打编码时数字键走到这里，是本页没有那么多候选，不理会；打英文串时照样出。
     //
-    if (isTypingCode && wch > L' ' && wch < 0x7F && !IsKeyDown(VK_CONTROL) && !IsKeyDown(VK_MENU))
+    if (isTypingCode && wch > L' ' && wch < 0x7F && isPlainKey)
     {
-        BOOL isDigit = (wch >= L'0' && wch <= L'9');
+        BOOL isIgnored = (wch >= L'0' && wch <= L'9') && !isTypingEnglish;
         if (pKeyState)
         {
-            pKeyState->Category = isDigit ? CATEGORY_NONE : CATEGORY_COMPOSING;
-            pKeyState->Function = isDigit ? FUNCTION_NONE : FUNCTION_ASCII;
+            pKeyState->Category = isIgnored ? CATEGORY_NONE : CATEGORY_COMPOSING;
+            pKeyState->Function = isIgnored ? FUNCTION_NONE : FUNCTION_ASCII;
         }
         return TRUE;
     }
@@ -234,7 +273,7 @@ BOOL CSampleIME::_IsKeyEaten(_In_ ITfContext *pContext, UINT codeIn, _Out_ UINT 
 //
 // _NoteTypedKey
 //
-// 海峰五笔：判断完一个按下的键收不收以后，记下它打出去的是不是数字。
+// 海峰五笔：判断完一个按下的键收不收以后，记下它打出去的是不是数字。收了、又原样出这个字符的，也算。
 //----------------------------------------------------------------------------
 
 void CSampleIME::_NoteTypedKey(UINT code, WCHAR wch, BOOL isEaten)
@@ -374,7 +413,8 @@ STDAPI CSampleIME::OnTestKeyDown(ITfContext *pContext, WPARAM wParam, LPARAM lPa
     WCHAR wch = '\0';
     UINT code = 0;
     *pIsEaten = _IsKeyEaten(pContext, (UINT)wParam, &code, &wch, &KeystrokeState);
-    _NoteTypedKey((UINT)wParam, wch, *pIsEaten);    // 说了不收，就不会再到 OnKeyDown，所以在这里也要记
+    // 说了不收，就不会再到 OnKeyDown，所以在这里也要记
+    _NoteTypedKey((UINT)wParam, wch, *pIsEaten && KeystrokeState.Function != FUNCTION_ASCII);
 
     if (KeystrokeState.Category == CATEGORY_INVOKE_COMPOSITION_EDIT_SESSION)
     {
@@ -407,7 +447,7 @@ STDAPI CSampleIME::OnKeyDown(ITfContext *pContext, WPARAM wParam, LPARAM lParam,
     UINT code = 0;
 
     *pIsEaten = _IsKeyEaten(pContext, (UINT)wParam, &code, &wch, &KeystrokeState);
-    _NoteTypedKey((UINT)wParam, wch, *pIsEaten);
+    _NoteTypedKey((UINT)wParam, wch, *pIsEaten && KeystrokeState.Function != FUNCTION_ASCII);
 
     if (*pIsEaten)
     {
@@ -499,14 +539,15 @@ STDAPI CSampleIME::OnPreservedKey(ITfContext *pContext, REFGUID rguid, BOOL *pIs
     CCompositionProcessorEngine *pCompositionProcessorEngine;
     pCompositionProcessorEngine = _pCompositionProcessorEngine;
 
-    // 海峰五笔：切换中英文时，已打的编码按设置作为字母上屏或清除；列着联想词语时刚选的字词照原样上屏
+    // 海峰五笔：切换中英文时，已打的编码按设置作为字母上屏或清除；英文串，列着联想词语时刚选的字词，都照原样上屏
     if (pContext && _IsComposing() && pCompositionProcessorEngine->IsImeModeToggleKey(rguid))
     {
         HfwbSettings settings;
         HfwbSettingsGet(&settings);
         _KEYSTROKE_STATE keyState;
         keyState.Category = CATEGORY_COMPOSING;
-        keyState.Function = (settings.switchCommitsCode || _candidateMode == CANDIDATE_WITH_NEXT_COMPOSITION) ? FUNCTION_FINALIZE_TEXTSTORE : FUNCTION_CANCEL;
+        keyState.Function = (settings.switchCommitsCode || pCompositionProcessorEngine->IsTypingEnglish()
+                             || _candidateMode == CANDIDATE_WITH_NEXT_COMPOSITION) ? FUNCTION_FINALIZE_TEXTSTORE : FUNCTION_CANCEL;
         _InvokeKeyHandler(pContext, 0, 0, 0, keyState);
     }
 

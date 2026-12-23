@@ -258,6 +258,19 @@ HRESULT CSampleIME::_HandleCompositionInputWorker(_In_ CCompositionProcessorEngi
         }
     }
 
+    // 海峰五笔：英文串不列候选，原来列着的收起来
+    if (pCompositionProcessorEngine->IsTypingEnglish())
+    {
+        _incrementalCandidateCount = 0;
+        if (_pCandidateListUIPresenter)
+        {
+            _pCandidateListUIPresenter->_EndCandidateList();
+        }
+        _candidateMode = CANDIDATE_NONE;
+        _isCandidateWithWildcard = FALSE;
+        return hr;
+    }
+
     //
     // Get candidate string from composition processor engine
     //
@@ -275,12 +288,13 @@ HRESULT CSampleIME::_HandleCompositionInputWorker(_In_ CCompositionProcessorEngi
             _pCandidateListUIPresenter->_SetText(&candidateList, TRUE);
         }
     }
-    else if (_pCandidateListUIPresenter)
+    else if (_pCandidateListUIPresenter && _candidateMode == CANDIDATE_INCREMENTAL)
     {
         _pCandidateListUIPresenter->_ClearList();
     }
-    else if (readingStrings.Count() && isWildcardIncluded)
+    else if (readingStrings.Count())
     {
+        // 海峰五笔：候选窗还没有出来或者已经收起的，也开一个空的（空的不显示），往后的按键才照打编码的办法处理
         hr = _CreateAndStartCandidate(pCompositionProcessorEngine, ec, pContext);
         if (SUCCEEDED(hr))
         {
@@ -549,8 +563,8 @@ HRESULT CSampleIME::_HandleCompositionPunctuation(TfEditCookie ec, _In_ ITfConte
 {
     // 海峰五笔：正在打编码时，先上屏首选（空码则清除编码），结束输入状态，再出标点；按字母另有办法，见下。
     // isKeptAscii 为真时不换成中文标点，原样出这个字符（全角状态下出全角的）。
-    // 列着联想词语时，刚选的字词照原样上屏。
-    if (_IsComposing() && _candidateMode == CANDIDATE_WITH_NEXT_COMPOSITION)
+    // 正在打英文串，或者列着联想词语，都照原样上屏。
+    if (_IsComposing() && (_candidateMode == CANDIDATE_WITH_NEXT_COMPOSITION || _pCompositionProcessorEngine->IsTypingEnglish()))
     {
         _HandleComplete(ec, pContext);
     }
@@ -563,8 +577,8 @@ HRESULT CSampleIME::_HandleCompositionPunctuation(TfEditCookie ec, _In_ ITfConte
             selectedLen = _pCandidateListUIPresenter->_GetSelectedCandidateString(&pwchSelected);
         }
 
-        // 按的是英文字母（按着 Shift 或大写锁定打的）：打满四码、有候选的，同第五码顶字一样，先上屏首选，如“维生素C”；
-        // 不满四码或者没有候选的，多半是大小写混着的英文串，编码字母原样上屏，与它连成一串，如 iOS、mRNA。
+        // 按的是英文字母（大写锁定时打的；按着 Shift 打的，见 _HandleEnglishInput）：打满四码、有候选的，
+        // 同第五码顶字一样，先上屏首选，如“维生素C”；不满四码或者没有候选的，编码字母原样上屏，与它连成一串，如 mRNA。
         BOOL isLetter = isKeptAscii && ((wch >= L'A' && wch <= L'Z') || (wch >= L'a' && wch <= L'z'));
         HfwbSettings settings;
         HfwbSettingsGet(&settings);
@@ -617,6 +631,70 @@ HRESULT CSampleIME::_HandleCompositionPunctuation(TfEditCookie ec, _In_ ITfConte
 
     _HandleCancel(ec, pContext);
     return S_OK;
+}
+
+//+---------------------------------------------------------------------------
+//
+// _HandleEnglishInput
+//
+// 海峰五笔：英文串。按着 Shift 打一个大写字母，就转成英文接着打：大小写、长短不限，如 iPhone、Python，不列候选。
+// 空格、回车把整串原样上屏，数字、标点、符号先把整串上屏再照常出，见 _IsKeyEaten。
+// 正打着编码的，不满四码或者没有候选，编码字母并进这一串；打满四码、有候选的，同第五码顶字一样，先上屏首选，
+// 字母另起一串，如“维生素C”。
+//
+//----------------------------------------------------------------------------
+
+HRESULT CSampleIME::_HandleEnglishInput(TfEditCookie ec, _In_ ITfContext *pContext, WCHAR wch)
+{
+    if (_IsComposing() && _candidateMode == CANDIDATE_WITH_NEXT_COMPOSITION)
+    {
+        _HandleComplete(ec, pContext);      // 列着联想词语，刚选的字词照原样上屏
+    }
+    else if (_IsComposing() && _pCandidateListUIPresenter && _candidateMode == CANDIDATE_INCREMENTAL
+             && _pCompositionProcessorEngine->GetVirtualKeyLength() >= 4)
+    {
+        HfwbSettings settings;
+        HfwbSettingsGet(&settings);
+        const WCHAR *pwchSelected = nullptr;
+        if (settings.topCommit && _pCandidateListUIPresenter->_GetSelectedCandidateString(&pwchSelected))
+        {
+            _HandleCandidateFinalize(ec, pContext);
+        }
+    }
+
+    if (!_IsComposing())
+    {
+        _DeleteCandidateList(FALSE, pContext);
+        _StartComposition(pContext);
+        if (!_IsComposing())
+        {
+            return S_FALSE;
+        }
+    }
+
+    // 插入点已经不在这一串里的，不接
+    TF_SELECTION tfSelection;
+    ULONG fetched = 0;
+    if (pContext->GetSelection(ec, TF_DEFAULT_SELECTION, 1, &tfSelection, &fetched) != S_OK || fetched != 1)
+    {
+        return S_FALSE;
+    }
+    BOOL isCovered = TRUE;
+    ITfRange *pRangeComposition = nullptr;
+    if (SUCCEEDED(_pComposition->GetRange(&pRangeComposition)))
+    {
+        isCovered = _IsRangeCovered(ec, tfSelection.range, pRangeComposition);
+        pRangeComposition->Release();
+    }
+    tfSelection.range->Release();
+    if (!isCovered)
+    {
+        return S_OK;
+    }
+
+    _pCompositionProcessorEngine->AddVirtualKey(wch);
+    _pCompositionProcessorEngine->SetTypingEnglish();
+    return _HandleCompositionInputWorker(_pCompositionProcessorEngine, ec, pContext);
 }
 
 //+---------------------------------------------------------------------------

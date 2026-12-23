@@ -269,6 +269,15 @@ void CCompositionProcessorEngine::RemoveVirtualKey(DWORD_PTR dwIndex)
     }
 
     _keystrokeBuffer.Set(_keystrokeBuffer.Get(), srgKeystrokeBufLen - 1);
+
+    // 海峰五笔：英文串里的大写字母删完了，又回到编码
+    BOOL hasCapital = FALSE;
+    for (DWORD_PTR i = 0; i + 1 < srgKeystrokeBufLen; i++)
+    {
+        WCHAR wch = _keystrokeBuffer.Get()[i];
+        hasCapital = hasCapital || (wch >= L'A' && wch <= L'Z');
+    }
+    _isTypingEnglish = _isTypingEnglish && hasCapital;
 }
 
 //+---------------------------------------------------------------------------
@@ -283,6 +292,7 @@ void CCompositionProcessorEngine::RemoveVirtualKey(DWORD_PTR dwIndex)
 
 void CCompositionProcessorEngine::PurgeVirtualKey()
 {
+    _isTypingEnglish = FALSE;
     if (_keystrokeBuffer.Get())
     {
         delete [] _keystrokeBuffer.Get();

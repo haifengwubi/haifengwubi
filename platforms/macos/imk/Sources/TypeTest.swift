@@ -63,7 +63,7 @@ private let keypad: [Character: UInt16] = [
     ".": 65, "0": 82, "1": 83, "2": 84, "3": 85, "4": 86, "5": 87, "6": 88, "7": 89, "8": 91, "9": 92,
 ]
 
-/// 打一串键，交回文章里的字。
+/// 打一串键，交回文章里的字；还有没上屏的，放在 [ ] 里接在后面。
 private func type(_ keys: String) -> String {
     let client = FakeClient()
     let controller = HFInputController()
@@ -115,7 +115,7 @@ private func type(_ keys: String) -> String {
         if capsLock { flags.insert(.capsLock) }
         press(key.2, capsLock ? String(ch).uppercased() : String(ch), flags)
     }
-    return client.text
+    return client.marked.isEmpty ? client.text : "\(client.text)[\(client.marked)]"
 }
 
 func typetest() -> Int32 {
@@ -126,18 +126,30 @@ func typetest() -> Int32 {
         ("khlgg ", "中国一", "第五码顶字"),
         ("gg2", "环", "数字选字"),
         ("gg{BS} ", "一", "退格去掉一码"),
+        ("g{BS}", "", "退格删到空"),
         ("g{ESC}", "", "Esc 清除"),
         ("g{ENTER}", "g", "回车上屏编码字母"),
         ("{SHIFT}abc,.{SHIFT}g ", "abc,.一", "单按 Shift 切换中英文"),
         ("{CAPS}abc{CAPS}g ", "ABC一", "大写锁定时，字母直接出大写英文"),
-        ("iOS", "iOS", "不满四码接着打大写字母，连成一串"),
-        ("macOS", "macOS", "没有候选的也连成一串"),
-        ("m{CAPS}rna{CAPS}g ", "mRNA一", "用大写锁定打也一样"),
-        ("iPgg ", "iP五", "大写字母后面的小写字母仍是编码"),
-        ("iPhone{ENTER}", "iPhone", "大写字母后面的小写字母，按回车原样上屏"),
-        ("xtgxC", "维生素C", "打满四码接着打大写字母，先上屏首选"),
-        ("xtgx{CAPS}c{CAPS}", "维生素C", "用大写锁定打也一样"),
-        ("aabqG", "aabqG", "打满四码、没有候选的，编码字母原样上屏"),
+        ("iOS", "[iOS]", "打着编码按大写字母，转成英文接着打"),
+        ("iOS g ", "iOS一", "空格整串上屏"),
+        ("iPhone g ", "iPhone一", "英文串大小写、长短不限"),
+        ("Python g ", "Python一", "大写字母开头的也一样"),
+        ("macOS{ENTER}g ", "macOS一", "回车也是整串上屏"),
+        ("iPhone15", "iPhone15", "按数字，先把整串上屏"),
+        ("iOS{K1}{K7}{K.}{K2}", "iOS17.2", "按小键盘的数字也一样"),
+        ("GPT4.5", "GPT4.5", "英文串后面打小数"),
+        ("Word,g ", "Word，一", "按标点，先把整串上屏"),
+        ("Wi-Fi g ", "Wi-Fi一", "按减号，先把整串上屏"),
+        ("gO{BS} ", "一", "大写字母删完了，又回到编码"),
+        ("aabqG{BS}{BS}{BS}{BS}{BS}g ", "一", "回到没有候选的编码，再一直删到空"),
+        ("G{BS}g ", "一", "英文串删到空"),
+        ("iPhone{ESC}g ", "一", "Esc 清除整串"),
+        ("iPad{SHIFT}pro{SHIFT}g ", "iPadpro一", "单按 Shift，整串上屏，再切换"),
+        ("m{CAPS}rna{CAPS}g ", "mRNA一", "大写锁定时，编码字母原样上屏，字母直接出"),
+        ("xtgxC g ", "维生素C一", "打满四码接着打大写字母，先上屏首选，字母另起一串"),
+        ("xtgx{CAPS}c{CAPS}g ", "维生素C一", "用大写锁定打也一样"),
+        ("aabqG g ", "aabqG一", "打满四码、没有候选的，编码字母并进英文串"),
         ("19.6", "19.6", "数字后的句点出小数点"),
         ("{K1}{K9}{K.}{K6}", "19.6", "小键盘的数字、小数点"),
         ("{K.}{K5}", ".5", "小键盘的小数点打头"),
@@ -167,9 +179,23 @@ func typetest() -> Int32 {
     }
     for (keys, expected, what) in cases { check(keys, expected, what) }
     for (symbol, chinese) in symbols { check("vb" + symbol, "好" + chinese, "打着编码按标点、符号") }
-    Settings.shared.halfWidthPunctuation = true
+    // 改了设置再打
+    let settings = Settings.shared
+    settings.halfWidthPunctuation = true
     for (symbol, _) in symbols { check("vb" + symbol, "好" + (symbol == "{K.}" ? "." : symbol), "标点设成半角，打着编码按标点、符号") }
-    Settings.shared.halfWidthPunctuation = false
+    settings.halfWidthPunctuation = false
+    settings.wildcardZ = false
+    check("g z{BS}g ", "一一", "关掉 Z 键万能查询，z 没有候选")
+    settings.wildcardZ = true
+    settings.topCommitFifth = false
+    check("xtgxC g ", "xtgxC一", "关掉第五码顶字，满四码的编码字母也并进英文串")
+    settings.topCommitFifth = true
+    settings.enterClears = true
+    check("g{ENTER}iPhone{ENTER}g ", "iPhone一", "回车设成清除编码，英文串仍然上屏")
+    settings.enterClears = false
+    settings.switchCommitsCode = false
+    check("g{SHIFT}a{SHIFT}iPad{SHIFT}{SHIFT}g ", "aiPad一", "切换时设成清除编码，英文串仍然上屏")
+    settings.switchCommitsCode = true
     print(failed == 0 ? "打字测试全部通过" : "打字测试有 \(failed) 项失败")
     return failed == 0 ? 0 : 1
 }

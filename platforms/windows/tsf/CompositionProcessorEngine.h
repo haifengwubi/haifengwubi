@@ -52,6 +52,10 @@ public:
     DWORD_PTR GetVirtualKeyLength() { return _keystrokeBuffer.GetLength(); }
     WCHAR GetVirtualKey(DWORD_PTR dwIndex);
 
+    // 海峰五笔：正在打的是英文串，不是编码，见 CSampleIME::_HandleEnglishInput
+    BOOL IsTypingEnglish() const { return _isTypingEnglish; }
+    void SetTypingEnglish() { _isTypingEnglish = TRUE; }
+
     void GetReadingStrings(_Inout_ CSampleImeArray<CStringRange> *pReadingStrings, _Out_ BOOL *pIsWildcardIncluded);
     void GetCandidateList(_Inout_ CSampleImeArray<CCandidateListItem> *pCandidateList, BOOL isIncrementalWordSearch, BOOL isWildcardSearch);
     void GetCandidateStringInConverted(CStringRange &searchString, _In_ CSampleImeArray<CCandidateListItem> *pCandidateList);
@@ -148,6 +152,7 @@ private:
 
     CTableDictionaryEngine* _pTableDictionaryEngine;
     CStringRange _keystrokeBuffer;
+    BOOL _isTypingEnglish = FALSE;
 
     BOOL _hasWildcardIncludedInKeystrokeBuffer;
 

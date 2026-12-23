@@ -94,6 +94,9 @@ protected:
     // HandleKeyPunctuation
     virtual HRESULT HandleKeyPunctuation(KeyHandlerEditSessionDTO dto);
 
+    // HandleKeyEnglish
+    virtual HRESULT HandleKeyEnglish(KeyHandlerEditSessionDTO dto);
+
     // HandleKeySelectByNumber
     virtual HRESULT HandleKeySelectByNumber(KeyHandlerEditSessionDTO dto);
 
@@ -142,6 +145,9 @@ protected:
 
     // HandleKeyCompositionPunctuation
     HRESULT HandleKeyPunctuation(KeyHandlerEditSessionDTO dto);
+
+    // HandleKeyEnglish
+    HRESULT HandleKeyEnglish(KeyHandlerEditSessionDTO dto);
 };
 
 class CKeyStateCandidate : public CKeyStateCategory

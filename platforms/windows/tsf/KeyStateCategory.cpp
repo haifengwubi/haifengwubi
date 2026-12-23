@@ -124,6 +124,9 @@ HRESULT CKeyStateCategory::KeyStateHandler(KEYSTROKE_FUNCTION function, KeyHandl
     case FUNCTION_ASCII:
         return HandleKeyPunctuation(dto);
 
+    case FUNCTION_ENGLISH:
+        return HandleKeyEnglish(dto);
+
     case FUNCTION_SELECT_BY_NUMBER:
         return HandleKeySelectByNumber(dto);
 
@@ -219,6 +222,13 @@ HRESULT CKeyStateCategory::HandleKeyPunctuation(KeyHandlerEditSessionDTO dto)
     return E_NOTIMPL;
 }
 
+//_HandleEnglishInput
+HRESULT CKeyStateCategory::HandleKeyEnglish(KeyHandlerEditSessionDTO dto)
+{
+	dto;
+    return E_NOTIMPL;
+}
+
 HRESULT CKeyStateCategory::HandleKeySelectByNumber(KeyHandlerEditSessionDTO dto)
 {
 	dto;
@@ -293,6 +303,11 @@ HRESULT CKeyStateComposing::HandleKeyDoubleSingleByte(KeyHandlerEditSessionDTO d
 HRESULT CKeyStateComposing::HandleKeyPunctuation(KeyHandlerEditSessionDTO dto)
 {
     return _pTextService->_HandleCompositionPunctuation(dto.ec, dto.pContext, dto.wch, dto.arrowKey == FUNCTION_ASCII);
+}
+
+HRESULT CKeyStateComposing::HandleKeyEnglish(KeyHandlerEditSessionDTO dto)
+{
+    return _pTextService->_HandleEnglishInput(dto.ec, dto.pContext, dto.wch);
 }
 
 /*

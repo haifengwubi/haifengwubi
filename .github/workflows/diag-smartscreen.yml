@@ -26,3 +26,12 @@ jobs:
         with:
           name: ss-${{ matrix.os }}
           path: shots
+  sac:
+    runs-on: windows-11-arm
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: .github/diagss }
+      - name: 开着智能应用控制试
+        shell: pwsh
+        run: .\.github\diagss\sac.ps1

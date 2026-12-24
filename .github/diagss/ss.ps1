@@ -36,7 +36,14 @@ Set-ItemProperty $po ShellSmartScreenLevel 'Warn'
 Set-ItemProperty $ex SmartScreenEnabled 'Warn'
 if (-not (Get-Process explorer -ErrorAction SilentlyContinue)) { Start-Process explorer; Start-Sleep 8 }
 $url = 'https://okuc.net/haifengwubi/download/HaifengWubi-Setup.exe'
-function Clean { Get-Process | Where-Object { $_.ProcessName -match '^(HaifengWubi|is-|hfwb)' -or $_.MainWindowTitle -match '海峰五笔' } | Stop-Process -Force -ErrorAction SilentlyContinue; Get-Process smartscreen -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep 2 }
+Remove-Item 'HKLM:\SOFTWARE\Policies\Microsoft\Windows Defender' -Recurse -Force -ErrorAction SilentlyContinue
+Set-MpPreference -DisableRealtimeMonitoring $false -DisableBehaviorMonitoring $false -DisableScriptScanning $false -DisableIOAVProtection $false -MAPSReporting Advanced -SubmitSamplesConsent SendSafeSamples -ErrorAction SilentlyContinue
+Get-MpPreference | ForEach-Object { $_.ExclusionPath } | Where-Object { $_ } | ForEach-Object { Remove-MpPreference -ExclusionPath $_ -ErrorAction SilentlyContinue }
+Update-MpSignature -ErrorAction SilentlyContinue; Start-Sleep 10
+$mp = Get-MpComputerStatus
+"Defender：实时防护=$($mp.RealTimeProtectionEnabled) 行为监视=$($mp.BehaviorMonitorEnabled) 下载扫描=$($mp.IoavProtectionEnabled) 病毒库=$($mp.AntivirusSignatureVersion)"
+Get-Process WWAHost, UserOOBEBroker -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+function Clean { Get-Process | Where-Object { $_.ProcessName -match '^(HaifengWubi|is-|hfwb)' -or $_.MainWindowTitle -match '海峰五笔' } | Stop-Process -Force -ErrorAction SilentlyContinue; Get-Process smartscreen, CHXSmartScreen, WWAHost, UserOOBEBroker -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep 2 }
 function Watch($name, $sec) {
   for ($i = 0; $i -lt $sec; $i += 3) {
     Start-Sleep 3
@@ -48,19 +55,8 @@ function Watch($name, $sec) {
   "  进程：$((Get-Process | Where-Object { $_.ProcessName -match 'HaifengWubi|smartscreen|consent' } | ForEach-Object ProcessName | Sort-Object -Unique) -join '、')"
 }
 
-"`n一、双击浏览器下载的安装程序"
-$a = "$env:USERPROFILE\Downloads\HaifengWubi-Setup.exe"
-New-Item -ItemType Directory (Split-Path $a) -Force | Out-Null
-$ProgressPreference = 'SilentlyContinue'
-Invoke-WebRequest $url -OutFile $a
-Set-Content $a -Stream Zone.Identifier -Value "[ZoneTransfer]`r`nZoneId=3`r`nReferrerUrl=https://okuc.net/haifengwubi/`r`nHostUrl=$url"
-"  标记：$((Get-Content $a -Stream Zone.Identifier) -join ' ')"
-explorer.exe $a
-Watch 'a_browser' 45
-Clean
-
 foreach ($sh in 'powershell', 'pwsh') {
-  "`n二、一行命令（$sh）"
+  "`n一、一行命令（$sh）"
   $f = "$env:TEMP\HaifengWubi-Setup.exe"
   Remove-Item $f -Force -ErrorAction SilentlyContinue
   $line = '$f="$env:TEMP\HaifengWubi-Setup.exe"; irm https://okuc.net/haifengwubi/download/HaifengWubi-Setup.exe -OutFile $f; if($?){start $f}'
@@ -74,6 +70,21 @@ foreach ($sh in 'powershell', 'pwsh') {
   Clean
 }
 
+"`n二、双击浏览器下载的安装程序"
+$a = "$env:USERPROFILE\Downloads\HaifengWubi-Setup.exe"
+New-Item -ItemType Directory (Split-Path $a) -Force | Out-Null
+$ProgressPreference = 'SilentlyContinue'
+Invoke-WebRequest $url -OutFile $a
+Set-Content $a -Stream Zone.Identifier -Value "[ZoneTransfer]`r`nZoneId=3`r`nReferrerUrl=https://okuc.net/haifengwubi/`r`nHostUrl=$url"
+"  标记：$((Get-Content $a -Stream Zone.Identifier) -join ' ')"
+explorer.exe $a
+Watch 'a_browser' 45
+Clean
+
 "`n三、网址不对时，不应当启动任何东西"
 Remove-Item "$env:TEMP\HaifengWubi-Setup.exe" -Force -ErrorAction SilentlyContinue
 '$f="$env:TEMP\HaifengWubi-Setup.exe"; irm https://okuc.net/haifengwubi/download/no-such-file.exe -OutFile $f; if($?){start $f; "启动了"}else{"没有启动"}' | powershell -NoLogo -NoProfile -Command - 2>&1 | Select-Object -Last 3
+
+"`n四、Defender 有没有报过什么"
+$d = Get-MpThreatDetection -ErrorAction SilentlyContinue
+if ($d) { $d | ForEach-Object { "  $($_.ThreatID) $($_.Resources -join ',')" } } else { '  没有' }

@@ -109,7 +109,7 @@
 $f="$env:TEMP\HaifengWubi-Setup.exe"; irm https://okuc.net/haifengwubi/download/HaifengWubi-Setup.exe -OutFile $f; if($?){start $f}
 ```
 
-Windows 11 的“智能应用控制”开着时，没有签名的程序不能安装，也不能运行，已经装好的也会失效；要用海峰五笔，只能关掉它，并且一直关着。
+Windows 11 的“智能应用控制”开着时，没有签名的程序不能安装，也不能运行，已经装好的也会失效；要用海峰五笔，只能关掉它。
 
 **macOS**：在“终端”里运行 `curl -fsSL https://okuc.net/haifengwubi/mac.sh | bash`；或下载 `HaifengWubi-macOS.zip`，解压后双击“海峰五笔”安装。两种都只装在当前账户下，不需要管理员密码。装好后在菜单栏的输入法菜单里选“海峰五笔”；如果没有出现，注销后重新登录一次。安装包没有苹果开发者签名，第一次双击会被系统拦下：到“系统设置 → 隐私与安全性”，点“仍要打开”。用终端命令安装不会被拦。
 

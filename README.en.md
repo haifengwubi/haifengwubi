@@ -34,7 +34,7 @@ It can also be installed from the terminal, without this warning: right-click th
 $f="$env:TEMP\HaifengWubi-Setup.exe"; irm https://okuc.net/haifengwubi/download/HaifengWubi-Setup.exe -OutFile $f; if($?){start $f}
 ```
 
-While Smart App Control is on in Windows 11, unsigned programs can be neither installed nor run, and those already installed stop working. Haifeng Wubi can only be used while it stays turned off.
+While Smart App Control is on in Windows 11, unsigned programs can be neither installed nor run, and those already installed stop working. Haifeng Wubi can only be used with it turned off.
 
 **macOS**: run `curl -fsSL https://okuc.net/haifengwubi/mac.sh | bash` in Terminal; or unzip the package and double-click “海峰五笔”. Either way it installs for the current user only and needs no administrator password. The package has no Apple developer signature, so the system blocks the first double-click: go to System Settings → Privacy & Security and click “Open Anyway”. The Terminal command is not blocked.
 

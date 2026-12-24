@@ -2,11 +2,7 @@
 
 [English](#code-signing-policy)
 
-海峰五笔的 Windows 版正在向 SignPath Foundation 申请代码签名。获准以后，Windows 安装程序的签名由它提供：
-
-> Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
-
-现在发布的 Windows 安装程序还没有签名。下载以后，可以用发布页上的 `SHA256SUMS.txt` 核对文件。
+海峰五笔的 Windows 安装程序目前没有代码签名。下载以后，可以用发布页上的 `SHA256SUMS.txt` 核对文件。以后有了签名，照下面的规则签。
 
 ## 签名范围
 
@@ -23,7 +19,7 @@
 | 审核 | 孙海峰 |
 | 批准签名 | 孙海峰 |
 
-别人提交的改动，审核以后才合并。每次发布，签名请求都由批准人手动批准。团队成员在 GitHub 和 SignPath 上都要启用双重验证。
+别人提交的改动，审核以后才合并。每次发布，签名请求都由批准人手动批准。团队成员在 GitHub 和签名服务上都要启用双重验证。
 
 ## 隐私
 
@@ -41,11 +37,7 @@
 
 [中文](#代码签名政策code-signing-policy)
 
-Haifeng Wubi (海峰五笔) for Windows is applying to SignPath Foundation for code signing. Once the application is approved, the Windows installer will be signed as follows:
-
-> Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
-
-The Windows installers released so far are not signed. Use `SHA256SUMS.txt` on the release page to check a downloaded file.
+The Windows installers of Haifeng Wubi (海峰五笔) are not code-signed at present. Use `SHA256SUMS.txt` on the release page to check a downloaded file. Once signing is available, the rules below apply.
 
 ## What is signed
 
@@ -62,7 +54,7 @@ Only files built from the public source code in this repository, by GitHub Actio
 | Reviewers | SUN Haifeng |
 | Approvers | SUN Haifeng |
 
-Changes proposed by others are reviewed before they are merged. For every release, the signing request is approved by hand by an approver. All team members are required to use multi-factor authentication for both GitHub and SignPath.
+Changes proposed by others are reviewed before they are merged. For every release, the signing request is approved by hand by an approver. All team members are required to use multi-factor authentication for both GitHub and the signing service.
 
 ## Privacy policy
 

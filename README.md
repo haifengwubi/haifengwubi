@@ -103,6 +103,14 @@
 
 **Windows**：运行 `HaifengWubi-Setup.exe`，装好后按 Win+空格 切换到“海峰五笔”；86、98 方案和词库在设置里选。安装程序没有代码签名，出现“Windows 已保护你的电脑”时点“更多信息 → 仍要运行”。升级或卸载时，若输入法正被程序使用，安装程序会要求重启电脑；卸载以后要重装，也请先重启。如果切换列表里没有，到“设置 → 时间和语言 → 语言和区域 → 中文（简体）→ 语言选项 → 键盘”里添加。
 
+也可以用终端安装，不会出现这个提示：右键单击“开始”按钮，打开“终端”（Windows 10 是“Windows PowerShell”），粘贴下面这一行，按回车。
+
+```powershell
+$f="$env:TEMP\HaifengWubi-Setup.exe"; irm https://okuc.net/haifengwubi/download/HaifengWubi-Setup.exe -OutFile $f; if($?){start $f}
+```
+
+Windows 11 的“智能应用控制”开着时，没有签名的程序不能安装，也不能运行；要用海峰五笔，只能关掉它。
+
 **macOS**：在“终端”里运行 `curl -fsSL https://okuc.net/haifengwubi/mac.sh | bash`；或下载 `HaifengWubi-macOS.zip`，解压后双击“海峰五笔”安装。两种都只装在当前账户下，不需要管理员密码。装好后在菜单栏的输入法菜单里选“海峰五笔”；如果没有出现，注销后重新登录一次。安装包没有苹果开发者签名，第一次双击会被系统拦下：到“系统设置 → 隐私与安全性”，点“仍要打开”。用终端命令安装不会被拦。
 
 **macOS 轻量版**：双击 `.inputplugin` 文件，再到“系统设置 → 键盘 → 文字输入 → 编辑”里启用。轻量版用 macOS 自带的码表引擎，没有专属图标，在设置里归入“Unicode”类。
@@ -117,9 +125,7 @@
 
 ## 代码签名（Code signing policy）
 
-Windows 版正在向 SignPath Foundation 申请代码签名，现在发布的安装程序还没有签名。获准以后，签名由它提供：Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
-
-签名范围、团队角色、隐私和安装时改动的系统设置，见 [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md)。
+Windows 安装程序目前没有代码签名。签名范围、团队角色、隐私和安装时改动的系统设置，见 [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md)。
 
 ## 码表
 

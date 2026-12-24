@@ -26,7 +26,15 @@ Wubi (五笔) types Chinese characters by their shape, not their pronunciation. 
 
 Download them from the [website](https://okuc.net/haifengwubi/) or the [GitHub releases page](https://github.com/haifengwubi/haifengwubi/releases). The files are the same, and `SHA256SUMS.txt` lists their checksums.
 
-**Windows**: run the installer and press Win+Space to switch to “海峰五笔” (Haifeng Wubi). The encoding and the lexicon are chosen in “海峰五笔设置” (Haifeng Wubi Settings) in the Start menu. The installer is not code-signed yet; if “Windows protected your PC” appears, check where the file came from, then click “More info → Run anyway”. To uninstall, use Settings → Apps.
+**Windows**: run the installer and press Win+Space to switch to “海峰五笔” (Haifeng Wubi). The encoding and the lexicon are chosen in “海峰五笔设置” (Haifeng Wubi Settings) in the Start menu. The installer is not code-signed; if “Windows protected your PC” appears, check where the file came from, then click “More info → Run anyway”. To uninstall, use Settings → Apps.
+
+It can also be installed from the terminal, without this warning: right-click the Start button, open “Terminal” (“Windows PowerShell” on Windows 10), paste the line below and press Enter.
+
+```powershell
+$f="$env:TEMP\HaifengWubi-Setup.exe"; irm https://okuc.net/haifengwubi/download/HaifengWubi-Setup.exe -OutFile $f; if($?){start $f}
+```
+
+While Smart App Control is on in Windows 11, unsigned programs can be neither installed nor run; Haifeng Wubi can only be used with it turned off.
 
 **macOS**: run `curl -fsSL https://okuc.net/haifengwubi/mac.sh | bash` in Terminal; or unzip the package and double-click “海峰五笔”. Either way it installs for the current user only and needs no administrator password. The package has no Apple developer signature, so the system blocks the first double-click: go to System Settings → Privacy & Security and click “Open Anyway”. The Terminal command is not blocked.
 
@@ -60,9 +68,9 @@ In 2004 and 2005, SUN Haifeng organized volunteers from an online forum of Wubi 
 
 ## Code signing policy
 
-Haifeng Wubi for Windows is applying to SignPath Foundation for code signing; the installers released so far are not signed. Once the application is approved: Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
+The Windows installers are not code-signed at present.
 
-What is signed, team roles, the privacy policy and the system changes made by the installer are described in [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md#code-signing-policy).
+What would be signed, team roles, the privacy policy and the system changes made by the installer are described in [CODE_SIGNING_POLICY.md](CODE_SIGNING_POLICY.md#code-signing-policy).
 
 ## Feedback
 

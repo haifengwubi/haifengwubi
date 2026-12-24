@@ -1,4 +1,4 @@
-# 临时：照主页上的命令在 Windows 上装一遍。查完就删，不并进 main
+# 临时：装好以后重新打开“智能应用控制”，输入法还能不能用。查完就删，不并进 main
 name: 临时查安装拦截
 on:
   push:
@@ -9,20 +9,12 @@ on:
 permissions:
   contents: read
 jobs:
-  live:
-    strategy:
-      fail-fast: false
-      matrix: { os: [windows-2022, windows-2025, windows-11-arm] }
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 25
+  sac:
+    runs-on: windows-11-arm
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with: { sparse-checkout: .github/diagss }
-      - name: 照主页的命令装
+      - name: 装好以后重新打开
         shell: pwsh
-        run: .\.github\diagss\live.ps1
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: live-${{ matrix.os }}
-          path: shots
+        run: .\.github\diagss\sac2.ps1

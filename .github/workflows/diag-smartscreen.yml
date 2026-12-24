@@ -1,0 +1,28 @@
+# 临时：看用 PowerShell 一行命令安装，会不会被 SmartScreen 拦下。查完就删，不并进 main
+name: 临时查安装拦截
+on:
+  push:
+    branches: ['win-decimal-point']
+    paths:
+      - '.github/workflows/diag-smartscreen.yml'
+      - '.github/diagss/**'
+permissions:
+  contents: read
+jobs:
+  run:
+    strategy:
+      fail-fast: false
+      matrix: { os: [windows-2022, windows-2025, windows-11-arm] }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: .github/diagss }
+      - name: 试两种装法
+        shell: pwsh
+        run: .\.github\diagss\ss.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ss-${{ matrix.os }}
+          path: shots

@@ -1,4 +1,4 @@
-# 临时：看用 PowerShell 一行命令安装，会不会被 SmartScreen 拦下。查完就删，不并进 main
+# 临时：照主页上的命令在 Windows 上装一遍。查完就删，不并进 main
 name: 临时查安装拦截
 on:
   push:
@@ -9,7 +9,7 @@ on:
 permissions:
   contents: read
 jobs:
-  run:
+  live:
     strategy:
       fail-fast: false
       matrix: { os: [windows-2022, windows-2025, windows-11-arm] }
@@ -18,20 +18,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { sparse-checkout: .github/diagss }
-      - name: 试两种装法
+      - name: 照主页的命令装
         shell: pwsh
-        run: .\.github\diagss\ss.ps1
+        run: .\.github\diagss\live.ps1
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ss-${{ matrix.os }}
+          name: live-${{ matrix.os }}
           path: shots
-  sac:
-    runs-on: windows-11-arm
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v4
-        with: { sparse-checkout: .github/diagss }
-      - name: 开着智能应用控制试
-        shell: pwsh
-        run: .\.github\diagss\sac.ps1

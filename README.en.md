@@ -42,7 +42,7 @@ While Smart App Control is on in Windows 11, unsigned programs can be neither in
 
 ## In Linux distributions
 
-The 86 table has been part of [ibus-table-chinese](https://github.com/mike-fabian/ibus-table-chinese), the collection of Chinese tables that Linux distributions package, since November 2010. Version 1.8.16 (21 December 2026) carries Haifeng Wubi 10.0.0 in both encodings; earlier versions have the 86 table published in 2005.
+The 86 table has been part of [ibus-table-chinese](https://github.com/mike-fabian/ibus-table-chinese), the collection of Chinese tables that Linux distributions package, since November 2010. Version 1.8.17 (26 December 2026) carries Haifeng Wubi 10.0.1 in both encodings, and 1.8.16 carries 10.0.0; earlier versions have the 86 table published in 2005.
 
 | Distribution | Package |
 |---|---|

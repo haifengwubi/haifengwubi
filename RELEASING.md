@@ -39,7 +39,7 @@
 
 7. **旧版的安装包。** 留在旧的发布页上，还是撤下，由作者定；标签和历史不动。撤下以前，先看别处有没有写死旧版的下载地址。
 
-8. **上游 ibus-table-chinese。** 每发一版，都备好给 <https://github.com/mike-fabian/ibus-table-chinese> 的合并请求；送不送、什么时候送，由作者定。上游 1.8.16 里是 10.0.0。在作者的复刻 haifengwubi/ibus-table-chinese 上，从上游最新的 main 另开分支，换这几样：
+8. **上游 ibus-table-chinese。** 每发一版，都备好给 <https://github.com/mike-fabian/ibus-table-chinese> 的合并请求；送不送、什么时候送，由作者定。上游 1.8.17 里是 10.0.1。在作者的复刻 haifengwubi/ibus-table-chinese 上，从上游最新的 main 另开分支，换这几样：
    - `tables/wubi-haifeng/` 下的六个文件（86、98 两版各有 .head、.UTF-8、.tail），取自 `python3 tools/hfwb.py build` 生成的 `dist/upstream/ibus-table-chinese/tables/wubi-haifeng/`；
    - `metainfo/` 下的两个 appdata.xml，取自 `platforms/linux/metainfo/`；
    - `tables/wubi-haifeng/README` 里写的条数，变了就改。

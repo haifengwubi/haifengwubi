@@ -1,0 +1,41 @@
+# 临时：Fedora 自带的 ibus-table-chinese 换成 1.8.17（与本项目同一版）时，两边的包配合得对不对。查完就删，不并进 main
+name: 临时查 Fedora 1.8.17
+on:
+  push:
+    branches: ['win-decimal-point']
+    paths:
+      - '.github/workflows/diag-fedora.yml'
+permissions:
+  contents: read
+jobs:
+  fedora:
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ['fedora:44', 'fedora:45']
+        script: [main, itc-1.8.17]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container: ${{ matrix.image }}
+    steps:
+      - run: dnf -q -y install git-core createrepo_c
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.script }}
+      - name: 把 Fedora 官方编好的 1.8.17 放成一个本地软件源
+        run: |
+          fc=$(. /etc/os-release; echo fc$VERSION_ID)
+          mkdir -p /srv/itc pkgs && cd /srv/itc
+          for p in ibus-table-chinese ibus-table-chinese-wubi-haifeng ibus-table-chinese-wubi-jidian; do
+            curl -fsSL --retry 5 -O "https://kojipkgs.fedoraproject.org/packages/ibus-table-chinese/1.8.17/1.$fc/noarch/$p-1.8.17-1.$fc.noarch.rpm"
+          done
+          ls -l
+          createrepo_c -q .
+          printf '[itc]\nname=itc\nbaseurl=file:///srv/itc\ngpgcheck=0\npriority=1\n' > /etc/yum.repos.d/itc.repo
+      - name: 取正式版的安装包
+        run: |
+          for f in ibus-table-wubi-haifeng.rpm; do
+            curl -fsSL --retry 5 -o "pkgs/$f" "https://github.com/haifengwubi/haifengwubi/releases/latest/download/$f"
+          done
+      - name: 装、升级、卸载
+        run: OLD=pkgs bash tools/test_linux_packages.sh pkgs ibus

@@ -2,7 +2,7 @@
 # 在发行版的容器里实测 Linux 安装包（CI 里以 root 身份运行，见 .github/workflows/ci.yml）。
 #
 # 重点是与发行版自带的海峰五笔的配合。发行版的 ibus-table-chinese，1.8.15 及以前只有 86 版（2005 年的源码表），
-# 1.8.16 起是 v10，86、98 两版都有；两种情形都要对：
+# 1.8.16 起是 v10，86、98 两版都有，还可能与本项目的安装包恰好是同一版（1.8.17 里是 10.0.1）；各种情形都要对：
 #   1. 装发行版自带的；2. 装本项目的包：发行版的被换下（deb 改名挪开，rpm 整包换下），极点五笔等其他码表不动；
 #   3. 发行版的包重装、升级，本项目的码表不受影响；4. 卸载本项目的包：发行版自带的复原；
 #   5. 反过来先装本项目的包、再装发行版的包；6. 全部卸载，不留残余；
@@ -18,7 +18,7 @@ PKGS="$(cd "$1" && pwd)"
 WHICH="${2:-all}"
 OLD="$(cd "${OLD:-/nonexistent}" 2>/dev/null && pwd || true)"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-SERIAL="$(sed -n 2p "$ROOT/VERSION" | tr -d -)"      # 本项目码表的 SERIAL_NUMBER，发行版自带的与它不同
+SERIAL="$(sed -n 2p "$ROOT/VERSION" | tr -d -)"      # 本项目码表的 SERIAL_NUMBER；发行版自带的若是同一版，也是这个号
 T=/usr/share/ibus-table/tables
 I=/usr/share/ibus-table/icons
 M=/usr/share/metainfo
@@ -81,8 +81,17 @@ _pm() {
 serial() {  # 码表的 SERIAL_NUMBER
   python3 -c 'import sqlite3, sys; db = sqlite3.connect("file:%s?mode=ro" % sys.argv[1], uri=True); print(dict(db.execute("select attr, val from ime"))["serial_number"])' "$1"
 }
-expect_ours() { for f in "$@"; do [ -f "$f" ] && [ "$(serial "$f")" = "$SERIAL" ] || fail "$f 应是本项目的 v10 码表"; done; ok "本项目的码表在位：$(echo "$@" | sed "s#$T/##g")"; }
-expect_distro() { for f in "$@"; do [ -f "$f" ] && [ "$(serial "$f")" != "$SERIAL" ] || fail "$f 应是发行版自带的码表"; done; ok "发行版自带的码表在位：$(echo "$@" | sed "s#$T/##g")"; }
+is_from() {  # 文件 $2 是不是包 $1 里的那一份。看包管理器的记录，不看码表的内容：两边的码表可能是同一版
+  if [ $PM = apt ]; then      # 比包里登记的 md5；改名挪开的 .distrib 按原来的路径查
+    local want
+    want=$(awk -v f="${2%.distrib}" '"/" $2 == f { print $1 }' "/var/lib/dpkg/info/$1.md5sums")
+    [ -n "$want" ] && [ "$(md5sum < "$2" | cut -d' ' -f1)" = "$want" ]
+  else
+    [ "$(rpm -qf --qf '%{NAME}\n' "$2" 2>/dev/null)" = "$1" ]
+  fi
+}
+expect_ours() { for f in "$@"; do [ -f "$f" ] && is_from $OURS "$f" && [ "$(serial "$f")" = "$SERIAL" ] || fail "$f 应是本项目的 v10 码表"; done; ok "本项目的码表在位：$(echo "$@" | sed "s#$T/##g")"; }
+expect_distro() { for f in "$@"; do [ -f "$f" ] && is_from $DISTRO "$f" || fail "$f 应是发行版自带的码表"; done; ok "发行版自带的码表在位：$(echo "$@" | sed "s#$T/##g")"; }
 distro_versions() { local v; for v in 86 98; do [ ! -f "$T/wubi-haifeng$v.db" ] || printf '%s ' $v; done; }   # 只装着发行版的包时，它带哪几版
 dbs() { local v; for v in $DV; do echo "$T/wubi-haifeng$v.db"; done; }                                        # 发行版带的那几版的码表文件
 distro_engines() { local v; for v in $DV; do echo "table:wubi-haifeng$v"; done; }

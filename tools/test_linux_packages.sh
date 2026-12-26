@@ -465,7 +465,12 @@ test_fcitx5() {
   fi
 }
 
-pm refresh
+for i in 1 2 3 4 5; do      # 滚动发行版的镜像站正在更新时，软件源会一时取不全
+  pm refresh && break
+  [ $i -lt 5 ] || fail "软件源取不到"
+  echo "（软件源没有取成，过一分钟再试）"
+  sleep 60
+done
 case $WHICH in
   ibus) test_ibus ;;
   fcitx5) test_fcitx5 ;;
